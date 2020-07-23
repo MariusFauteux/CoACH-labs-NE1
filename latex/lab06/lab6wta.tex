@@ -1,0 +1,419 @@
+\lab{6}{Winner--Take--All circuit}
+
+\newcommand{\wta}{WTA}
+
+The winner--take--all (WTA) circuit models a neural network consisting
+of $n$ excitatory cells and one inhibitory cell. When the excitatory
+cells are active, they excite the inhibitory cell which in turn
+inhibits all excitatory cells. The inhibitory cell's activity will
+increase until it silences all excitatory cells but one.  If
+the network loop gain is high enough, this excitatory cell is able to
+maintain the required inhibitory cell activity by itself.
+Naturally, the excitatory cell that survives is the one with the
+largest extrinsic input.
+
+A useful extension of the WTA network is the introduction of
+positive feedback and lateral coupling through
+both excitatory and (local) inhibitory nearest neighbor interactions. 
+The positive feedback variant of the classical WTA 
+network shows a hysteretic behavior
+in the selection/de-selection mechanism, and is therefore denoted
+the hysteretic winner--take--all (HWTA) network.
+
+
+In this lab, we will investigate properties of both the classical WTA and
+HWTA circuits.  Circuit schematics of a single cell
+in the WTA and HWTA networks are
+shown in Fig.~\ref{fig:fig06_1}. We will first characterize the
+response properties of the classical WTA circuit and then compare the
+effect of the various circuit additions to the HWTA circuit.
+Furthermore we will investigate the effect of the coupling
+diffusor circuits in the HWTA circuit. These diffusors implement
+both lateral excitatory and inhibitory coupling between the cells.
+
+
+\reading
+Study the handouts and read the papers:
+\begin{description}
+\item[Indiveri, 2001] A current-mode hysteretic winner-take-all
+  network, with excitatory and inhibitory coupling
+\item[Douglas, Martin 2007] Recurrent neuronal circuits in the neocortex
+\end{description}
+
+
+\inssfig{fig06_1a}{fig06_1b}{(a) Schematic of a single cell of a classical WTA
+network. (b) Schematic of a single cell of a HWTA network.}
+{5.0cm}{6.5cm}{fig06_1}
+
+
+%\begin{figure}
+%\begin{center} 
+%\begin{tabular}[]{m{5.25cm} m{6.5cm}}%@{\hspace{2cm}} r}
+%\epsfxsize=5.25cm 
+%\epsfbox{lab06/wta_basic.ps} & 
+%\epsfxsize=6.5cm 
+%\epsfbox{lab06/wta_hist.ps}
+%\end{tabular}
+%\end{center}
+%\caption{(a) Schematic of a single cell of a classical WTA
+%network. (b) Schematic of a single cell of a HWTA network.}
+%\label{fig:fig03_1}
+%\end{figure}
+
+\prelab
+This prelab will help you develop intuition for the input-output
+current relationship of the network.
+We suggest you read the entire Prelab to 
+understand the chain of reasoning before attempting
+to answer the questions. Assume subthreshold operation unless otherwise
+stated.
+\be
+\item To begin, let's consider the 2-node WTA network in
+Fig.~\ref{fig:fig06_2}. Note that the WTA bias current $I_b$ is
+identical for both cells (they share the same bias voltage
+$V_b$). Also note that node $V_c$ is common to both
+cells. This common node is crucial, as it is through this node that
+the global competition takes place. 
+
+Write down the equations for the (subthreshold) currents flowing through
+transistors {\sf M1} and {\sf M3}, as a function of their gate,
+source and drain voltages, separating their {\it forward} and {\it
+reverse} components. Don't take into account, for the time being,
+the Early effect in the equations. Given that the gate voltages of
+{\sf M1} and {\sf M3} are the same, what happens to $V_c$, $V_{o1}$
+and $V_{o2}$ if:
+\begin{itemize}
+\item $I_{i1}$ and $I_{i2}$ are identical.
+\item $I_{i1} \gg I_{i2}$
+\end{itemize}
+In each case, determine whether {\sf M2} and {\sf M4} are conducting,
+and how $I_{o1}$ and $I_{o2}$ change as a function of the gate voltages
+of {\sf M2} and {\sf M4}.
+Generalize your results to an $n$--input WTA circuit.
+
+\insfig{fig06_2}
+{Schematic of a 2-node WTA network.} {11cm}
+
+%\begin{figure}
+%\begin{center} 
+%\epsfxsize=11cm 
+%\epsfbox{lab06/wta_2node.ps}
+%\end{center}
+%\caption{Schematic of a 2-node WTA network.}
+%\label{fig:fig06_2}
+%\end{figure}
+
+
+\item The analysis above applies when the input currents are
+sufficiently different. To understand what happens when the inputs
+are very similar, we have to take into account the Early effect on
+devices {\sf M1} and {\sf M3}. Let's do a small--signal analysis.
+Initially, the input currents are equal, $I_{i1}=I_{i2}=I_u,$ and
+therefore the outputs are equal, $I_{o1}=I_{o1}=2I_b.$ A
+small differential input $\Delta{I_{in}}$ is then applied, i.e.\ the
+inputs are now $I_u\pm\frac{1}{2}\Delta{I_{in}}$. What is the
+differential output, $\Delta{V}_{out}$?  
+
+Proceed as follows:
+\begin{itemize}
+\item To help you in your reasoning, draw a transistor's subthreshold
+$I_{ds}$ vs. $V_{ds}$ curve. 
+\item Assume that $V_c$ does not change.
+\item Given that the drain conductance of {\sf M1} and {\sf M3} is
+$g_{\rm d}$, figure out how much $V_{o1}$ and $V_{o2}$ must change to
+accomodate the change in current.
+\item Given these changes, use the small--signal transconductance
+$g_{\rm m}$ of {\sf M2} and {\sf M4} to figure out how much the
+output currents will change.
+\item Express the drain conductance and transconductance in terms of
+$I_u$ and $I_b$ and obtain a relationship between the normalized
+input and output signals, $\Delta{I_{in}}/I_u$ and
+$\Delta{I_{out}}/I_b$.
+% make sure ib and iu correspond to the names in the schematic
+\item Go back and justify the assumption that the $V_c$ does not
+change.
+\end{itemize}
+How much is the gain for these normalized signals for typical
+parameter values? How does it change if the devices are operating
+above threshold?
+
+\comment{
+\item If the inputs were applied to cells five places apart instead of
+to adjacent cells how would your answer be different?  Assume the
+cells inbetween are losing. Also note that you can use superposition
+since in the current domain the system is linear.
+
+\item It's time to make some sketches because a picture is worth a
+million (at least a few) equations! Illustrate how the input
+voltages and output currents change as you sweep one of the inputs
+while holding the other one constant.  Indicate the slopes of the
+high--gain portions of the curves and give expressions for the
+levels at which the voltages and currents saturate.
+}
+\item Draw the setups you will use.  \ee
+
+\experiments The \wta~circuits are on the chip \textbf{N91W-ES}. This chip is not the same as the class chip you started with.  Schematic
+of the two types of \wta~circuits are shown in Fig.~\ref{fig:fig06_3}.
+
+Both types of WTA circuits contain 26 cells. The first and last
+input currents are set to zero, on-chip, to avoid border effects.
+Their other input currents are controlled by p-type transistors
+which have their gate voltages connected to different input pads.
+The pin numbers are given in the schematic.  
+The various output
+currents of both types of WTA networks are scanned sequentially on
+to the output lines {\sf S1,R1}, {\sf S2,R2} and {\sf S3,R3}.  
+The {\sf S} lines hold the outputs of the selected cell chosen by a shift register consisting of {\sf SCAN} cells connected in a row. The {\sf SCAN} cells are clocked by the signal {\sf CK} on the chip. Only one WTA cell can be selected at a time. The {\sf R} lines are tied to a reference voltage so that the remaining WTA cells which are not selected will be connected to this voltage.
+
+You will have to build a current sense amplifier with a LMC6484 opamp (check the part number on the top of the
+discrete chip to be sure that you have the correct one) and 
+10M$\Omega$ resistor to convert the current to voltage for
+display on the scope. The LMC6484\footnote{\url{http://www.ti.com/lit/ds/symlink/lmc6484.pdf}} is a useful rail-to-rail input and output CMOS quad opamp chip
+with about 1.5\,MHz unity-gain bandwidth.
+Make sure that the power supplies to the opamp are also connected.  Your TA will draw the circuit
+on the board for you. 
+
+To bias the WTA chip properly, start by setting {\sf PadBias} to
+approximately $0.8$V, {\sf SPBias} to $4.1$V, V$_{gain}$ and
+V$_{inh}$ to $5$V (use potentiometers, as we will need to change
+them later on), V$_{ex}$ to \Gnd, and V$_{b}$ to $0.675$V. Connect
+all the WTA input signals ({\sf V$_{i,n} \forall n$}) to \Vdd.
+
+\experiment{Observing the behavior of the WTA}
+
+In this experiment, we will observe the winner--take--all network in action.
+
+To start the scanner working, bias {\sf pd} to $0.8$V and 
+supply a clock signal ({\sf CK}) with the function generator. Make sure
+that the signal goes from \Gnd\ to $5$V (set the {\sf Ampl} to $2.5$V and
+the {\sf Offset} to $1.25$V on the HP~33120 function generator). A
+clock frequency of about 550Hz should be fine. Connect the {\sf
+SYNC} signal from the function generator (not from the WTA chip)
+to {\sf CH-1} or {\sf CH-2} of the scope and trigger
+off that channel. {\it You do not have to connect the {\sf SYNC} output of the WTA chip.}
+Set the time scale and the trigger position on
+the scope so that you only see 2 pulses of the {\sf SYNC} signal,
+one at the very beginning of the oscilloscope's display and the
+other at the very end. Now you can connect the {\sf SYNC} signal to
+the external-trigger input of the oscilloscope and trigger off that
+input.
+
+Connect the reference node of the scanner ({\sf R3}) and
+the reference node of the current-sense amp to a pot and set it to
+about 2.5V. Connect the voltages signals obtained from the WTA
+$I_{o,n}$ currents (see {\sf S3} of
+Fig.~\ref{fig:fig06_3}) to a channel of the oscilloscope and
+start decreasing the values of $V_{i13}$ and $V_{i14}$ from $5$V to
+$4.1$V with two pots.  Note how the WTA cells with the
+largest input get all the output current. Fix $V_{i13}$ to a
+constant voltage (say $4.2$V) and move $V_{i14}$ around that voltage
+back and forth. Repeat the same procedure keeping $V_{i14}$ fixed
+and moving $V_{i13}$. 
+Can you see the effect of the WTA? 
+Turn in two plots, one showing the scanned output of the array when
+$V_{i13}> V_{i14}$ and the second when $V_{i13}< V_{i14}$.
+
+% tobi shortened to 1 network for summer 02
+\comment{
+
+In this experiment, we will observe the two types of
+winner--take--all networks in action and see how the positive
+feedback, the lateral excitation and the lateral inhibition of the
+HWTA affect the network's behavior, with respect to the classical
+WTA.  
+
+
+Get the scanner working by biasing {\sf pd} to $0.8$V and by
+supplying a clock ({\sf CK}) with the function generator---make sure
+the signal goes from \Gnd\ to $5$V (set the {\sf Ampl} to $2.5$V and
+the {\sf Offset} to $1.25$V on the HP~33120 function generator). A
+clock frequency of about 550Hz should be fine. Connect the {\sf
+SYNC} signal to {\sf CH-1} or {\sf CH-2} of the scope and trigger
+off that channel. Arrange the time scale and the trigger position on
+the scope so that you only see 2 pulses off the {\sf SYNC} signal,
+one at the very beginning of the oscilloscope's display and the
+other at the very end. Now you can connect the {\sf SYNC} signal to
+the external-trigger input of the oscilloscope and trigger off that
+input.
+
+Connect all reference nodes of the scanners ({\sf R1, R2, R3}) and
+the reference nodes of the current-sense amps to a pot and set it to
+about 2.5V. Connect the voltages signals obtained from the WTA and
+HWTA $I_{o,n}$ currents (see {\sf S1} and {\sf S3} of
+Fig.~\ref{fig:fig06_3}) to the 2 channels of the oscilloscope and
+start decreasing the values of $V_{i13}$ and $V_{i14}$ from $5$V to
+$4.1$V with two pots.  Note how both WTA and HWTA cells with the
+largest input get all the output current. Fix $V_{i13}$ to a
+constant voltage (say $4.2$V) and move $V_{i14}$ around that voltage
+back and forth. Repeat the same procedure keeping $V_{i14}$ fixed
+and moving $V_{i13}$. Can you see the effect of the hysteresis?  We
+will characterize quantitatively the hysteretic behavior of the
+network in the next excercise. Here you should just get a feel for
+it.  
+
+Now disconnect the classical WTA (scanned) voltage signal from the
+scope and connect the one representing the $I_{a,n}$ currents of the
+HWTA network ({\sf S2} of Fig.~\ref{fig:fig06_3}). These currents 
+reproduce the input summed to the
+hysteretic component of the WTA current. Change the inputs and see
+how the scanned output changes. Change the HWTA bias current $V_b$.
+How do the $I_{a,n}$ currents change? Use the program {\tt GetScope}
+({\it e.g.} [t,w]=GetScope(tds320,1)) to capture the traces, and
+hand in a plot showing  the HWTA $I_{o,n}$ and $I_{a,n}$ currents
+for 3 different values of $V_b$.
+
+Now set $V_{i14}$ to \Vdd and leave $V_{i13}$ to $4.1$V so that
+node~13 is the only non-null input (and thus the winner). Find 3
+different biases for $V_{ex}$ that show the effect of lateral
+excitation on the $I_{a,n}$ currents and plot 3 scope traces showing
+a progression from weak to strong lateral excitatory coupling.
+Qualitatively explain how the extent of the excitation and the
+amount of current the winner gets depends on the diffusor bias.
+
+Fix $V_{ex}$ to a value such that lateral excitation influences at
+least the nearest 5 neighbors of the winning cell, and start
+changing $V_{inh}$ untill you see the effect of the inhibitory
+diffusors. First capture a scope trace with local inhibition turned
+off ($V_{inh}=5$V) and then scope traces for 3 appropriate values of
+$V_{inh}$. In matlab plot figures showing the {\it difference}
+between the no-local-inhibion trace and the 3 other traces.  If you
+chose reasonable values for $V_b$, $V_{ex}$ and $V_{inh}$ you should
+see curves which resemble difference of gaussians, or
+``mexican-hat'' like functions. Where else have you seen these types
+of functions?
+}
+
+\experiment{Two Cell Competition} 
+
+In this experiment, we will measure the gain and the hysteretic
+characteristics of the HWTA circuit response. This is a challenging
+experiment because, as you showed in the Prelab, the maximum gain is
+very high---a five percent difference in current is enough to win.
+This is equivalent to a 1.5mV difference in gate voltages!
+
+Choose the two adjacent cells $13$ and $14$ with which to perform this
+experiment and supply their input voltages $V_{i13}, V_{i14}$ in the
+following way: Connect $V_{i13}$ to a pot using a $10K$ohm resistor.
+Connect $V_{i14}$ to the same pot using an other $10K$ohm resistor.
+Now connect the Keithley 230 to an isolated BNC connector on the
+potbox (say {\sf IBNC 1}) and connect the negative node of {\sf IBNC
+  1} to $V_{i13}$ and the positive one to $V_{i14}$.  You have just
+wired up a resistive divider which allows you to supply a differential
+voltage to the two inputs (via the Keithley 230) superimposed to a
+common DC voltage (supplied via the potentiometer).  Tie all the other
+inputs of the WTA network to \Vdd.  Before proceeding, set the K230 to
+zero and choose an appropriate value with the pot for the constant
+input voltage (something close to $4.2$V should be fine). In order to
+see hysteresis you should increase the WTA bias $V_{b}$ to about
+$0.85$V.
+
+In order to access the output of cell $13$ we need to manually scan
+from the start of the array until we reach this cell: Select the {\sf
+  BURST} mode on the HP~33120 (press {\sf SHIFT}+{\sf BURST}) and then
+press {\sf SINGLE} as many times as it takes you to get the {\sf SYNC}
+signal to switch (keep watching it on the scope). When the {\sf SYNC}
+signal switches, you are at cell{\sf 0}. Now you can start counting:
+press {\sf SINGLE} on the HP~33120 as many times as it takes you to
+get to the cell that you want to measure (\emph{e.g.} apply thirteen
+clock cycles to reach cell 13). If you have the output of the HWTA
+still connected to the scope (through the current sense-amp) you can
+check whether you are reading the correct cell by applying a
+differential voltage to the inputs ($\pm 0.5$V should do) and looking
+if the wave-form shifts on the scope.
+
+We will need to measure the current of the cell $13$ (or cell $14$)
+with the Keithley 236.  To measure the output currents, you have to
+disconnect {\sf S1} (in Fig.~\ref{fig:fig06_3}) from
+the sense-amp and connect it to the 236 electrometer.
+
+We will need to capture data ``by hand'' in this experiment: For a
+given $V_b$ setting, find the appropriate range over which to sveep
+the 230 differential voltage. Read the K236 output by changing (with
+at least 10 data points) the K230 from appropriate negative values to
+positive ones and then by applying the same set of K230 differential
+voltage values going from positive values to negative ones. Do this
+for two different values of $V_{gain}$ where you see this hysteretic
+behavior and explain how this behavior changes with $V_{gain}$.
+
+%Uncomment if GUITake works (again)
+%Use the matlab program {\it GUITake} to capture data from the HWTA
+%circuit. For a given $V_b$ setting, find the appropriate range over
+%which to sveep the 230 differential voltage. Capture data sweeping
+%from negative values to positive ones (and export it and save it)
+%and sweeping the 230 differential voltage from positive values to
+%negative ones. Do this for three different values of $V_{gain}$ and
+%explain how the hysteretic behavior changes with $V_{gain}$.
+
+Choose a value of $V_{gain}$ where you do not see the hysteretic effect.
+Now do the same experiment as above and measure the WTA gain on the new curve.
+Compare your measurement of WTA gain with the theory derived in the prelab?
+What can you say about the Early voltages of the transistors?
+Do your measurements seem reasonable?
+
+
+\insfig{fig06_3}{Partial Schematic of the WTA Classchip showing the relevant
+  chip pins.}{18cm}
+
+%\begin{sidewaysfigure}
+%\epsfxsize=\textheight \epsfbox{lab06/wta_array.ps}
+%\caption{Partial Schematic of the WTA Classchip showing the relevant
+%  chip pins.}
+%\label{fig:fig03_3}
+%\end{sidewaysfigure}
+
+
+%\experiment{Temporal Behavior}
+
+%In this experiment, we will measure the temporal response of the WTA
+%circuit for winning and losing cells. Remove the 230 voltage source
+%from the circuit and connect the pot directly to the input. Set {\sf
+%wtah} back to \Gnd\ to get global competition. Use a resistor in
+%series with the function generator, just as you have done in previous labs, to
+%superimpose a square wave on one of the inputs. Now comes the really
+%tricky part. Adjust the DC input levels and the amplitude of the
+%square wave so that one channel is always winning---but not
+%completely. That is, the outputs should move in counter phase but they
+%should not cross or saturate.
+% Should really do this in voltage mode. In current-mode cannot
+% characterise loser 'cos it has zero current. so we have to operate
+% in cross-over regime where both cells have some output.
+
+%This is a difficult measurement! You will need to operate the circuit
+%in exactly the right place in order to do it. The DC inputs must be
+%close enough to ensure that we are on the high gain transistion
+%and the square wave input must be small enough so we remain there.
+%In addition, the losing cell's current should be less than that of
+%the winning cell over the whole cycle. The experiment is greatly
+%facilitated if you can see both outputs simultaneously. Luckily,
+%when one cell is selected, all the other cells' outputs are tied
+%to the dummy line. Therefore, we can hook the dummy line to another
+%sense amp and look at what the other cell is doing. 
+
+%Observe the outputs. The loser should respond {\em symmetrically} in the
+%positive and negative--going directions and the time constants of the
+%winning and losing cells should be different. Capture traces of the
+%input and outputs and hand in a plot. Account for differences in
+%time constants and any asymmetry in the rise and fall times in terms
+%of the magnitude of the input and output currents and the capacitances.
+%The total capacitance on the common node is approximately 25 times that on the
+%input nodes. 
+    
+%\postlab
+%The length of the prelab does not warrant any more questions!
+
+\section{What we expect}
+
+How does the WTA circuit work?  Can you reason through its behavior?
+How does the bias current affect its performance?
+How can you adjust the gain of the circuit through the
+sizing of the transistors?
+
+\section{Next week}
+Follower integrator and differentiator.
+
+%Silicon Synapses
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "/net/avlsi/class/winter/labs"
+%%% End: 

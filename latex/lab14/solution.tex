@@ -1,0 +1,118 @@
+\documentclass{article}
+\usepackage{graphicx,amsmath}
+\begin{document}
+
+
+\author{S.C.Liu}
+\title{solution lab13}
+\maketitle
+
+\section{prelab}
+
+\subsection{Junctions and Photocurrent}
+
+The electric field in the depletion region points in the direction of
+the P-region. A electron-hole pair in the n region will not do much:
+the hole will probabely just recombine with an electron. Unless it
+gets sucked into the depletion region where it will be sucked into the
+p-region. That happens for sure, if the pair is generated within the
+depletion region: Actually both carriers get pushed towards their
+majority-region. The situation is symetric, if the pair gets generated
+in th p-region.
+
+If the junction is open, positive charge builds up in the p-region and
+negative charge in the n-region. There is a voltage from p to n.
+
+If the junction is shorted, current will flow through the depletion
+region from n to p and through the short from p to n.
+
+Sketch of I-V characteristic of a diode with and without light.
+Power is obtained in the third quadrant (i.e., when the voltage across
+the junction is positive and current flows from the $p$ region
+to the $n$ region.)
+The I-V curve in the presence of light is shifted downward.
+
+\subsection{Adaptive Elements}
+
+The tobi element has exponential behaviour in both directions. the slope in the MOS mode of operation is smaller than the one in the bipolar mode.
+
+\subsection{Photoreceptor Circuits}
+
+Logarithmic photoreceptors show relative differences in a linear manner.
+
+The photoreceptor draws current that is proportional to the light intensity. The transistor has to supply that current. 
+
+In the source follower receptor the drain and the source of the transistor are fixed. Therefore the sourcevoltage has to move. From the subthreshold formula in saturation we derive:
+
+\begin{equation}
+\frac{\kappa V_g-V_s}{U_T}=\frac{\kappa V_g-V_in}{U_T}=log(I)-log(I_0)
+\label{V_in}
+\end{equation}
+
+The gain is
+
+\begin{equation}
+\frac{dV_{in}}{dI} =-\frac{U_T}{I}
+\end{equation}
+
+In the adaptive photoreceptor through the negative feedback loop with huge gain, the voltage $V_in$ is effectively clamped. $V_in$ becomes a `virtual ground'. So now in order to supply the current drawn by the photoreceptor, the transistors gate has to move. But still the same formula (\ref{V_in}) applies. For small and fast transient changes the feedback runs through the capacitances:
+
+\begin{equation}
+\frac{dV_{cap}}{dV_{out}}=\frac{dV_g}{dV_{out}}=\frac{C_2}{C_1+C_2}
+\end{equation}
+
+And so we know from before
+
+\begin{equation}
+\frac{dV_g}{dI} =\frac{U_T}{I \kappa}
+\end{equation}
+
+So
+
+\begin{equation}
+ \frac{dV_{out}}{dI}= \frac{C_1+C_2}{C_2} \frac{U_T}{I \kappa}
+\end{equation}
+
+For slow or large signals $V_{cap}=V_{out}$ and therefore we get the same gain as for the source-follower receptor, just with the opposite sign.
+
+\begin{equation}
+ \frac{dV_{out}}{dI}= \frac{U_T}{I}
+\end{equation}
+
+Small signals in terms of irradiance are small relative changes (again because of the logarithmic scale)
+
+\begin{equation}
+\frac{\Delta I}{I} \frac{C_1+C_2}{C_2} U_T < Tobi_0 
+\end{equation}
+
+where $Tobi_0$ is the width of the  voltage region of the tobi element where it does not conduct.
+
+With an early voltage of 20V the voltage gain of the amp is roughly.
+
+\begin{equation}
+  \frac{dI}{dV} \frac{20}{I}=
+  -\frac{\kappa}{U_T} e^{\frac{Vdd- \kappa V_{pu}}{U_T}} \frac{20}{e^{\frac{Vdd- \kappa V_{pu}}{U_T}}}=
+  -20 \frac{\kappa}{U_T} 
+\end{equation}
+
+and since $U_T$ is about $26\, 10^{-3}$, that's a BIG gain.
+
+If that gain $A_{ff}$ is not considered infinit then
+
+\begin{equation}
+\frac{dV_{in}}{dI}=A^+ - A^- \frac{dV_{in}}{dI}
+\end{equation}
+
+and therefore
+
+\begin{equation}
+\frac{dV_{in}}{dI}=A^+/(1+A^-)
+\end{equation}
+
+Where $A^+=-\frac{U_T}{I}$ and $A^-=A_{ff}$ in the DC case or $A^-=A_{ff} \frac{C_1+C_2}{C_2}$ in the transient case.
+
+\section{experiments}
+
+\section{postlab}
+
+\end{document}

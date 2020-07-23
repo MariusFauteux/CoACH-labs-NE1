@@ -1,0 +1,77 @@
+\documentstyle[graphicx,amstex]{article}
+\begin{document}
+
+
+\author{Alan Stocker}
+\title{Lab 2 - Subthreshold Behaviour of Transistors}
+\maketitle
+
+\section*{prelab}
+
+\subsection*{2.1.2}
+define: $U_{T}=\frac{kT}{|q|}$\\\\
+all potentials with reference to substrate.
+\subsubsection*{native device (nFet):}
+\begin{equation}
+I_{ds}=I_{n0}\exp{\frac{\kappa V_g}{U_T}(\exp{\frac{-V_s}{U_T}}-\exp{\frac{-V_d}{U_T}})}
+\end{equation}
+\subsubsection*{well device (pFet):}
+\begin{equation}
+I_{ds}=I_{n0}\exp{\frac{-\kappa V_g}{U_T}(\exp{\frac{V_s}{U_T}}-\exp{\frac{V_d}{U_T}})}
+\end{equation}
+all voltages with respect to bulk.
+\subsection*{2.1.3}
+saturation: $abs(V_{d}-V_{s})\geq 4*U_{T}$\\
+\subsubsection*{native device (nFet):}
+\begin{equation}
+I_{sat}=I_{n0}\exp{\frac{\kappa V_g-V_S}{U_T}}
+\end{equation}
+\subsubsection*{well device (pFet):}
+\begin{equation}
+I_{sat}=I_{n0}\exp{\frac{-\kappa V_g+V_S}{U_T}}
+\end{equation}
+
+\subsection*{2.1.4}
+\subsubsection*{native device (nFet):}
+reference: bulk - gnd\\
+$V_{s}\geq gnd$\\
+$(V_{d}-V_{s})\geq 4*U_{T}$\\
+$V_{g} \geq V_{s}$\\
+\subsubsection*{well device (pFet):}
+reference: well - $V_{dd}$\\
+$V_{s}\leq V_{dd}$\\
+$(V_{s}-V_{d})\geq 4*U_{T}$\\
+$V_{g} \leq V_{s}$\\
+
+
+\subsection*{2.1.5}
+$I_{sat}=const.$\\
+$V_{g}=\frac{1}{\kappa}(V_{s}-\frac{kT}{q}ln(\frac{I_{sat}}{I_{0}}))$\\\\
+$\frac{dV_{s}}{dV_{g}}=\kappa$
+
+\section*{experiments}
+\section*{postlab}
+\subsection*{2.5.1}
+depletion region width: $W=\sqrt{\frac{2\epsilon\Psi_{S}}{\rho}}$\\
+with $\rho$ (the space-charge density) depending on the doping concentration\\
+$\epsilon$ - charge mobility\\
+$\Psi_{S}$ - channel potential\\
+doping high - depletion width small\\
+channel potential high (ref. to bulk or well) - depletion with wide
+\subsection*{2.5.2}
+doping concentration
+\subsection*{2.5.3}
+$\kappa = \frac{C_{ox}}{C_{ox}+C_{dep}}$;\\\\
+the higher the channel potential (increasing source potential for constant
+source-gate potential) the larger the depletion region and therefore
+the smaller $C_{dep}$.\\
+$\kappa$ approaches 1 for high gate to bulk/well potential differences.
+\subsection*{2.5.4}
+yes (see 2.5.3)
+\subsection*{2.5.5}
+fixed source potential
+\subsection*{2.5.6}
+$I_{ds}=I_{p0}exp{\frac{\kappa(V_{w}-V_{g})}{U_T}}(exp{\frac{-(V_{w}-V_{s})}{U_T}}-exp{\frac{-(V_{w}-V_{d})}{U_t}})$
+\subsection*{2.5.7}
+unity-gain source-follower.
+\end{document}

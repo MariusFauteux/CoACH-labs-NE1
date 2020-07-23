@@ -1,0 +1,210 @@
+\lab{14}{Address Event Representation}
+
+% last modified 01/02/00 - alan
+
+The Address Event Representation Protocol is a handshaking protocol
+used to transmit signals between neuromorphic systems. Cells on the
+sender chip encode the analog signals they transmit with spike
+trains of variable frequency (using Pulse Frequency Modulation). Every
+time a cell generates an {\em event} ({\em i.e.} a spike), it attempts
+to write its address (corresponding to a string of bits) onto a
+common transmission bus which is shared by all the cells present on the chip. The
+handshaking protocol ensures that the sender and the receiver respectively
+write and read from the bus only when they are allowed to.
+
+In this lab, you will use the address event protocol to send data from
+the 1-D retina chip you tested in {\b lab 11} to the PC. You will need
+to set up the retina using the Keithleys, the function generator and
+the scope. Moreover, to send events to the PC you will use an I/O card
+(National Equipment Lab-PC+) controlled by a matlab program that
+implements the handshaking protocol.
+
+\reading A paper entitled ``A Retinomorphic Vision System'' will be
+provided in class.
+%  Additionally, some of the material in Chapter {\bf 12} of the book may provide useful background.
+
+\prelab
+\be
+
+\item{\bf Spike generator:~} In order to generate spikes with variable
+  frequency from an analog signal we use a particular circuit,
+  based on a model of the Axon-Hillock region where spikes originate
+  in biological neurons (see Fig.~\ref{fig:fig13_1}). Point out the functional
+  equivalences between the circuit shown in Fig.~\ref{fig:fig13_1}
+  and a real neuron.
+
+\insfig{fig13_1}{Axon-Hillock Circuit}{9cm}
+
+
+  In this figure, transistor M1 provides an input current $I_{in}$
+  that charges up $C1$ and enables the output pulse $V_{spike}$ to go
+high while transistor
+  M7 (when $V_{spike}$ is high) controls the amount of current
+  $I_{reset}$ that resets $V_{spike}$ to
+  $0$V. The currents $I_{in}$ and $I_{reset}$ determine the lengths of
+  the pulse width ($t_h$)and of the inter-spike interval
+  ($t_l$). Analyze in detail the circuit and compute the exact
+  relationships between $t_h$, $t_l$, $I_{in}$ and $I_{reset}$. In the
+  analysis, assume that the output voltage $V_{spike}$ changes fast
+  enough so that the charge in the capacitive divider
+  does not change significantly.
+
+
+\item{\bf AER Protocol} The AER protocol is a standard handshaking
+  protocol. Draw a timing diagram with the {\em request} and {\em
+    acknowledge} signals. Put arrows to indicate what the transitions
+in the signals lead to.
+
+\ee
+
+\chips
+
+The retina circuit you will be testing is the same one you used in
+{\bf Lab 11}: chip N59D-BX2. You should set up the bias settings so
+that the scanner output works. Set the function generator clock to
+approximately $3$KHz (remember to use a sine wave with peak to peak
+voltage measured at the chip of $5V$ and an offset of $2.5V$) and
+trigger the scope off the SYNC pulse coming from the chip.  You will
+also need to feed the SYNC signal (pin {\bf 20}) back into the
+input of the shift register, BITBAR (pin {\bf 27}), such that the
+scanner can reset itself.\\ 
+$V_{dd }$ is on pin {\bf 5} and GND is on
+pins {\bf 15}, {\bf 21}, and {\bf 39}.  PDBias (pin {\bf 25}) should
+be set to something reasonable (e.g. around 1.1Volts). To view the
+scanner output you will need to set the sense amp bias voltage, $V_b$
+(pin {\bf 28}), (a well--type bias) to a reasonable value.  You should
+connect the sense amp $V_{ref}$ (pin {\bf 29}) to the source of the
+sense amp output transistor (pin {\bf 30}) and set the voltage to
+about $3.5 V$ with a pot.  Connect the drain of the sense amp output
+transistor (pin {\bf 31}) to ground through a $10 k\Omega$ resistor.
+You can feed the resulting output voltage directly into the scope.
+Connect Pix$V_{dd}$ (pin {\bf 32}), $V_{cc}$ (pin {\bf 34}), $V_u$
+(pin {\bf 36}), $V_{reset}$ (pin {\bf 22}), $V_{qua}$ (pin {\bf 24}),
+$V_{pu}$ (pin {\bf 23}), and $V_{req\_pd}$ (pin {\bf 37}), to pots. The
+horizontal cell coupling strength voltage ({\it i.e.}  $V_{hh}$ (pin
+{\bf 35})) should be connected to the Keithley 236 in the {\it Source
+  V Measure I} mode. 
+
+\experiments
+
+The topic here is fairly new and we still don't have (in the
+student lab) all the tools that are necessary for complete testing of
+the system. For this reason there will only be two experiments in this 
+lab.
+
+The main interface to the I/O board on the PC consists of three matlab
+scripts: \texttt{handshake(n), aer\_avg\_percentage(n,adr\_space)}
+and\\  
+\texttt{aer\_histo\-gram(n,adr\_space)}.
+
+The first script implements the handshaking protocol and reads
+the addresses from the I/O inputs of port-A of the board (see
+Fig.~\ref{fig:fig13_3}) for {\em n} events.  The second script
+requires you to pass as the second argument, a vector corresponding to the
+pixel address space ({\bf [0:24]} in this case) and returns an average
+measure over {\em n} events.
+The third script is a program that displays graphically in real
+time, histograms over the address space using average measures computed
+over {\em n} events.
+
+\experiment{ Transmitting the Pixel Outputs to the PC} Put the lens on
+  the chip. Make sure the lens is centered on the silicon area within the
+  chip.  Wire up the sense amp and all the circuit biases. Connect the
+  chip to the Lab-PC+ card connector in the following way: the chip
+  address bits (pins {\bf 1}, {\bf 2}, {\bf 3}, {\bf 7} and {\bf 8})
+  to port~A inputs {\bf 4} to {\bf 0} of the Lab-PC+ card (make sure
+  the chip pins go to the right port input by looking at
+  Fig.~\ref{fig:fig13_2}); chip request signal (pin {\bf 40}) to
+  port~C input {\bf 4}; chip acknowledge signal (pin {\bf 38}) to any
+  of the inputs of port-B. Make sure you ground the non-used address
+  lines on port-A.
+
+Use the stimulus provided in the lab (a dark bar printed on a white
+paper) as the optical input. Make sure the image is focused properly
+by adjusting the lens focus untill you get a reasonable image on
+the scanner.  As a starting point (in this vast bias parameter space)
+I am writing the bias settings for the chip I tested. Specifically, I
+had $V_{dd}$ at $5$ V, Pix$V_{dd}$ at $4.8$V, $V_{cc}$ at $3.96$V,
+$V_u$ at $3.75$V, $V_{hh}$ at $5.7$V and $V_b$ at $4.2$V.  In your
+setup, adjust $V_{hh}$ and $V_{cc}$ so that the receptive field size
+covers more or less 5 pixels. Print a trace of the scope with the bias
+values noted down.
+
+Unfortunately, the bias settings that allow you to display the output
+of the chip on the scanners might not work for the rest of the AER
+circuits present on the chip. Nonetheless, you can start dealing with
+the AER part of the experiment only after finding the right biases for
+displaying the image on the scanners.
+
+The biases for the AER circuitry that I had on my test chip were:
+ $V_{tau}=0$V, $V_{reset}=0.7$V, $V_{qua}=5$V, $V_{pu}=3.65$V,
+ $V_{req\_pd}=1.2$V.
+ 
+In order to start the communication between chip and PC, you will need
+to use the matlab script described above. To check whether there is
+handshaking at all, use the script {\tt handshake(n)}, with $n$
+anywhere from 2 to 1024 (you might also want to connect the {\em
+request} signal to the scope to see if pulses are being generated). If
+nothing happens (and everything is wired up correctly !), this means
+that the biases are not right and no spikes are generated. First
+change $V_u$. If you do
+get spikes, the script will return their addresses. At
+this point you need to verify that the addresses returned are in
+the expected range ({\em i.e.}  [0:24] for this chip).  To fine tune
+the system, you should use {\tt aer\_histogram(100,[0:24])} and change
+the biases $V_{cc}$, $V_{hh}$ and $V_u$ (and eventually Pix~$V_{dd}$),
+until you see an image that resembles the scope trace.  Once you have
+the expected image on the plot, you may want to try the {\tt
+aer\_histo\-gram(n,[0:24])} script with different values of $n$. To
+interrupt the matlab script, type {\tt CTRL-C}.
+
+Try to obtain an image that matches as close as possible the one you
+printed off the scope. You can save and print plots, using the
+script \\
+{\tt aer\_avg\_percentage(n,adr\_space)}.  Save a trace plot and
+print it preferrably together with the scope trace captured previously.
+Note the new bias values and compare them with the values that follow
+from the equations determining
+the receptive-field size. Compute the differences between relative
+values ({\em e.g.} $V_g - V_s$, $V_d - V_s$, different $V_{dd}$, etc.)
+in the two cases. Compare the values of the voltages that determine
+the receptive-field size.  What do you expect? Should there be
+substantial differences?  Explain why.
+
+\experiment{Communication Protocol}
+
+With the bias settings you had for the AER communication experiment,
+connect the request signal and the acknowledge signal to the scope.
+Trigger the scope off the acknowledge signal, and set the Trigger mode
+to normal, in the {\em Mode \&  Holdoff} menu of the scope.
+Change the time-base so that you see 2 or 3 periods of the trace.
+Capture the trace and draw arrows showing which transition
+imposed which other one.
+
+Change the bias settings of $V_{req\_pd}$. Describe what happens and
+explain why. Repeat the same experiment for $V_{pu}$ and
+ $V_{reset}$. In each case, point out which part of the circuitry in
+ the AER system is affected.
+
+
+\postlab
+Congratulations, you've reached the end of the lab and the term !!!
+If you have energy left, think about possible ways to perform
+computation in the ''spike-domain''. To begin with, restrict your
+thoughts to the case of vision chips as senders...
+
+\section{What we expect you to remember}
+
+What is AER?  How does an AER system mimic biology's use of nerves?  What constraints on firing rate
+are important for an AER system?  What does it mean to be asynchronous? To be delay insensitive?
+What are the advantages and disadvantages of asynchronous designs?
+What is an isochronous fork assumption?  What does the term bundled data mean? What is a dual rail encoding? What are the advantages and disadvantages of bundled data? How does a 4-phase handshake work? What is an arbiter? What is a C-element and can you draw a circuit for one?  What is a staticizer and 
+can you draw the circuit for one?
+ Can you sketch the communication architecture and timing for a 2-d AER chip (like a retina)?
+
+
+
+\bc
+\insfig{fig13_2}{}{13cm}
+\insfig{fig13_3}{LabPC+ I/O Connector}{10cm}
+\ec

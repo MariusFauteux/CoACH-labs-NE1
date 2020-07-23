@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage{ifpdf} 
+
+
+\ifpdf
+\pdfcompresslevel=9 
+    \usepackage[pdftex]{graphicx} 
+    \DeclareGraphicsExtensions{.jpg,.pdf,.mps,.png}
+    %\usepackage[pdftex]{thumbpdf}
+    \usepackage[pdftex,backref]{hyperref}
+    \hypersetup{colorlinks,breaklinks,
+            linkcolor=black,anchorcolor=black,citecolor=black,
+            pdfauthor = {},
+            pdftitle = {},  
+            pdfsubject = {},
+            pdfkeywords = {neuromorphic, analog VLSI}}
+\else 
+    \usepackage[dvips]{graphicx} 
+    \DeclareGraphicsExtensions{.ps,.eps}
+\fi
+
+\usepackage{rotating}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{url}
+\usepackage{mathptmx}
+\usepackage[scaled=.90]{helvet}
+\usepackage{courier}
+
+%%% Define where it should look for images eps and pdf files here.
+\graphicspath{
+{figures/}
+{lab02/}
+{lab08/}
+{lab09/}
+{lab11/}
+}
+
+%%% Define \insfig macros
+\newcommand{\inssfig}[6]{
+  \begin{figure}
+%    \centerline{\subfigure[]{\includegraphics[width=#4]{#1}
+    \mbox{\subfigure[]{\includegraphics[width=#4]{#1}}\quad
+%        \label{fig:{#1}a} \hfil
+        \subfigure[]{\includegraphics[width=#5]{#2}}}
+%          \label{fig:{#2}b}}}}
+%}}
+    \caption{#3}
+    \label{fig:#6}
+  \end{figure}
+}
+
+\newcommand{\insfig}[3]{
+  \begin{figure}
+    \centerline{\includegraphics[width=#3]{#1}}
+    \caption{#2}
+    \label{fig:#1}
+  \end{figure}
+}
+
+
+
+%%% Define equation macros
+\newcommand{\bq}{\begin{equation}}
+\newcommand{\eq}{\end{equation}}
+\newcommand{\eqdef}[1]{\protect\label{eq:#1}}
+%\newcommand{\eqref}[1]{Equation~\protect\ref{eq:#1}}
+% \newcommand{\eqref}[1]{Eq.~\protect\ref{eq:#1}}
+
+
+%%% Define list  macros
+\def\be{\begin{enumerate}}
+\def\ee{\end{enumerate}}
+\def\bc{\begin{center}}
+\def\ec{\end{center}}
+\def\bd{\begin{description}}
+\def\ed{\end{description}}
+
+\newcommand{\sr}[1]{{Section~\protect\ref{s:#1}}}
+\long\def\comment#1{}           % to comment out a section of text
+                                
+%symbols of various kinds
+\input symbols
+
+%section types for parts of lab
+\newcommand{\reading}{\section{Reading}}
+\newcommand{\prelab}{\section{Prelab}}
+\newcommand{\experiments}{\section{Experiments} \newcounter{exper}
+  \newcounter{subexper}}
+\newcommand{\experiment}[1]{\addtocounter{exper}{1}
+  \setcounter{subexper}{0} \subsection*{Experiment \theexper :
+    \tolerance=10000 #1}}
+\newcommand{\subexperiment}[1]{\addtocounter{subexper}{1}
+        \subsubsection*{Experiment \theexper.\thesubexper : \tolerance=10000
+        #1}}
+\newcommand{\postlab}{\section{Postlab}}
+\newcommand{\nextweek}{\section{Next Week}}
+\newcommand{\chips}{\section{This Week's Test Circuits}}
+\newcommand{\extracredit}[1]{{\large \bf EXTRA CREDIT: #1}}
+\newcommand{\question}[1]{{\bf #1}}
+                        %chip polarity
+\newcommand{\pwell}{{{\it p}-well}}
+\newcommand{\nwell}{{{\it n}-well}}                      
+                        %programs
+\newcommand{\freqvpp}{{\tt freqvpp}}
+\newcommand{\freqresp}{{\tt freqresp}}
+\newcommand{\Take}{{\tt iv}}
+\newcommand{\take}{{\tt iv}}
+\newcommand{\Getscope}{{\tt [x,wf]=get_scope('tds1',<chan>)}}
+\newcommand{\analog}{{\tt AnaLog}}
+
+                        %style
+% \newcommand{\vs}{{vs.}}
+                        % figures
+% \newcommand{\fr}[1]{\figureref{#1}}
+% \newcommand{\f}[3]{
+% \bc
+% \setfiglocation{hbt}
+% \setlength{\figheight}{#1}
+% \illustration{#2}{}{#3}
+% \ec
+%}
+                        %page style
+\tolerance=1000
+\oddsidemargin=.5in
+\textwidth=5.5in
+\topmargin=-.5in
+\textheight=9in
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{11pt}
+\tolerance=1000
+                                %counters
+\setcounter{figure}{0}
+\newcounter{lab}
+\setcounter{lab}{1}
+\newcounter{experiment}
+\newcommand{\labnumber}{lab20}
+                                %lab macro
+\newcommand{\lab}[2]{
+   \renewcommand{\labnumber}{#1}
+   \setcounter{experiment}{0}
+   \setcounter{chapter}{\labnumber}
+   \pagestyle{myheadings} \markright{Neuromorphic Engineering I, Lab \labnumber, Fall Semester}
+   \vfill\newpage
+        {
+        \hbadness=10000 
+          \null\vspace{4ex}
+         {\LARGE\bf Lab \labnumber \hfill {\normalsize \today} \newline}
+
+         \baselineskip 18pt
+         {\huge\bf #2 \hfill \newline}
+         \baselineskip 12pt
+         \vspace{4ex}
+        }
+}
+
+\newcommand{\sectionlabel}[1]{\label{s:#1}}
+\newcommand{\sectionref}[1]{Section \protect\ref{s:#1}}
+
+                                %labs included here
+\begin{document}
+% \include{lab01/lab1}            % Automated Data Acquisition and Analysis
+% \include{lab02/lab2}            % Subthreshold Behavior of Transistors
+% \include{lab03/lab3}            % Above threshold
+% \include{lab04/lab4}            % static circuits - 2 week lab. Differential Pair, Current Correlator,
+                                  % and Bump Circuit, transamp, wide range amp
+% \include{lab04/lab4and5}        % Transconductance Amplifier
+%\include{lab05/lab5}            % Follower Integrator
+                                  % Configurations
+% \include{lab06/lab6wta}         % Winner-take-all (this is actually lab7)
+% \include{lab07/lab7}            % Follower Integrator
+%  \include{lab08/lab8photo1}      % Photoreceptors I
+%\include{lab13/lab13}           % Photoreceptors II 
+%\include{lab08/lab8axon}        % Silicon Neurons
+%\include{lab09/lab9}            % Synapse Circuit
+%\include{lab10/lab10synapse}    % Synapse Circuit
+\include{lab11/lab11axon}       % Neuron
+%\include{lab12/lab12fg}         % Tunneling and Injection (this is actually lab8)
+%\include{lab11/lab11}           % Long Range Connection
+%\include{lab12/lab12}           % Winner-Take-All Circuits
+\end{document}
+
+
+

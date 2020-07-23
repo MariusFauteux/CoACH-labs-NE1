@@ -1,0 +1,227 @@
+% edited what we expect section and experiments to make this lab doable in 3 hours! [tobi 3.12.01]
+% take out diff1 experiment 2 because it is not possible to build a diff1 using the classchip.
+% (you can build one from the SOS first stage and the integrator/differentiator circuit but
+% it does not act like a diff1 because the timeconstants are the same for the 2 stages.
+\lab{8}{Differentiators}
+\def\hysdiff{hysteretic differentiator}
+\def\foldiff{follower-differentiator}
+\newcommand{\figdir}{eps}
+
+The objectives of this lab are to:
+\begin{itemize}
+   \item[$\bullet$] Examine the characteristics and limitations of the
+	\foldiff\ circuit, the diff1 circuit, and the \hysdiff.
+
+   \item[$\bullet$] Examine the frequency response of the 
+	\hysdiff\ and relate it to the theoretical
+	transfer function.
+\end{itemize}
+
+%\reading
+%Chapter~10 of the book covers some of the material necessary to complete
+%this lab. Read the sections on the realizable differentiator,
+%pp.\ 164-166, the diff1 circuit, pp.\ 167-169, and the hysteretic differentiator, pp.\ 173-178.
+
+\prelab
+
+\be
+\item
+\begin{itemize}
+\item[\sf a.] Derive the small-signal transfer function for the \foldiff\
+(Fig.~\ref{fig:fig8_1}). 
+Hint: Assume $V_{ref}$ to be zero, and do not bother about parasitic capacitances. 
+%What is the DC gain?
+\item[\sf b.] Over what frequency range does the circuit differentiate? 
+What does it do over the rest of the range?
+\item[\sf c.] The range over which a reasonable differentiation occurs
+can be increased by decreasing the time constant $\tau$, but at what
+expense?
+\end{itemize}
+
+\item
+\begin{itemize}
+\item[\sf a.] Compute the I--V relationship for the non-linear element in
+the feedback loop of the \hysdiff\ shown in Fig.~\ref{fig:fig8_3}.  $I$
+is the current in the non-linear element that charges/discharges the
+capacitor and $V=V_{\rm hys}-V_c$. To develop intuition, consider the
+case where $\kappa=1$. 
+\item[\sf b.] Draw the above I--V relationship.
+\item[\sf c.] How does the I--V relationship differ when $\kappa \neq 1.$ 
+\end{itemize}
+
+\item
+Sketch the response you expect at $V_{\rm hys}$ for square wave inputs
+with small and large amplitudes (what does small mean?).
+
+\item
+Suppose we apply a triangular wave signal to the \hysdiff\
+and increase the frequency while the amplitude remains constant.
+Explain how the output amplitude changes. What is the functional
+form?
+\item
+Sketch the setups for the experiments.
+\ee
+
+
+\chips
+This week we will be using classchip2001a (T18K-AQ) again. Refer to the
+appropriate figures for pinouts.  A complete schematic with pinout can
+be found in the classchip handbook. 
+Don't forget to set the follower bias! Also,
+write down the number of the chip you use.
+
+You get the simple differentiator from the follower-integrator circuit you used last week, by
+supplying an input to the capacitor instead of tying it to ground (Chapter 7 of Classchip2001a handbook).
+%took out diff1 according to note at top of file -tobi
+%You will need to build the diff1 circuit out of the differentiator plus the wide range
+%amplifier (Chapter 8 of handbook).   
+The hysteretic differentiator is shown in Chapter 9 of the classchip handbook.
+
+\experiments
+
+For each of the following experiments, you will supply an input
+signal from the HP function generator to the chip. You must apply a DC
+offset of about 2V to the input with a potentiometer and then
+superimpose the output of the function generator through an $\approx
+2 k\Omega$ resistor, like you did before.
+
+\insfig{fig8_1}{The follower-differentiator circuit}{2.0in}
+
+\experiment{Follower-Differentiator}
+
+Bias the \foldiff\ (Fig.~\ref{fig:fig8_1}) in subthreshold, set $V_{ref}$
+to the DC level of the
+input, and apply a 40mV peak-to-peak amplitude square waveform as
+input to the circuit. Display both input and output on the
+oscilloscope and trigger off the HP function generator SYNC output.  Change the
+DC level of the input and observe what happens to the output. Explain
+the observed behavior.
+
+Capture a nice example of the ``differentiating'' behavior and
+determine the time constant of the circuit by fitting the theory
+derived in the book.  Adjust the frequency of the input and note when
+it stops ``differentiating.''
+
+Apply a 40mV triangle wave to the input and look at the response. Vary the
+frequency of the input and observe how the amplitude of the output
+changes. Is this what you expected? 
+
+Now, apply a sine wave to the input and vary the frequency over
+several orders of magnitude to get a feeling for the frequency
+response. The input amplitude should be less than 40mV to guarantee
+linear operation. Measure and plot
+the frequency response. Remember to measure the input signal at the
+chip not at the function generator. What information can you obtain
+from the response curve?
+
+% took out because not possible using classchip2001a, see top of file -tobi
+%\insfig{fig8_2}{The diff1 circuit}{3.5in}
+%
+%\experiment{diff1 Circuit}
+%Bias the integrator of the diff1 circuit (Fig.~\ref{fig:fig8_2}) in subthreshold and the
+%output amplifier to 2V. Use an approximately 40mV peak-to-peak
+%waveform as input to the circuit --- measured at the chip itself.
+%Display the input and output voltage waveforms on the oscilloscope.
+%(Connect the SYNC output of the HP function generator as before.)
+%
+%Adjust the time constant of the follower-integrator so that the
+%circuit optimally ``differentiates'' a triangle wave. You will need to decide what
+%optimal means. Make a plot showing input, integrated signal, and
+%differentiated signal. Discuss the
+%effect of amplifier offset on the output waveforms.
+%
+
+\experiment{Hysteretic Differentiator: Qualitative Behavior}
+
+You will use the variant of the hysteretic differentiator circuit shown
+in Fig.~\ref{fig:fig8_3} for this experiment. Begin testing the chip with
+a large amplitude ($> 400$mV) 100 Hz sine wave centered about 2V with
+$V_\tau$ set to about 0.9V. Capture traces of $V_{in}$ and
+$V_{hys}$ and plot them on the same graph. Explain the observed
+responses and why the circuit is especially sensitive to changes in
+sign of the first derivative. Reduce the input amplitude to about 100mV
+and vary the frequency. Explain qualitatively what you observe.
+
+Vary the amplitude of the sinusoidal input. You will observe a wide
+range of responses. For very small signals the circuit behaves like an
+ordinary high-gain amplifier and for large signals it accentuates
+changes in the first derivative. Hand in a single plot showing four or
+more output traces for a range of input amplitudes. The curves may be
+nicely offset in MATLAB. Explain your results, quantitatively when
+easily possible, otherwise qualitatively, in terms of circuit
+behavior.
+
+%Now change to a square-wave input, about 20mV in amplitude, and vary
+%$V_{\tau}$. You will observe a wide range of behaviors with this too. Capture
+%four or more traces of the output showing the full range of behaviors
+%for different values of the bias knob $V_{\tau}$. Save paper; plot the
+%responses on a single plot. Relate the observed behavior to the change
+%in transconductance with $V_{\tau}$.
+
+\insfig{fig8_3}{The hysteretic differentiator}{3.5in}
+
+\extracredit{Hysteretic Differentiator: Quantitative Behavior}
+
+Theory predicts that the derivative of the input signal will be
+encoded in a logarithmically compressed fashion in the amplitude of
+the output. Why? 
+
+Use a fixed amplitude triangular wave input (over
+100mV amplitude) and vary its frequency. You
+may have to use DC coupling on the scope and an external coupling
+capacitor to get down to very low frequencies. Remember to plot the
+output {\em amplitude} versus frequency --- not the gain. What value for
+$\kappa$ does the slope of your curve correspond to? What does this
+relate to in the circuit?
+
+Theory also predicts that the derivative will be encoded in the
+slope of the output signal where it makes sharp transitions.
+For this experiment use a fixed-frequency triangular wave
+and vary the amplitude. What value of open loop gain $A$
+does the slope of your curve correspond to? You need to know
+the period to figure this one out.
+
+\postlab
+
+\be
+
+\item 
+%Compare the follower-differentiator and the 
+%diff1 circuit. Which circuit is more sensitive to offsets? 
+%More compact? Has more gain? 
+
+%\item
+%How does the \hysdiff\ circumvent the offset problems
+%that plague the diff1 circuit? What price do we pay for this?
+
+\item
+The \foldiff\ circuit  and the diff1 circuit 
+straightforwardly embody our (linear systems) concept
+of differentiation.  The \hysdiff\ circuit is quite a different story.  In what
+sense does the \hysdiff\ differentiate?
+
+\ee
+
+\section{What we expect you to remember}
+
+The idea of using a lowpass filter (an integrator) to make a highpass filter (a differentiator).
+How the differentiator circuit is not a real differentiator but only an approximation over some
+frequencies defined by the time constant.  
+How to sketch the transfer function of a differentiator circuit,
+showing the time constant on the sketch.
+How to implement a simple follower-differentiator, 
+%a diff1 circuit, 
+and a hysteretic differentiator, using
+followers. 
+%Why the diff1 is a bad idea.
+How to estimate the time-constants of both type of
+differentiators and how to estimate them from the measurements.
+How these circuits behave when driven with large signals.
+
+\nextweek
+Silicon axon-hillock circuit (integrate and fire neuron).
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "../labs"
+%%% End: 

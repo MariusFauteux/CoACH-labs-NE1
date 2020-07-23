@@ -1,0 +1,332 @@
+\lab{11}{Address Event Representation}
+
+% last modified 01/02/00 - alan
+% modified 10/01/2006 for patrick and tobi's chip - shih-chii
+
+The Address Event Representation (AER) Protocol is an asynchronous 
+handshaking protocol
+used to transmit signals between neuromorphic systems. Cells on a
+sender chip, for example, a silicon retina, encode the 
+analog signals they transmit with spike
+address events. Every
+time a cell in the retina generates an {\em event} ({\em i.e.} a spike), it attempts
+to write its address (corresponding to a set of bits that encode the {\it x,y}
+address and its own {\it type}, e.g., ON and OFF) onto a
+common transmission bus which is shared by all the cells present 
+on the chip. Arbitration circuits on the periphery of the chip
+ensure that the addresses are sent off sequentially. The AER
+handshaking protocol ensures that the sender and the receiver respectively
+write and read from the bus only when they are allowed to.
+
+In this lab, you will use the AER protocol to send data from
+the 2-D retina chip to the PC. You will need
+to use the pots on the retina and the scope to set up the
+retina. To send events to the PC, you will either use a PCI-AER card
+controlled by a matlab program that implements the handshaking protocol
+or the USB interface to a PC.
+
+\reading Papers entitled ``Communicating Neuronal Ensembles Between 
+Neuromorphic Chips'' and ``A 128×128 120dB 30mW Asynchronous Vision 
+Sensor that Responds to Relative Intensity Change''
+will be provided in class.
+You must read both both papers before coming to lab. You will be questioned
+by the TAs on material in the papers.
+
+\prelab
+\be
+
+\comment{
+
+\item{\bf Spike generator:~} In order to generate spikes with variable
+  frequency from an analog signal we use a particular circuit,
+  based on a model of the Axon-Hillock region where spikes originate
+  in biological neurons (see Fig.~\ref{fig:fig14_1}). Point out the functional
+  equivalences between the circuit shown in Fig.~\ref{fig:fig14_1}
+  and a real neuron.
+
+%\insfig{fig14_1}{Axon-Hillock Circuit}{9cm}
+
+
+  In this figure, transistor M1 provides an input current $I_{in}$
+  that charges up $C1$ and enables the output pulse $V_{spike}$ to go
+high while transistor
+  M7 (when $V_{spike}$ is high) controls the amount of current
+  $I_{reset}$ that resets $V_{spike}$ to
+  $0$V. The currents $I_{in}$ and $I_{reset}$ determine the lengths of
+  the pulse width ($t_h$)and of the inter-spike interval
+  ($t_l$). Analyze in detail the circuit and compute the exact
+  relationships between $t_h$, $t_l$, $I_{in}$ and $I_{reset}$. In the
+  analysis, assume that the output voltage $V_{spike}$ changes fast
+  enough so that the charge in the capacitive divider
+  does not change significantly.
+
+} %to end comment
+
+\item{\bf AER Protocol} The AER protocol is a standard 4-phase handshaking
+  protocol. Draw a timing diagram with the {\em request} and {\em
+    acknowledge} signals, and the bundled data. 
+Put arrows to indicate the timing between the transitions
+of the signals.
+
+\item{\bf C-element} Describe the operation of a 2-input C-element. 
+Make a truth table of its output and inputs. Draw a logic gate-equivalent 
+and a transistor-level equivalent of a C-element. 
+Now describe the operation of an
+asymmetric C-element.
+
+\item{\bf Timing} Draw a timing diagram showing the relationship
+between the {\em Pixel Req}, {\em Pixel Ack} signals from one of the pixels in a
+1-d array on the chip and
+the {\em Chip Req}, {\em Chip Ack} signals from the chip containing
+the pixel. Using the active low polarity for the signals. Show what 
+happens when the pixel makes a request to the arbiter when
+the {\em Chip Ack} signal is initially still active.
+
+\ee
+
+\chips
+
+The retina circuit you will be testing is 
+described in one of the handouts. The biases to the retina PCB 
+are provided by the potentiometers on the side or by
+on-chip bias generator.s The AER
+data and handshaking signals come out of a 20 pin connector
+on the side. The {\em Req} and {\em Ack} signals also come out
+on external posts on the board.
+
+\comment{
+
+the same one you used in
+{\bf Lab 11}: chip N59D-BX2. You should set up the bias settings so
+that the scanner output works. Set the function generator clock to
+approximately $3$KHz (remember to use a sine wave with peak to peak
+voltage measured at the chip of $5V$ and an offset of $2.5V$) and
+trigger the scope off the SYNC pulse coming from the chip.  You will
+also need to feed the SYNC signal (pin {\bf 20}) back into the
+input of the shift register, BITBAR (pin {\bf 27}), such that the
+scanner can reset itself.\\ 
+$V_{dd }$ is on pin {\bf 5} and GND is on
+pins {\bf 15}, {\bf 21}, and {\bf 39}.  PDBias (pin {\bf 25}) should
+be set to something reasonable (e.g. around 1.1Volts). To view the
+scanner output you will need to set the sense amp bias voltage, $V_b$
+(pin {\bf 28}), (a well--type bias) to a reasonable value.  You should
+connect the sense amp $V_{ref}$ (pin {\bf 29}) to the source of the
+sense amp output transistor (pin {\bf 30}) and set the voltage to
+about $3.5 V$ with a pot.  Connect the drain of the sense amp output
+transistor (pin {\bf 31}) to ground through a $10 k\Omega$ resistor.
+You can feed the resulting output voltage directly into the scope.
+Connect Pix$V_{dd}$ (pin {\bf 32}), $V_{cc}$ (pin {\bf 34}), $V_u$
+(pin {\bf 36}), $V_{reset}$ (pin {\bf 22}), $V_{qua}$ (pin {\bf 24}),
+$V_{pu}$ (pin {\bf 23}), and $V_{req\_pd}$ (pin {\bf 37}), to pots. The
+horizontal cell coupling strength voltage ({\it i.e.}  $V_{hh}$ (pin
+{\bf 35})) should be connected to the Keithley 236 in the {\it Source
+  V Measure I} mode. 
+
+} %to end comment
+
+\experiments
+
+\experiment{Communication Protocol}
+
+Short the request and acknowledge signals on the retina board
+and connect this common signal to the scope.
+the acknowledge pin on the retina PCB.
+This configuration gives the minimum time for handshaking
+because the retina acknowledges itself immediately.
+Trigger the scope from the request/acknowledge signal, and 
+set the Trigger mode
+to normal, in the {\em Mode \&  Holdoff} menu of the scope.
+Change the time-base so that you see 2 or 3 periods of the trace.
+What is the average handshaking time, that is, the time
+between the request becoming active and then inactive? 
+What is the maximum event rate? (Hint: Include the time taken for the
+chip to generate a request)
+
+
+Now disconnect the request signal from the acknowledge
+signal and connect the AER cable from the retina to sender channel
+0 of the PCI-AER daughter board or connect the cable to the USB port
+of the laptop.
+Trigger the scope from the acknowledge signal, and 
+capture the traces of the request
+and acknowledge signals for 2 or 3 periods.
+
+Draw arrows between the request
+and acknowledge signals showing which transitions in a signal
+caused transitions in the other signal. Measure the time required for the
+complete handshaking period. What is the average time for the handshaking?
+How does this time compare with the minimum handshaking time?
+Change the bias settings of $Req_{pd}$. Describe what happens and
+explain why. It may be helpful to switch one of the scope probes to
+an active address line.
+%Repeat the same experiment for $V_{pu}$ and
+% $V_{reset}$. 
+
+\experiment{Latency between Stimulus and AER Output}
+
+%Move your hand over the chip and record the events by using
+%the command xxx in Matlab. This command records the
+%events and their timestamps and uses the information
+%to display an image. Does this image correspond to
+%that of the stimulus?
+
+We will use an LED to provide the optical stimulus to 
+the chip. Make sure the image is focused properly
+by adjusting the lens focus untill you get a reasonable image on
+the display. 
+
+Use the function generator to provide a 10 Hz triangular-wave 
+signal to the LED. Set the amplitude of the input to 2V.
+Connect the request signal to the scope and trigger
+the scope off the SYNC Output of the function generator.
+Also connect the trigger scope to one of the channels.
+Measure the time between the LED turning on and the first request
+from the chip. How does this time change as a function of the
+brightness of the LED? (Use a neutral density filter over 2 decades).
+Capture a trace of this timing on the scope.
+Now vary the frequency for 3 different values, capture the traces
+again, and explain why the timing changes as a function of the slope
+of the triangular-wave.
+
+The bias {\em refr} controls the refractory period of the spike
+output from the pixel. Its value determines the minimum time before
+a spike can be sent out again from the pixel.
+Change the bias settings of {\em refr} and observe what happens
+to the timing of the spikes (request) from the chip.
+Measure the time between the trigger signal and the first request
+from the chip. How does this time change as a function of {\em refr}?
+
+
+
+%Specifically, I
+%had $V_{dd}$ at $5$ V, Pix$V_{dd}$ at $4.8$V, $V_{cc}$ at $3.96$V,
+%$V_u$ at $3.75$V, $V_{hh}$ at $5.7$V and $V_b$ at $4.2$V.  In your
+%setup, adjust $V_{hh}$ and $V_{cc}$ so that the receptive field size
+%covers more or less 5 pixels. 
+Print a trace of the scope with the bias values noted down.
+
+
+\comment{
+The topic here is fairly new and we still don't have (in the
+student lab) all the tools that are necessary for complete testing of
+the system. For this reason there will only be two experiments in this 
+lab.
+
+The main interface to the I/O board on the PC consists of three matlab
+scripts: \texttt{handshake(n), aer\_avg\_percentage(n,adr\_space)}
+and\\  
+\texttt{aer\_histo\-gram(n,adr\_space)}.
+
+The first script implements the handshaking protocol and reads
+the addresses from the I/O inputs of port-A of the board (see
+Fig.~\ref{fig:fig14_3}) for {\em n} events.  The second script
+requires you to pass as the second argument, a vector corresponding to the
+pixel address space ({\bf [0:24]} in this case) and returns an average
+measure over {\em n} events.
+The third script is a program that displays graphically in real
+time, histograms over the address space using average measures computed
+over {\em n} events.
+
+} %to end comment
+
+\comment{
+\experiment{ Transmitting the Pixel Outputs to the PC} Put the lens on
+  the chip. Make sure the lens is centered on the silicon area within the
+  chip.  Wire up the sense amp and all the circuit biases. Connect the
+  chip to the Lab-PC+ card connector in the following way: the chip
+  address bits (pins {\bf 1}, {\bf 2}, {\bf 3}, {\bf 7} and {\bf 8})
+  to port~A inputs {\bf 4} to {\bf 0} of the Lab-PC+ card (make sure
+  the chip pins go to the right port input by looking at
+  Fig.~\ref{fig:fig14_2}); chip request signal (pin {\bf 40}) to
+  port~C input {\bf 4}; chip acknowledge signal (pin {\bf 38}) to any
+  of the inputs of port-B. Make sure you ground the non-used address
+  lines on port-A.
+
+
+
+Unfortunately, the bias settings that allow you to display the output
+of the chip on the scanners might not work for the rest of the AER
+circuits present on the chip. Nonetheless, you can start dealing with
+the AER part of the experiment only after finding the right biases for
+displaying the image on the scanners.
+
+The biases for the AER circuitry that I had on my test chip were:
+ $V_{tau}=0$V, $V_{reset}=0.7$V, $V_{qua}=5$V, $V_{pu}=3.65$V,
+ $V_{req\_pd}=1.2$V.
+ 
+In order to start the communication between chip and PC, you will need
+to use the matlab script described above. To check whether there is
+handshaking at all, use the script {\tt handshake(n)}, with $n$
+anywhere from 2 to 1024 (you might also want to connect the {\em
+request} signal to the scope to see if pulses are being generated). If
+nothing happens (and everything is wired up correctly !), this means
+that the biases are not right and no spikes are generated. First
+change $V_u$. If you do
+get spikes, the script will return their addresses. At
+this point you need to verify that the addresses returned are in
+the expected range ({\em i.e.}  [0:24] for this chip).  To fine tune
+the system, you should use {\tt aer\_histogram(100,[0:24])} and change
+the biases $V_{cc}$, $V_{hh}$ and $V_u$ (and eventually Pix~$V_{dd}$),
+until you see an image that resembles the scope trace.  Once you have
+the expected image on the plot, you may want to try the {\tt
+aer\_histo\-gram(n,[0:24])} script with different values of $n$. To
+interrupt the matlab script, type {\tt CTRL-C}.
+
+Try to obtain an image that matches as close as possible the one you
+printed off the scope. You can save and print plots, using the
+script \\
+{\tt aer\_avg\_percentage(n,adr\_space)}.  Save a trace plot and
+print it preferrably together with the scope trace captured previously.
+Note the new bias values and compare them with the values that follow
+from the equations determining
+the receptive-field size. Compute the differences between relative
+values ({\em e.g.} $V_g - V_s$, $V_d - V_s$, different $V_{dd}$, etc.)
+in the two cases. Compare the values of the voltages that determine
+the receptive-field size.  What do you expect? Should there be
+substantial differences?  Explain why.
+
+\experiment{Communication Protocol}
+
+With the bias settings you had for the AER communication experiment,
+connect the request signal and the acknowledge signal to the scope.
+Trigger the scope off the acknowledge signal, and set the Trigger mode
+to normal, in the {\em Mode \&  Holdoff} menu of the scope.
+Change the time-base so that you see 2 or 3 periods of the trace.
+Capture the trace and draw arrows showing which transition
+imposed which other one.
+
+Change the bias settings of $V_{req\_pd}$. Describe what happens and
+explain why. Repeat the same experiment for $V_{pu}$ and
+ $V_{reset}$. In each case, point out which part of the circuitry in
+ the AER system is affected.
+
+} %end comment
+
+\postlab
+
+Compute the maximum firing rate of a neuron so that the address bus is not saturated given
+a minimum handshaking time of 100ns and an array of 100 active neurons.
+
+Congratulations, you've reached the end of the lab !!!
+If you have energy left, think about possible ways to perform
+computation in the ''spike-domain''. To begin with, restrict your
+thoughts to the case of vision chips as senders...
+
+\section{What we expect you to remember}
+
+What is the timing diagram for a 4-phase handshaking protocol? 
+How do you design a C-element? What is the meaning of self-timed?
+What is the meaning of delay-insensitive circuits? How do you use
+a C-element to ensure that data is transmitted correctly? How
+does an arbiter work?
+
+%\bc
+
+%\insfig{fig14_3}{PCI-AER I/O Connector}{10cm}
+%\ec
+
+\nextweek
+
+Phototransduction in biological retinas   
+
+

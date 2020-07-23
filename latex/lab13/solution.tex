@@ -1,0 +1,94 @@
+\documentclass{article}
+\usepackage{graphicx,amsmath}
+\begin{document}
+\input{macros}
+
+\author{S.C.Liu}
+\title{solution lab13}
+\maketitle
+
+\section{prelab}
+
+\subsection{Junctions and Photocurrent}
+
+
+The electric field in the depletion region points in the direction of
+the P-region. A electron-hole pair in the n region will not do much:
+the hole will probabely just recombine with an electron. Unless it
+gets sucked into the depletion region where it will be sucked into the
+p-region. That happens for sure, if the pair is generated within the
+depletion region: Actually both carriers get pushed towards their
+majority-region. The situation is symetric, if the pair gets generated
+in th p-region.
+
+If the junction is open, positive charge builds up in the p-region and
+negative charge in the n-region. There is a voltage from p to n.
+
+If the junction is shorted, current will flow through the depletion
+region from n to p and through the short from p to n.
+
+Sketch of I-V characteristic of a diode with and without light.
+Power is obtained in the third quadrant (i.e., when the voltage across
+the junction is positive and current flows from the $p$ region
+to the $n$ region.)
+The I-V curve in the presence of light is shifted downward.
+
+\subsection{Photoreceptor Circuits}
+
+Logarithmic photoreceptors show relative differences in a linear manner.
+
+The photoreceptor draws current that is proportional to the light
+intensity. The transistor has to supply that current.
+
+In the source follower receptor the drain and the source of the
+transistor are fixed. Therefore the sourcevoltage has to move. From
+the subthreshold formula in saturation we derive:
+
+\begin{equation}
+\frac{\kappa V_g-V_s}{U_T}=\frac{\kappa V_g-V_in}{U_T}=log(I)-log(I_0)
+\label{V_in}
+\end{equation}
+
+
+\section{experiments}
+
+\subsection{Experiment 1, Quantum Efficiency of a Photodiode}
+
+\bd
+\item Plot of quantum efficiency of the photodiode vs wavelength of light.
+
+\item The area of the hole in the metal2 shield is the important one.
+
+\item Explanation of spectral response in terms of the absorption length
+of the various wavelengths of light, the bandgap of silicon and the fate
+of electrons and holes after they are produced.
+
+\ed
+\subsection{Experiment 2: Photogeneration of Electrical Power}
+
+
+
+
+\subsection{Experiment 3: Current Gain $\beta$ of the Phototransistor}
+\bd
+\item Plot of emitter current and base current as a function of $V_{be}$
+with exponential fits.
+
+\item  Plot of $\beta$ from data and fits. Should comment on whether or not
+$\beta$ is constant.
+
+\item Calculation of the diffusion length of minority carriers in the
+base from $\beta$ and a base width of $\approx 5 \mu$ m.
+
+\item  Plot of emitter current vs log intensity (leaving the base
+terminal floating) with a value of the slope.
+
+\ed
+
+
+\section{postlab}
+
+\end{document}
+
+
+

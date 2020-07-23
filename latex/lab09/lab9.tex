@@ -1,0 +1,153 @@
+\lab{10}{Synapse Circuit}
+
+
+This week, we will see how synapse circuit generates current when
+stimulated by voltage pulses.  Specifically we will measure the
+response of the synapse to a single pulse, and to a sequence of
+spikes.
+
+The objectives of this lab are to:
+\begin{itemize}
+\item[$\bullet$] Analyze log-domain synapse circuits
+%\item[$\bullet$] 
+\item[$\bullet$] Measure the response properties of the diff-pair integrator (\textbf{DPI}) synapse.
+\end{itemize}
+
+%\reading
+%Read the lecture notes handed out in class and the 
+%subsection on diode current-mirror integrators from the
+%previous handout.
+
+\prelab
+
+\subsection{A log-domain pulse integrator}
+
+\be
+\item Write the dynamical equations characterizing $I_{\tau}, I_{w}, I_c$, and
+  $I_{syn}$ of Fig.~\ref{fig:syn_good}, assuming all corresponding
+  pFETs are in saturation and operate in weak-inversion.
+\item  Derive the circuit's response to a step input (\emph{i.e.} starting from $I_w=0$
+  and stepping to $I_w>0$).
+\item Derive the corresponding equation when the input pulse is
+  switched off (\emph{i.e.} $I_w=0$ again).
+\ee
+
+Suppose we stimulate the circuit with a regular spike train of
+frequency $f$. The spikes have an active-high time duration of $\delta$. Usually the duty cycle will be very low, since the spike duration is much less than the ISI (inter-spike interval).
+
+\be
+\item What happens to $V_{syn}$ in the steady-state, where spikes have been input for a long time? 
+\item How is the response $I_{syn}$ to a single spike related to the
+  steady-state response (in terms of $I_w$ and $I_{\tau}$)?
+\ee
+
+\insfig{syn_good}{Schematic  of the log-domain pulse
+  integrator.}{0.5\textwidth}
+
+\chips 
+
+This week we will be using the Classchip 2005rev2008 chip (run number \textsf{T93J-AE}).  The pinout
+of the chip is shown in Fig.~\ref{fig:chip2005rev2008}.  
+
+Don't forget to current-limit the power supply, to set FollBias to
+$\approx~0.7V$, and to connect pin \textsf{15} to $Gnd$ and pins
+\textsf{25, 35} to $V_{dd}$. Its a good idea also to bias
+appropriately the N-FETs and P-FETs on the chip (\emph{i.e.} connect
+pins \textsf{1, 2, 3, 4, 6, 7, 8} to $V_{dd}$ and pins \textsf{9, 10,
+  11, 12, 13, 14} to $Gnd$). 
+
+%You will also need to bias the I\&F
+%neuron for the experiments. Use the bias settings of the first
+%experiment of Lab.8.  Some of the synapse biases are shared with the
+%neuron biases (due to lack of available pins). The shared biases are
+%chosen in a way to guarantee proper behavior of both circuits, but you
+%should make sure they are all in a reasonable range.
+
+\insfig{chip2005rev2008}{Pinout of the Classchip 2005 rev.2008}{\textwidth}
+
+\experiments
+
+\experiment{Measuring the DPI's step response}
+
+You will need to use the function generator, the Keithely~230, an
+off-chip current converter, and the oscilloscope to carry out this
+experiment.
+
+On the function generator change the frequency and duty cycle
+to generate a step that lasts a few milliseconds.  Set the function
+generator to ``burst'' mode to generate a single step. You can trigger
+the pulse manually by pressing ``single''. Measure the function generator output on the oscilloscope and make sure it swings from 0 to 5V (set the offset parameter to 1.25V and the amplitude to 2.5V). (You need to use only half of the actual values because by default the function generator assumes that the circuit being driven is terminated by a 50 Ohm termination to match the source impedance of 50 Ohms.)
+
+Once you are sure the input pulse wave is correct, connect the output of the function generator to the  digital input of the synapse.
+
+Use the potbox to set $V_{weight}$ to a subthreshold bias.
+Set the DPI $synthr$  to a value that is comparable to $V_{syn}$ (\emph{e.g.}
+close to $V_{dd}$ and \textbf{not} to Gnd). Make sure the ``enable'' bias is low (0V).
+Set the Keithley~230 to a subthreshold bias (e.g. 4.1V) and 
+connect its output to the ``tau'' bias of the DPI  synapse.
+
+To measure the output current of the DPI you will have to build a
+current sense amplifier with a LMC6484 opamp and 10M$\Omega$ resistor
+to convert the currents to voltage signals for display on the scope. Your TA will draw the sense amp circuit
+for you including the opamp pinout.
+
+Set the reference voltage of the converter to 1V and measure the
+output of the converter on the oscilloscope.
+
+On the oscilloscope trigger on the function generator output and
+experiment with different values of $weight$, $synthr$, and $tau$ to
+find the right range of parameters (e.g. an output current of nA, a
+time constant of 10ms, with $synthr$ as close as possible to Vdd).
+
+Set the synapse's time constant to three reasonable values and plot
+$V_{out}$ in response to the step onset, for the different
+time-constant settings.  On a separate graph, plot the same traces in
+response to the end of the step.
+
+Generate a plot to both the step onset and offset for the last setting
+of $tau$ used. Now change the $synthr$ value to 4V and adjust the
+value of $weight$ to compensate and obtain the same original amplitude
+of the response. Plot $V_{out}$ in response to the step onset and
+offset for these new settings and superimpose the plot to the
+previously generated one. Comment on why there is a difference (if
+any).
+
+\experiment{Measuring the response to different mean frequencies}
+
+In this experiment we will measure the response of the DPI synapse to
+spike trains of different frequencies.  Bias the circuit with a
+$synthr$ close to Vdd and with reasonable settings for $tau$ and
+$weight$. Apply pulse trains of 10 different frequencies, ranging from
+10Hz to 100Hz and plot the average value of the steady-state response
+as a function of input frequency.
+
+\insfig{sch_syn}{Schematic and pinout of the diff-pair integrator
+  synapse.}{0.8\textwidth}
+
+\postlab
+
+\be
+\item Compare the log-domain pulse integrator of
+  Fig.~\ref{fig:syn_good} with the adaptation circuit (M2 through M5)
+  of the I\&F neuron (shown in Fig.~\ref{fig:sch_neuron}).  What are
+  the differences?  \ee
+
+  \insfig{sch_neuron}{Schematic and pinout of the I\&F
+    neuron.}{\textwidth} 
+
+\section{What we expect you to remember}
+
+The schematic for a DPI synapse circuit. How the synaptic current changes
+as a function of the synaptic weight, the time constant, and the
+presynaptic frequency.
+
+
+% \nextweek
+
+% Address Event Representation
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "../labs"
+%%% End:

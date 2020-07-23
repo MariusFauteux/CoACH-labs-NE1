@@ -1,0 +1,496 @@
+\lab{1}{Automated Data Acquisition \\ and Analysis}
+
+The objectives of this lab are as follows:
+
+\be
+
+\item
+To become acquainted with the lab instruments and data-acquisition techniques.
+
+\item
+To become acquainted with Matlab for data acquisition and
+manipulation.
+
+\item
+To measure simple linear I--V characteristics using the Keithley Source-Measure instruments.
+
+\item
+To measure and characterize PN junction I--V characteristics using the lab instruments.
+
+\ee
+
+The aim of this first lab is to familiarize everyone with
+the lab equipment and software. .
+
+\prelab
+
+All questions refer to ideal meters, sources, and devices unless
+otherwise stated.
+
+\subsection{Voltmeters and Ammeters}
+
+Circle the correct choices in the following statements:
+\begin{itemize}
+\item A voltmeter has (zero/infinite) impedance and should be connected in
+(series/parallel) with the circuit being tested.
+
+\item An ammeter has (zero/infinite) impedance and should be connected in
+(series/parallel) with the circuit being tested.
+\end{itemize}
+Using the symbols shown in Fig.~\ref{fig:fig1_1}, draw the test setups you
+would use to measure the current (as a function of voltage) through a
+resistor and a diode.
+
+\insfig{fig1_1}{Circuit symbols.}{3.5in}
+
+\subsection{Measuring resistance with a Source-Measure Unit} 
+
+There are two common methods for measuring the resistance of a device.
+One method is to apply a voltage across the device and measure the
+resulting current.  The other method is to pass a known current
+through the device and measure the voltage drop across the device.
+
+Given the circuit in Fig.~\ref{fig:fig1_2}, qualitatively sketch
+as a function of the resistance, R, as it varies from 0 toward $\infty$:
+
+\begin{enumerate}
+
+\item the current through the resistor if S is a voltage source at voltage V.
+
+\item the voltage across the resistor if S is a current source
+supplying current I.
+
+\end{enumerate}
+
+In V/I mode, the Keithley 236 Source Measure
+Unit (\textbf{SMU}), the electrometer that you will use in
+the lab, supplies a voltage and measures the resulting current.  In
+I/V mode ('V'), the 236 SMU measures voltage while supplying a
+current.
+
+What would happen if you open-circuited the 236 SMU
+while you were measuring voltage and trying to supply a non-zero current?
+
+The current source on the 236 SMU limits at 1100V.  CMOS
+chips (like those that you will be using in lab) are unable to
+discharge the capacitance of the meter when it is charged to 1100V
+without destroying the circuitry on the chip.  This means: {\bf never
+open circuit the 236 SMU while the current source is enabled, and always
+disable the current source and ground the active lead before connecting
+it to your chip.} The voltage limit (in current mode) and current limit (in voltage mode) is called
+the \textit{compliance}; see Sec.~\ref{sec:k236front}.  It can be set from the front panel and is set to a default value
+by the acquisition script.
+
+
+
+\subsection{Accuracy of the Keithley SMU and Voltage Source}
+
+What is the difference between ``precision'' and ``accuracy''? An
+accurate measurement is correct in absolute terms: 1.000nA of current
+is really 1nA to 3 decimal places. A precise measurement of 1.000nA
+means that the measurement has variation of less than 1 part in
+thousand but does NOT mean that it is really 1.000nA, it could be
+0.9nA if the instrument is calibrated incorrectly. In this exercise we
+will understand these concepts concretely in terms of the Keithley 236
+SMU.
+
+One of the first pages of the 236 SMU manual (see footnote below for link)
+gives specifications for
+the meter. The accuracy is listed $\pm ({\mathit rdg}\% + {\mathit value})$.
+${\mathit rdg}\%$ is an error term that depends on the voltage or current
+being measured or sourced. 
+
+%The accuracy is listed as $\pm ({\mathit rdg}\% + {\mathit
+%  value})$.  ${\mathit rdg}\%$ is an error term in percentage of the
+%reading that you are getting.  For example, an error of $\pm 1\%$ on a
+%reading of 100nA is $\pm 1$nA.  {\em value} is related to the
+%measurement range and is the error due to the digitization process.  A
+%digitization error of $\pm$700pA at 100pA resolution (if the smallest
+%digit stands for 100pA) means that a reading of 1.0000$\mu$A is
+%actually a value between 0.9993$\mu$A and 1.0007$\mu$A.
+%
+Look at the specification page in the 236 SMU manual.  Calculate the
+error when measuring a resistance of 100.00k$\Omega$:
+
+\begin{enumerate}
+
+\item measured in I/V mode with a current of 50 $\mu$A.  
+
+\item measured in V/I mode with a voltage of 5V.
+
+\end{enumerate}
+
+Express your answers as a percentage of the reading.  The error in V/I
+mode is sum of the relative errors in the source and measurement.
+%the norm of the relative errors in the source and the
+%electrometer ($\sqrt{\frac{\Delta V}{V} + \frac{\Delta I}{I}}$).  
+Is this
+procedure a legitimate way to calculate the measurement error in I/V
+mode?  Why or why not?
+
+
+\insfig{fig1_2}{Basic circuit with a source and a resistor in series.}{2.5in}
+
+\section{The Keithley Instruments and the Potbox}
+
+The primary instruments you will be using in the first few
+labs are a Keithley Programmable Voltage Source (Model 230)\footnote{\label{k230}\href{https://docs.google.com/viewer?url=http\%3A\%2F\%2Fdownload.tek.com\%2Fmanual\%2F230_901_01H.pdf}{Keithley 230 operators manual}}, 
+and a
+Keithley Source Measure Unit  
+(Model 236)\footnote{\label{k236}\href{https://docs.google.com/viewer?url=http\%3A\%2F\%2Fdownload.tek.com\%2Fmanual\%2F236_900_01E.pdf}{Keithley 236 operators manual}}.  Both can be controlled
+externally (in our case by a PC). You will also be using a ``potbox'' for 
+connecting to the chip and supplying it with analog bias voltages.
+
+
+\subsection{The Keithley 230 Programmable Voltage Source}
+
+In its simplest manual mode, the 230 (Fig.~\ref{fig:k230k236}) is a
+variable floating voltage source with output voltages from 0.1mV to
+101V.  Both positive and negative output voltages are available.  The
+difference is floating relative to the chassis ground.  The output
+voltage is set by the following procedure:
+
+\begin{description}
+
+\item{(i)} Ensure that the OUTPUT OPERATE light is off by pressing the
+OPERATE button. This disables the output.
+
+\item{(ii)} Ensure that the DISPLAY SOURCE light is ON by pressing the
+VOLTS button beneath it.
+
+\item{(iii)} Type in the voltage using the key-pad in the DATA
+section (some part of the
+display will flash to indicate that you are entering a value)
+and press the ENTER key in the DATA ENTRY section.
+
+\item{(iv)} Press the OUTPUT OPERATE button to apply the
+voltage to the test device.
+
+\end{description}
+
+Please be careful in typing in voltages, especially in setting the
+sign of all numbers and the correct exponent (with the EXPONENT key):
+transistors \underline{can} tell the difference between 100mV and
+100V! This is why you should {\em always} disable the output before
+you type in a new value. In order to try to protect the load device,
+the 230 has an internal current limit.  The default of 2mA is adequate
+for testing integrated circuits.  If the output is current-limited,
+the SOURCE light will flash.
+
+\subsection{The Keithley 236 Source Measure Unit}
+
+As shown in Fig.~\ref{fig:k230k236}, the 236 SMU is really three instruments in one:
+
+\begin{enumerate}
+   
+\item a sensitive electrometer that measures  current and voltage;
+   
+\item an independent voltage source;
+   
+\item an independent current source.
+
+\end{enumerate}
+
+\insfig{k230k236}{The Keithley 230 voltage source and 236 SMU.}{3in}
+
+You cannot use all these functions independently, though.  They are
+selected by the SOURCE MEASURE button (\textsl{V/I} or \textsl{I/V}).  You always need
+to source and measure from the same two pins, so you cannot supply a
+voltage and measure a current elsewhere.
+
+\subsubsection{Front Panel Controls}
+\label{sec:k236front}
+There are five groups of buttons on the front panel:
+
+\begin {enumerate}
+\setlength\itemsep{0em}
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+\item SOURCE
+\item MEASURE
+\item SWEEP
+\item TRIGGER
+\item DATA ENTRY
+\end{enumerate}
+
+The most important button in the SOURCE group is the OPERATE
+button. When its light is off, the source is not active. In order to
+apply the displayed source voltage or current to the devices output
+you must press this button first. It is a good idea to set the source
+to the appropriate voltage first and then make the device operate and
+not vice versa! And do switch it off before changing the value again!
+
+The COMPLIANCE button lets you set the measure range. This has two
+effects. First, when not in AUTORANGE mode it freezes the units: When
+you specify your range to be $\pm$1mA and the current you want to
+measure is actually 46.7nA the 236 SMU will display 0.0000 mA. And
+second and most importantly it acts like the 230's current limit when
+sourcing voltage and like a voltage limit when sourcing current, also
+in AUTORANGE mode. As soon as this limit (the specified range) is
+reached the 236 SMU won't supply more than that to maintain the
+desired source and the light above the COMPLIANCE button starts to
+blink. This may help to avoid the expensive experience of cooking a
+chip or even injuries. Its default values are $\pm$10V and
+$\pm$100$\mu$A.  Change them only when you really know what you are
+doing! Working with integrated circuits this current limit is usually
+to low. A good value for it will be 2mA.
+
+The SOURCE MEASURE button already mentioned earlier toggles between V/I and
+I/V mode. The FUNCTION button allows you to switch to the sweep mode in which
+the 236 SMU itself (without being controlled by an external computer) can perform
+a sweep measurement. We won't need it now. 
+
+The next group is the MEASURE group. The only button we mention there now is the
+AUTORANGE button. It sets the 236 SMU to the autorange mode, where the measure
+range is set automatically. This is the recommended mode of operation.
+
+The SWEEP group is not of interest at the moment.
+
+In the standard setup the device expects you to trigger measurements manually. So
+after setting a voltage and making the 236 SMU operate you need to press the MANUAL
+button in the TRIGGER section to make the measurement happen.
+
+The DATA ENTRY section lets you for instance set the source value or choose from a menu.
+
+\subsubsection{Connections}
+
+The \textbf{Output Hi} comes as a triaxial connection from the device's rear and should be connected
+to the Potbox BNC triax connector labelled 'TRIAX 1' on the right side of the Potbox. The \textbf{Output Low} is a normal BNC cable and goes
+into one of the BNC connections on the left side of the Potbox. Whatever it is you want to source and measure goes
+between the TRIAX1+ and the Output Low BNC. \textbf{Do not connect TRIAX1-}.
+
+\subsection{The Potbox}
+
+The potboxes are custom devices that provide access to the class chip pins and easily allow you to 
+supply analog voltages (via the potentiometers) and to connect from the various BNC coax and triax connections
+to the chip. The potbox also has a power switch and an power input BNC (on the right side). It also has an
+output BNC for the multimeter that allows you to measure which bias voltages you are applying. The
+rotating switch routes particular pots to the multimeter. It also has a position for measuring the
+supply voltage and another position that lets you measure an arbitrary signal on the multimeter.
+
+Please be gentle with the potboxes.
+
+\subsection{Documentation}
+
+The 230 should have a brief guide attached to its top surface. For both instruments there is
+a Quick Reference Guide booklet. In addition, complete operation manuals for all lab
+equipment are available on a shelf in the lab.
+
+We will use the computer program MATLAB for taking and analyzing data.
+It is a commercial program that has been extended with commands that
+can communicate with the GPIB boards in the PCs in the lab.  MATLAB is a very flexible
+and powerful program and provides good online help (type 'help help' after having
+started MATLAB). We will use only a small fraction of its capability in this class. 
+
+\subsection{Computer account}
+
+Everyone in the class will use the same account, login {\it avlsi},
+and password {\it 7devil7}. This account exists only on the lab
+machines and these machines cannot be accessed from outside INI.  If
+you want to send your data outside INI, you need to do it before you
+leave the lab.
+
+Once you log in, go to the sub-directory for your data with {\it cd
+  students}, and then make your group a directory with {\it mkdir
+  mygroup}, where {\it mygroup} is a name your choose for your work
+group. %You can safely save your data here until the next semester.
+
+
+
+\subsection{Matlab}
+
+For those who do not know Matlab yet there is online help available. Type 'help help'
+and 'help lookfor' to get useful starting information.
+The command 'helpdesk' may bring up a browser showing HTML help if you are lucky.
+
+Outline a method to produce a plot of a Sine from $0$ to $2\pi$ with
+20 points (try 'help plot').
+
+How would you add a plot of a Cosine with the same range to the Sine
+plot with a different point marker and color?
+
+Whenever you generate plots it is \textbf{important} to properly label
+the axis and add figure legends when necessary. Make a plot of the
+following equation
+\[ I_{out} = I_0e^{\frac{\kappa}{U_T}V_G} \]
+using the following parameters:\\
+\texttt{Vg=0:0.01:1; I0=1e-13; $\kappa$=0.6; $U_T$=25mV}.
+
+Put the right labels on the x-axis and y axis. Generate two plots. One
+using the command ``plot'', and the other using the command ``semilogy''.
+
+
+\experiments
+
+
+\experiment{Voltmeter/Electrometer Computer Controlled Operation}
+
+In this section we will discuss using Matlab to control the
+voltage sources and the electrometer.  There will be a temptation to
+always use the programs.  When first setting up a circuit, {\em try to
+resist the temptation to immediately take multiple operating curves.}
+We have seen {\em many} examples of students who spend an hour taking
+curves, only to discover that a voltage had the wrong sign after the
+fact.  Try a little manual sanity checking first.
+
+\subsection{Manual Data Acquisition}
+
+Using the 236 SMU as a voltage source and as an ampere meter (and
+again using it as a current source and a volt meter), measure the
+resistance of a carbon resistor (provided by the TA).  Take about 5
+data points by hand, with currents (voltages) approximately one order
+of magnitude apart. It is better to plot the data on a log--log plot
+to avoid bunching up all your points at one end. From this data,
+determine the resistance and compare it with the value marked on the
+resistor.  Comment on any discrepancies, and suggest possible
+explanations.  Which technique (V source--I meter, or I source--V
+meter) is more accurate?  Why?
+
+
+\subsection{Computer Controlled Data Acquisition}
+
+You are now ready to take data using the computer.  You will do this
+using a Matlab function {\it currents=iv(k230Voltages,
+  k236Voltages[,delay]) } that measures current from the K236 SMU
+while varying the K236 and the K230 voltage sources. To find out how
+to use {\it iv}, start up Matlab and then type ``help iv''. {\it
+  k230Voltages} and {\it k236Voltages} are constants or vectors of
+voltage values, and {\it currents} is a vector or matrix of measured
+currents. The rows of the matrix correspond to the K230 values, while
+the columns correspond with the K236 values. An optional {\it delay}
+value can be provided to delay the measurement by {\it delay} seconds
+after the sources have been set.
+
+\textbf{It is useful to check your readings by manual 
+operation for reasonable values before starting a computer-controlled sweep.}
+
+The K236 source-measure unit has a compliance. The compliance determines the maximum voltage or current the
+device will source. It is typically 2mA by default, which you can easily exceeed when testing the discrete junctions
+in the bipolar transistor.
+
+After taking the data, you can plot it. Here is a complete example for
+measuring the current in a diode using the K236:
+
+\begin{verbatim}
+v=-1:.1:1;	% make a voltage sweep vector from -1 to 1 by 100mV
+i=iv(0,v);	% measure the current. 
+		% The K230 value is irrelevant so we set it to zero
+plot(v,i,'o');	% plot the data i vs. v
+save diodeData	% save your data! 
+		% (it will be saved in diodeData.mat; 
+		% you can reload it with load diodeData)
+\end{verbatim}
+You can now fit this data using the basic fitting functions in
+Matlab. However, these functions do not allow you to make an
+exponential fit or let you choose an arbitrary function to fit. Also,
+they do not allow you to choose the data range to fit.
+
+To fit a plain exponential, first take the log of the data and then
+fit a line.
+
+To fit only part of the data, plot it together with all the data, and
+then fit only the part.
+
+An example: you have taken the data above and you want to measure the
+slope of the exponential, but only in the forward bias voltage range
+$v>.3$. First you compute the log of the data. Then you plot the data,
+but only over the range you're interested in fitting.  Then you fit
+the data using the Matlab Basic fitting GUI.
+\begin{verbatim}
+logi=log(i);  % comptue natural log of data
+f=find(v>.3); % find indexes of voltages > 0.3V
+plot(v,logi,v(f),logi(f)); % plots data twice
+\end{verbatim}
+In the figure, choose "Tools/Basic fitting". 
+Now fit a line to the data series for the part you want to fit.
+
+\experiment{An Exponential Transfer Function}
+
+Your TA (teaching assistant) will provide you with a 2N3904
+transistor, which is an NPN bipolar transistor
+(Fig.~\ref{fig:fig1_3}). You can use either the base-emitter or the
+base-collector junctions as PN diodes by leaving the other pin open.
+(To use the bipolar to make current gain, apply base voltages $V_{BE}$
+and measure $I_{CE}$ with the 236 SMU.)
+
+\insfig{fig1_3}{A bipolar transistor.}{3.5in}
+
+Notice that
+the current limit of the 236 SMU is set to 2mA (with the COMPLIANCE button). 
+This should become obvious if you exceed base voltages of about 0.7V.
+
+Use MATLAB to measure the I--V characteristic of both diodes. 
+Take data for about 10 orders of magnitude of current. Fit an exponential
+to the data you took.  Finally, save the measured data and the
+theoretical curve to a file in your folder.  You should {\em always} show data
+points explicitly by using the appropriate
+plot style.
+
+Experimental techniques and devices are never ideal.
+
+\begin{enumerate}
+
+\item
+Over what range of currents/voltages does the diode behave exponentially?
+
+\item
+How small a current were you able to measure confidently?
+
+\item What is the slope of the exponential, expressed in mV/e-fold and
+  mV/decade of current? You can estimate the slope visually, or you
+  can calculate it two ways: (i) by taking the logarithm of the curve
+  and differentiating the result (one way of doing this is to fit the
+  linear function to the linear part of the logarithm of the curve),
+  and (ii) by fitting an exponential in the correct range.
+
+\comment{You can also use {\textsf plot182} to plot a curve and then measure it using the cursor.}
+
+\end{enumerate}
+
+
+
+Next week we will begin measuring on-chip MOS transistors.  All of the
+above questions and techniques will be directly applicable.
+
+\section{What You Need to Hand in.}
+
+\textit{Your prelab answers must be handed in before the lab starts.}
+
+There will not be much to write up for this week's lab.
+  You
+will need to include plots of the resistor and diode I--V characteristics,
+showing any linear or exponential fits to the data.  Show and briefly
+discuss the limiting regions of the plots and the slopes you calculated.
+Exponential characteristics should always be plotted on semi-log coordinates and the slopes
+labeled in sensible units, e.g., mV per e-fold. A reader should be able to easily understand
+and interpret your data from your plot. You are encouraged to write on your plot
+to annotate it!
+Include a brief discussion which addresses any questions asked in this
+handout. 
+
+{\em The lab report (signed by all the group members) must be turned in latest at the start of next lab session. Put all authors names and Lab number at the top of the report.
+
+\textbf{Lab reports that are turned in late receive an automatic 1 point reduction.}
+}
+
+
+
+\section{What We Expect You to Learn}
+What is neuromorphic electrical engineering (NE) about? Who came up with NE? 
+Where is it
+being done? 
+What are the basic observations about brain organizing principles as compared with computer architecture
+that motivate developments in NE?
+
+Semiconductors, bands, band gap of silicon, the law of mass action, the Fermi-Dirac
+distribution, donors and acceptors, PN junction, reverse and forward
+characteristics, the thermal voltage and thermal energy, the band gap of silicon (in eV and kT units).
+
+Basic use of the instruments. Basic knowledge of Matlab. How to
+use the potboxes.
+
+\section{Reading for Next Week}
+
+Next week in lecture, we will be continuing device physics and covering subthreshold MOS transistor
+operation.   
+

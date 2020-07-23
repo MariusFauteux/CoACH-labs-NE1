@@ -1,0 +1,102 @@
+\documentstyle[graphicx,amstex]{article}
+\begin{document}
+
+
+\author{Ph. H\"afliger}
+\title{solution lab8 (incomplete)}
+\maketitle
+
+\section{prelab}
+
+\subsection{follower differentiator small signal}
+
+\subsubsection{transfer function}
+
+\begin{equation}
+\frac{d}{dt}V_{out}=(C_{rest}+C)(V_{ref}-V_{out})g+\frac{C}{C_{rest}+C}\frac{d}{dt}V_{in}
+\end{equation}
+
+\begin{equation}
+  s V_{out}(s)=\frac{g}{(C_{rest}+C)}(V_{ref}-V_{out})+\frac{C}{C_{rest}+C}s V_{in}(s)
+\end{equation}
+
+Idealizing assumptions: $C_{rest}=0$ and $V_{ref}=0$. And setting $\tau=\frac{C}{g}$
+
+\begin{equation}
+H(s)=\frac{V_{out}(s)}{V_{in}(s)}=\frac{s}{s+\frac{1}{\tau}}
+\end{equation}
+
+\subsubsection{frequency range}
+
+The thing works for low frequencies.
+
+\begin{equation}
+V_{out}=\tau\frac{d}{dt}(V_{out}+V_{in})
+\end{equation}
+
+as long as $\frac{d}{dt}V_{in}$ dominates $\frac{d}{dt}V_{out}$, it's a differentiator. So when $\tau$ is small $V_{out}$ and $\frac{d}{dt}V_{out}$ stay small.
+
+This might be easier to see in the transfer function.************
+
+\subsubsection{increasing differentiation-range}
+
+decreasing $\tau$ buys you differentiation for higher frequencies, at the expense of low frequencies only producing a very small signal, which might be obscured by noise.
+
+\subsection{The Tobi-element}
+
+The subthreshold equation for $I_d$ for a pFET looks like this (All voltages are relative to the bulk-voltage):
+
+\begin{equation}
+  I_d=I_0 e^{-\kappa \frac{V_g}{U_T}}(e^{\frac{V_s}{U_T}}-e^{\frac{V_d}{U_T}})
+\end{equation}
+
+If  $V_C<V_{hys}$ then $V_s=V_{bulk}=V_{hys}:=0 \; V_g=V_d=(V_C-V_{hys}):=-V \; I_d=I_C:=I$. Setting $\kappa=1$ we can write:
+
+\begin{equation}
+  I=I_0 e^{-\kappa \frac{-V}{U_T}}-e^{(1-\kappa)\frac{-V}{U_T}})=I_0 (e^{-\frac{-V}{U_T}}-1)
+\end{equation}
+
+$V$ is positive and we get an exponential relationship. The element works like a diode.
+
+The other way, if $V_C>V_{hys}$ then $V_d=V_{bulk}=V_{hys}:=0 \; V_g=V_s=(V_C-V_{hys}):=-V \; I_d=I_{hys}:=-I$. Setting $\kappa=1$ we can write:
+
+\begin{equation}
+  -I=I_0 (e^{1-\kappa \frac{-V}{U_T}}-e^{-\kappa \frac{-V}{U_T}})=I_0 (1-e^{-\frac{-V}{U_T}})
+\end{equation}
+
+So the current that flows is smaller than $I_0$, and that's effectively zero.
+
+But there is different effects when $V_C>V_{hys}$: then the p-n junction from the $V_C$ teminal works like a bipolar diode. Current flows into the well and can be picked up by the bulk-connection on the $V_{hys}$ terminal.
+
+The equation for a diode is as follows
+
+\begin{equation}
+I_{diode}=I_1(e^{\frac{V_{diode}}{U_T}}-1)
+\end{equation}
+
+So if $C_V>V_{hys}$ then $-I=I_diode$ and $V=(V_{hys}-V_C)=-V_{diode}$
+
+\begin{equation}
+  I=-I_1(e^{-\frac{V}{U_T}}-1)
+\end{equation}
+
+$I_1$ and $I_0$ are about the same ($\approx 10^{-15}$). So if $\kappa$ was zero, you get the same diode charakteristics in both directions.
+
+If kappa is smaller however, the current in the direction of the capacitor ($C_V<V_{hys}$) is significantly smaller (see figure \ref{tobi_fig})
+
+\begin{figure}
+\includegraphics[width=14cm]{tobi_elm.eps}
+\caption[]{I-V curve of the Tobi element for $\kappa=0.8$, $I_0=I_1=1e-15,\; U_T=26e-3$}
+\label{tobi_fig}
+\end{figure}
+
+\subsection{small and large signals to the hysteretic differentiator}
+
+small signals (voltage differences $V_C-V_{hys}$) will not be able to produce much current through the tobi element. The circuit operates like an amplifier. Larger signals will hardly notice the tobi element. The circuit will operate as a follower-differentiator.
+
+
+\section{experiments}
+
+\section{postlab}
+
+\end{document}

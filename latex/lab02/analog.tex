@@ -1,0 +1,97 @@
+\documentclass[12pt]{article}
+
+\usepackage{epsf}
+\pagestyle{empty}
+
+\topmargin -2.0cm
+\oddsidemargin -0.1cm
+\textheight 26cm
+\textwidth 16cm
+
+\begin{document}
+
+
+{\Large\bf
+\noindent
+Vorlesung 95804  \hfill Abt. IX\\
+}
+
+\vspace{5mm}
+
+\section*{AnaLog on Linux}
+
+\vspace{9mm}\noindent\rm
+
+This assignment is an introduction to AnaLog. Feel free to experiment
+with features and ciruits othe than those mentioned here.
+
+You need an account at INI to access our local network. To get an
+account you should email your ``first name'', ``last name'' and a
+``username'' to our sys-admin Dave Lawrence
+(\textsf{dave@ini.phys.ethz.ch'}). You should also email  
+him your usual email address.
+
+Once you have an account you can start using the design tools we have
+at INI. After you log in you can access the X11 environment by typing
+\textsf{startx}. To start the circuit simulator AnaLog, open a
+terminal and type \textsf{analog \&} at the unix prompt.
+
+\subsection*{Tutorial}
+
+To learn about AnaLog you can study the 5 interactive lessons provided
+with the software. You should copy the files containing the lessons to
+your local directory by typing the following command from a terminal:
+
+\textsf{cp /share/pkgs/chipmunk/log/lib/lesson* .}
+
+Now you can load \emph{lesson1} through \emph{lesson5} into AnaLog and
+follow the instructions that appear in the main window of the circuit
+simulator.
+
+
+\subsection*{Exercise}
+
+Construct a follower-integrator circuit as shown in
+Fig.~\ref{fig:follower-integrator} (Mead, 1989 - pg.70, pg.83) using
+five transistors and a $100pF$ capacitor.  Use the VDIFF icon for the
+voltage sources.  Plot your creation on the laser printer in the lab
+by typing 'p' and by clicking on the FILE option.
+
+Go into the configure mode and configure VDIFF to apply a 2.5V DC
+voltage to the positive input. Configure your bias voltage source so
+that it supplies a subthreshold bias to the bias transistor (e.g.
+0.6V).  Measure the resulting output voltage using a voltage meter.
+Use a current meter to measure the bias current at the drain pin of
+the bias transistor. From the bias current and the capacitance
+calculate the $\tau$ of your circuit.
+
+Offsets can be introduced to the elements in an analog simulation by
+configuring the properties of transistors. Introduce a non-ideality
+into your amplifier by increasing the W/L ratio by a factor of 2. What
+is the offset voltage?
+\begin{figure}[pt]
+\epsfxsize=9cm
+\centerline{\epsfbox{follower_integrator.ps}}
+\caption{Follower-integrator circuit.}
+\label{fig:follower-integrator}
+\end{figure}
+Set the W/L back to its original value. Label the input voltage as
+'Vin', the output voltage as 'Vout' and the output current into the
+capacitor as 'Iout'. Use the TO and FROM arrows fom the CAT menu.  Go
+into scope mode. Type in the names of your labeled signals. Exit the
+scope mode and return to your ciruit.  Configure VDIFF to apply a low
+amplitude 20mV square wave to the input. Return to scope mode and
+trigger the scope by hitting the trigger command in the scope menu.
+Change the timescales of the traces by hitting '$>$' or '$<$'.  Scroll
+aroubd the waveform by using the arrow keys and try plotting your data
+using the 'PLOT' button.  Now configure the VDIFF pulse (rise time,
+fall time and pulse width) so that you can measure the time-constant
+of your circuit. Compare the value you calculated from measuring the
+current through the bias transistor before.  Plot the input and output
+traces in the 'PLOT' mode.  At this point save the circuit for handing
+it in.
+
+Now you can try a square wave with a larger amplitude ({\it e.g.}q 2V)
+and try to notice the effects of the amplifier's slew-rate.
+\end{document}
+

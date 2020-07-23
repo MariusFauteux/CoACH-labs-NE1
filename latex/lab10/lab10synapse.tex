@@ -1,0 +1,182 @@
+\lab{10}{Silicon Synaptic Circuits}
+
+%Dec 4, 2011 Shih-Chii, changed lab to match new classchip.
+%Last week we saw how an I\&F neuron circuit generates voltage pulses,
+%when the neuron is stimulated by a current. 
+%Nov 28,2012 lab is modified to fit classchip2005rev1
+This week, we will see how
+synaptic circuits generate currents when stimulated by voltage pulses.
+Specifically we will measure the response of the synapse to a single
+pulse, and to a sequence of spikes.
+
+The objectives of this lab are to:
+\begin{itemize}
+\item[$\bullet$] Analyze log-domain synapse circuits.
+%\item[$\bullet$] 
+\item[$\bullet$] Measure the response properties of the diff-pair integrator synapse.
+\end{itemize}
+
+%\reading
+%Read the lecture notes handed out in class and the 
+%subsection on diode current-mirror integrators from the
+%previous handout.
+
+\prelab
+
+\subsection{A log-domain pulse integrator}
+
+\be
+\item Write the equations characterizing $I_{\tau}, I_{w}, I_c$, and
+  $I_{syn}$ in Fig.~\ref{fig:syn_good}, assuming all corresponding
+  pFETs are in saturation and operate in weak-inversion.
+\item  Derive the circuit's response to a step input (\emph{i.e.}
+  $I_w>0$).
+\item Derive the corresponding equation when the input pulse is
+  switched off (\emph{i.e.} $I_w=0$).
+\ee
+
+Suppose we stimulate the circuit with a regular spike train of
+frequency $f$.
+\be
+\item What happens to $V_{syn}$ in steady-state? 
+\item How is the response to a single spike related to the
+  steady-state response (in terms of $I_w$ and $I_{\tau}$)?
+\ee
+
+\insfig{syn_good}{Schematic of a log-domain pulse
+  integrator.}{0.5\textwidth}
+
+\chips 
+
+This week we will be using the Classchip 2005-rev1 chip.  The pinout
+of the chip is shown in Fig.~\ref{fig:chipclass2005r1}.  
+
+Don't forget to current-limit the power supply. Set FollBias (pin \textsf{5}) to
+$\approx~0.7V$, connect pin \textsf{15} to $Gnd$ and pins
+\textsf{25, 35} to $V_{dd}$. It is a good idea also to bias
+appropriately the N-FETs and P-FETs on the chip (\emph{i.e.} connect
+pins \textsf{1, 2, 3, 4, 6, 7, 8} to $V_{dd}$ and pins \textsf{9, 10,
+  11, 12, 13, 14} to $Gnd$).  
+%You will also need to bias the I\&F neuron for the experiments. 
+%Use the bias settings of the first experiment of Lab 8.  
+%Some of the synapse biases are shared with the
+%neuron biases (due to lack of available pins). The shared biases are
+%chosen in a way to guarantee proper behavior of both circuits, but you
+%should make sure they are all in a reasonable range.
+
+\insfig{chipclass2005r1}{Pinout of the Classchip 2005-rev1.}{\textwidth}
+
+
+
+\experiments
+
+\experiment{Measuring the DPI's step response}
+
+You will need to use the function generator, the Keithley~230, and the
+oscilloscope to carry out this experiment.
+
+Connect the synapse digital input (pin 37) to the function generator
+output.  On the function generator change the frequency and duty cycle
+to generate a step that lasts a few milliseconds.  Set the function
+generator to ``burst'' mode to generate a single step. Make sure that the DC offset is at 1.25V and an amplitude at 2.5 V.
+You can trigger the pulse manually by pressing ``single''. {\bf Always make sure that the input goes between 0V and 5V.}
+
+
+Use the potbox to set the $weight$ (pin 27) and $tau$ (pin 29) biases so that the transistors
+run in subthreshold.
+Tie the ``enable'' bias (pin 39) to 0V. 
+Set the DPI $synthr$ (pin 28) to a deep subthreshold bias (\emph{e.g.} close to $V_{dd}$). 
+%%%old text for classchip 2008
+%Use the potbox to set the $weight$ (pin 28) and $tau$ (pin 2) biases so that the transistors run in subthreshold.
+%Tie the ``enable'' bias (pin 29) to 0V. 
+%Set the DPI $synthr$ (pin 39) to a deep subthreshold bias (\emph{e.g.} close to $V_{dd}$). 
+%Connect the Keithley~230 output to the ``tau'' (pin 40) bias on the DPI.
+%Make sure the ``enable'' bias (pin 29) is below 4V, and
+%connect the Keithley~230 output to the ``tau'' (pin 40) bias on the DPI.
+
+%%This is for classchip2008
+%Connect the synapse output $V_{mem}$ (pin 38) to the inverting input of a feedback amplifier that
+%converts the $I_{syn}$ current into a voltage. This I-V circuit is the same one as the one used in
+%the winner-take-all lab. Use R values of 10K and set the $V_{ref}$ of the non-inverting input of
+%the amplifier to 2.5V.
+
+On the oscilloscope, trigger on the function generator output and
+measure the synapse $V_{syn}$ node (pin 38) and the neuron's $V_{mem}$ (pin 36).  In order to measure $V_{syn}$, set the offset on the oscilloscope to around 5V so that you can use a scale of 100mV.
+({\it Make sure that $V_{syn}$ response is reasonable by first moving the biases around}).
+
+%measure the amplifier output $V_{out}$.  
+Experiment with different values of $synthr$ and $tau$
+to find the right range of parameters.
+
+
+
+Set the synapse's time constant to three reasonable values and plot
+%$V_{out}$ in response to the step
+$V_{mem}$, $V_{syn}$,  and $exp(-V_{syn})$ in response to the step
+onset, for the different time-constant settings.  On a separate graph,
+plot the same traces in response to the end of the step.
+
+\experiment{Adjusting the DPI's response properties}
+
+In this experiment we will adjust the $synthr$ value to compensate for
+variations in other parameters of the circuit.
+
+Set the bias parameters of the synapse to reasonable values. Measure
+the response of the synapse to a single short pulse (you might need to
+adjust the frequency and duty cycle settings of the function
+generator).
+
+Compute the EPSC by taking the derivative of  $V_{mem}$ and measure the
+EPSC peak.
+
+%classchip 2008 text
+%Compute the EPSC by 
+%dividing $V_{mem}$ with the feedback R value. Measure the EPSC peak.
+
+Change the synapse's time constant and repeat the same experiment.
+Adjust $synthr$ to obtain an equivalent EPSC peak with this different
+time-constant.
+
+Hand in a graph with the two EPSC plots superimposed, specifying the
+values found for the time-constant and $synthr$.
+
+
+\insfig{sch_synclasschip2005rev1}{Schematic and pinout of the diff-pair integrator
+  synapse.}{0.8\textwidth}
+
+  \insfig{sch_neuronclasschip2005rev1}{Schematic and pinout of the I\&F
+    neuron.}{\textwidth} 
+\postlab
+
+Construct a circuit that updates its synaptic weight
+based on the STDP learning rule.
+
+\comment{
+\be
+\item Compare the log-domain pulse integrator of
+  Fig.~\ref{fig:syn_good} with the adaptation circuit (M2 through M5)
+  of the I\&F neuron (shown in Fig.~\ref{fig:sch_neuron}).  What are
+  the differences?  \ee
+
+  \insfig{sch_neuron}{Schematic and pinout of the I\&F
+    neuron.}{\textwidth} 
+
+}
+\section{What we expect you to remember}
+
+The schematic for a synapse circuit. How the synaptic current changes
+as a function of the synaptic weight, the time constant, and the
+presynaptic frequency.
+
+
+\nextweek
+
+Silicon neurons.
+%Tunneling and Injection.
+
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "h:\\local\\avlsi-class\\winter\\labs"
+%%% End: 

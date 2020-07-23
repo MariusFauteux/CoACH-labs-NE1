@@ -1,0 +1,10 @@
+
+include /share/pkgs/chipmunk/log/lib/analog.cnf
+include /share/pkgs/chipmunk/tinychip/lgf/tinylog.cnf
+
+gates  + /home/misha/buster/1-D/sender/lgf/gates
+gates  + /share/pkgs/chipmunk/tinychip/lgf/pads
+
+
+
+logspc: global Gnd Vdd Arbvdd Padgnd Padvdd Scanvdd Sensevdd Pixvdd AnaGnd CLK Vcc Vhh Vu Vpu Vreset Tau Vqua SENSE DUMMY OR1

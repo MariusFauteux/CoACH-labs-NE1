@@ -1,0 +1,285 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%Title: wta_hist
+%%Creator: Xcircuit v2.0
+%%CreationDate: Thu Oct 21 14:06:49 1999
+%%Pages: 1
+%%BoundingBox: 68 68 412 411
+%%DocumentNeededResources: font Times-Roman font Helvetica 
+%%EndComments
+%%BeginProlog
+%
+%  PostScript prolog for output from xcircuit
+%  Version: 2.0
+%
+%  Electrical circuit (and otherwise general) drawing program
+%
+%  Written by Tim Edwards 8/5/93--8/8/97  (tim@bach.ece.jhu.edu)
+%  The Johns Hopkins University
+%
+%%BeginResource: procset XCIRCproc 2.0 1
+% supporting definitions --- these are the primary xcircuit types.
+
+/XCIRCsave save def
+/topmat matrix currentmatrix def
+
+/fontslant { /slant exch def [1 0 slant 1 0 0] 
+    exch findfont exch makefont dup length dict /ndict exch def
+    { 1 index /FID ne { ndict 3 1 roll put } { pop pop } ifelse } forall
+    ndict definefont pop} def
+/cf { dup type /realtype eq {40 mul /fscale exch def} if dup /xfont exch def
+   findfont fscale scalefont setfont } def
+/Ss { gsave 0.67 dup scale gsave mty neg rmoveto
+   glevel 1 add /glevel exch def } def
+/ss { gsave 0.67 dup scale gsave mty 0.5 mul rmoveto
+   glevel 1 add /glevel exch def } def
+/ns { currentpoint transform   % preserve x position!
+   glevel {grestore} repeat /glevel 0 def
+   itransform pop currentpoint pop sub 0 rmoveto } def
+/ul { showflag 1 eq { gsave 
+   currentpoint topmat setmatrix 0 0 moveto 2 index stringwidth pop (_)
+   false charpath flattenpath pathbbox grestore exch pop 1 index
+   sub setlinewidth exch pop currentpoint 3 -1 roll add moveto 0
+   rlineto stroke moveto } if } def
+/ol { showflag 1 eq { gsave gsave
+   currentpoint topmat setmatrix 2 index stringwidth pop 3 index
+   true charpath flattenpath pathbbox grestore exch pop
+   exch pop topmat setmatrix (_) true charpath pathbbox grestore
+   exch pop 1 index sub setlinewidth exch pop currentpoint
+   exch 4 1 roll exch sub add moveto pop 0 rlineto stroke
+   moveto } if } def
+/bs { gsave true charpath flattenpath pathbbox pop exch pop sub
+   grestore 0 rmoveto } def
+/textx { dup 2 mul 1 add copy 0 exch
+   { exch exec exch stringwidth pop add } repeat neg ns } def
+/mty { 0 topmat setmatrix (A) true charpath flattenpath pathbbox exch
+   pop exch sub exch pop neg grestore } def
+/texty { gsave 2 copy pop exec mty } def
+/tcenter { textx grestore 0.5 mul 0 rmoveto } def
+/tright  { textx grestore 0 rmoveto } def
+/tmiddle { texty 0.5 mul rmoveto } def
+/ttop    { texty rmoveto } def
+/tshow { { exec show } repeat ns } def
+
+/label { gsave translate 0 0 moveto rotate /just exch def
+      /glevel 0 def /showflag 0 def
+      just 1 and 0 gt {gsave just 2 and 0 gt {tright}{tcenter} ifelse} if
+      just 4 and 0 gt {just 8 and 0 gt {ttop}{tmiddle}   ifelse} if
+      /showflag 1 def tshow grestore } def
+/pinlabel { label } def
+/pinglobal { pinlabel } def
+
+/begingate { gsave translate 0 0 moveto dup 0 lt {neg 1 sub -1 1 scale} if
+	rotate dup scale /pinlabel { } def } bind def
+/endgate { grestore /pinlabel { label } def } bind def
+
+/tmpa [1 0 0 1 0 0] def
+/gar {8 8 true tmpa {<c0 c0 00 00 0c 0c 00 00>} imagemask} bind
+{8 8 true tmpa {<30 70 60 02 03 07 06 20>} imagemask} bind
+{8 8 true tmpa {<0c 1e 1e 0c c0 e1 e1 c0>} imagemask} bind
+{8 8 true tmpa {<0f 0f 0f 0f f0 f0 f0 f0>} imagemask} bind
+{8 8 true tmpa {<3f f3 e1 e1 f3 3f 1e 1e>} imagemask} bind
+{8 8 true tmpa {<df cf 8f 9f fd fc f8 f9>} imagemask} bind
+{8 8 true tmpa {<ff 3f 3f ff ff f3 f3 ff>} imagemask} bind 7 array astore def
+/ppaint { gsave clip tmpa dup setmatrix pathbbox neg exch neg 4 2 roll
+  neg 4 -1 roll 2 copy gt {exch} if 8 div ceiling 8 mul 4 2 roll neg 2 copy
+  gt {exch} if 8 div ceiling 8 mul 3 -1 roll -8 5 -1 roll
+  { 3 index exch 5 exch put dup -8 3 index { 3 index
+  exch 4 exch put 3 index exec } for } for pop pop pop pop grestore } bind def
+/setstyles {
+  currentlinewidth mul setlinewidth /style exch def
+  style 1 and 0 gt not {closepath} if
+  style 2 and 0 gt {currentlinewidth 4 mul dup 2 array astore 0 setdash} if 
+  style 4 and 0 gt {0.5 currentlinewidth 4 mul 2 array astore 0 setdash} if 
+  style dup 256 ge exch 480 lt and { gsave 1 setgray eofill grestore } if
+  style 16 and 0 gt { gsave style 224 and -5 bitshift dup 7 lt
+	{gar exch get ppaint} { pop eofill } ifelse grestore } if
+  style 8 and 0 gt { newpath } { stroke } ifelse grestore } def
+/scb { gsave setrgbcolor } bind def  /sce { grestore } bind def
+
+/polygon { gsave /num exch def moveto num 1 sub {lineto} repeat setstyles } def
+/xcarc   { gsave newpath arc setstyles } def
+/elb { matrix currentmatrix 7 -1 roll 7 -1 roll translate 5 1 roll 4 -1 roll
+	3 index div 1 scale } def
+/ele { 0 4 1 roll 0 4 1 roll } bind def
+/ellipse { gsave elb newpath ele arc setmatrix setstyles } def
+/pellip  { elb ele arc setmatrix } def
+/nellip  { elb ele arcn setmatrix } def
+/spline  { gsave moveto curveto setstyles } def
+/polyc   { {lineto} repeat } bind def
+/beginpath { gsave moveto } bind def
+/endpath { setstyles } bind def
+/bop	 { 1 setlinecap 0 setlinejoin 6 setmiterlimit 0 setgray } def
+/inchscale  {0.375 mul dup scale} def
+/cmscale    {0.35433071 mul dup scale} def
+
+%%EndResource
+%%EndProlog
+
+% XCircuit output starts here.
+
+/nmos {
+% -64 -64 64 128 bbox
+begingate
+1  1.00 0 -64 0 -28 -32 -28 -32 28 0 28 0 64 6 polygon
+1  1.00 -44 -28 -44 28 2 polygon
+1  1.00 -44 0 -64 0 2 polygon
+endgate
+} def
+
+/dot {
+% -10 -10 20 20 bbox
+begingate
+248  1.00 0 0 6 0.00 360.00 xcarc
+endgate
+} def
+
+/pmos {
+% -64 -64 64 128 bbox
+begingate
+1  1.00 -44 -28 -44 28 2 polygon
+1  1.00 -60 0 -64 0 2 polygon
+1  1.00 0 -64 0 -28 -32 -28 -32 28 0 28 0 64 6 polygon
+1  1.00 -52 0 8 0.00 360.00 xcarc
+endgate
+} def
+
+/vdd {
+% -32 0 64 66 bbox
+begingate
+1  1.00 0 0 0 32 2 polygon
+1  1.00 -32 32 32 32 2 polygon
+(Vdd) {/Times-Roman 0.900 cf} 1 1 0 0 38 label
+endgate
+} def
+
+/circle {
+% -6 -12 28 24 bbox
+begingate
+1  1.00 16 0 6 0.00 360.00 xcarc
+1  1.00 0 0 10 0 2 polygon
+endgate
+} def
+
+/gnd {
+% -32 -60 64 68 bbox
+begingate
+1  1.00 0 0 0 -32 2 polygon
+1  1.00 -32 -32 32 -32 2 polygon
+1  1.00 -18 -46 18 -46 2 polygon
+1  1.00 -4 -60 4 -60 2 polygon
+endgate
+} def
+
+/arrowhead {
+% -12 -32 24 36 bbox
+begingate
+8 -28 beginpath
+3 -18 3 -15 0 0 curveto
+-3 -15 -3 -18 -8 -28 curveto
+-2 -26 2 -26 8 -28 curveto
+249  1.00 endpath
+endgate
+} def
+
+/arrow {
+% -12 -40 24 80 bbox
+begingate
+1  0.80 0 -40 0 20 2 polygon
+1.00 0 0 40 arrowhead
+endgate
+} def
+
+%%Page: 1 1
+/pgsave save def bop
+% 640 636 offsets
+1.0000 inchscale
+2.6000 setlinewidth
+
+1.00 0 736 700 nmos
+1  1.00 864 700 544 700 544 636 3 polygon
+1.00 0 736 572 dot
+1  1.00 736 764 736 892 816 892 816 956 800 956 5 polygon
+1  1.00 816 956 864 956 2 polygon
+1.00 0 928 956 pmos
+1.00 0 928 1020 vdd
+(out) {ss} (I) {/Times-Roman 1.000 cf} 2 0 0 960 844 label
+1.00 -1 736 956 pmos
+1.00 -1 544 956 pmos
+1  1.00 352 844 544 844 2 polygon
+1  1.00 544 892 544 700 2 polygon
+1.00 0 736 1020 vdd
+1  1.00 608 956 800 956 2 polygon
+1.00 0 544 700 dot
+1.00 0 544 844 dot
+1  1.00 480 380 464 380 464 444 544 444 544 508 5 polygon
+1.00 90 352 476 circle
+1.00 -271 352 572 nmos
+1.00 -91 928 700 nmos
+1.00 270 928 860 circle
+1  1.00 544 700 288 700 2 polygon
+1  1.00 736 572 992 572 2 polygon
+1  1.00 272 700 256 700 2 polygon
+1  1.00 240 700 224 700 2 polygon
+1  1.00 208 700 192 700 2 polygon
+1  1.00 272 572 256 572 2 polygon
+1  1.00 240 572 224 572 2 polygon
+1  1.00 208 572 192 572 2 polygon
+1  1.00 768 700 784 700 2 polygon
+1  1.00 800 700 816 700 2 polygon
+1  1.00 832 700 848 700 2 polygon
+1.00 0 544 380 nmos
+1.00 -1 544 572 nmos
+1.00 -1 352 380 nmos
+1  1.00 416 380 480 380 2 polygon
+1.00 0 544 316 gnd
+1.00 0 352 316 gnd
+1.00 -181 944 844 arrow
+1.00 180 336 476 arrow
+(inh) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 368 652 label
+1.00 90 352 636 circle
+(ex) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 944 612 label
+1.00 -271 928 636 circle
+(gain) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 560 1052 label
+1.00 90 544 1036 circle
+(all) {ss} (I) {/Times-Roman 1.000 cf} 2 0 0 288 492 label
+1  1.00 544 1020 544 1036 2 polygon
+(M5) {/Helvetica 0.500 cf} 1 0 0 936 964 label
+(M10) {/Helvetica 0.500 cf} 1 0 0 912 708 label
+(M1) {/Helvetica 0.500 cf} 1 0 0 520 580 label
+(M2) {/Helvetica 0.500 cf} 1 0 0 736 708 label
+(M6) {/Helvetica 0.500 cf} 1 0 0 520 964 label
+(M4) {/Helvetica 0.500 cf} 1 0 0 704 964 label
+1  1.00 352 476 352 444 2 polygon
+1  1.00 928 860 928 892 2 polygon
+(M7) {/Helvetica 0.500 cf} 1 0 0 336 388 label
+(M8) {/Helvetica 0.500 cf} 1 0 0 544 380 label
+(M9) {/Helvetica 0.500 cf} 1 0 0 336 556 label
+1  1.00 416 572 736 572 736 636 3 polygon
+(c) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 752 588 label
+(out) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 560 716 label
+1  1.00 1088 572 1072 572 2 polygon
+1  1.00 1056 572 1040 572 2 polygon
+1  1.00 1024 572 1008 572 2 polygon
+1  1.00 1088 700 1072 700 2 polygon
+1  1.00 1056 700 1040 700 2 polygon
+1  1.00 1024 700 1008 700 2 polygon
+1  1.00 352 892 352 844 2 polygon
+1.00 0 352 1020 vdd
+(in) {ss} (I) {/Times-Roman 1.000 cf} 2 0 0 400 908 label
+(M3) {/Helvetica 0.500 cf} 1 0 0 360 964 label
+1.00 0 352 956 pmos
+1.00 -181 384 908 arrow
+(in) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 208 972 label
+1.00 180 288 956 circle
+1  1.00 736 572 736 380 2 polygon
+1.00 0 736 252 gnd
+(b) {ss} (I) {/Times-Roman 1.000 cf} 2 0 0 784 316 label
+1.00 0 736 316 nmos
+1.00 -181 768 332 arrow
+(b) {ss} (V) {/Times-Roman 1.000 cf} 2 0 0 640 332 label
+1.00 180 672 316 circle
+pgsave restore showpage
+
+%%Trailer
+XCIRCsave restore
+%%EOF

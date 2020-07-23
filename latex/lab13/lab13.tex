@@ -1,0 +1,531 @@
+\lab{9}{Photoreceptors II: Photoreceptor Circuits}
+
+% 18/Jan/01
+% modified by J. Kramer from the Caltech handout of April 2, 1996
+% replace with the Caltech version when photoreceptor classchip comes back
+% modified by S.C.Liu
+% mod by tobi 27.1.01
+
+\newcommand{\atotal}{{A}}
+
+\newcommand{\aamp}{{A_{\rm amp}}}
+\newcommand{\aloop}{{A_{\rm loop}}}
+\newcommand{\acap}{{\ctwo\over{\cone +\ctwo}}}
+\newcommand{\adc}{{A_{\rm dc}}}
+
+\newcommand{\vt}{{U_{\rm T}}}
+\newcommand{\vearly}{{V_{\rm e}}}
+
+\newcommand{\cone}{{C_{\rm 1}}}
+\newcommand{\ctwo}{{C_{\rm 2}}}
+\newcommand{\conetwo}{{C_{\rm 1}+C_{\rm 2}}}
+\newcommand{\cgd}{{C_{\rm gd}}}
+\newcommand{\cin}{{C_{\rm in}}}
+\newcommand{\cout}{{C_{\rm out}}}
+
+\newcommand{\qn}{{M_{\rm n}}}
+\newcommand{\qp}{{M_{\rm p}}}
+\newcommand{\qcas}{{M_{\rm cas}}}
+\newcommand{\qfb}{{M_{\rm fb}}}
+\newcommand{\ibg}{{I_{\rm bg}}}
+
+\renewcommand{\vout}{{v_{\rm out}}}
+\newcommand{\vcap}{{v_{\rm cap}}}
+\renewcommand{\vin}{{v_{\rm in}}}
+\newcommand{\Vout}{{V_{\rm out}}}
+\newcommand{\Vcap}{{V_{\rm cap}}}
+\newcommand{\Vin}{{V_{\rm in}}}
+\newcommand{\Vpu}{{V_{\rm pu}}}
+\newcommand{\Vb}{{V_{\rm b}}}
+\newcommand{\Vcas}{{V_{\rm cas}}}
+
+\newcommand{\tin}{{\tau_{\rm in}}}
+\newcommand{\tout}{{\tau_{\rm out}}}
+\newcommand{\tamp}{{\tau_{\rm amp}}}
+
+The aim
+of this lab is to obtain more practical experience in
+working with light and silicon, using  a
+well-studied photoreceptor circuit and measuring signals in the time domain. You should learn
+ several useful circuit design principles and the practical problems
+involved in the interaction of light with silicon.
+
+We will study two photoreceptor circuits which transduce
+optical signals into usable electrical signals for visual sensory
+processing.  We will continue our study of the simple logarithmic photoreceptor
+circuit called the \textsl{source-follower photoreceptor}, mainly as a bridge to
+understand the other photoreceptor circuit, the \textsl{adaptive photoreceptor}.
+Last week you measured the static (DC) logarithmic response of the source follower photoreceptor.
+This week you will measure its transient (AC) response.
+
+The adaptive photoreceptor responds logarithmically to light intensity like the source follower photoreceptor, but
+its gain is much higher and it centers its operating point around the past
+history of the input intensity.  This adaptive property allows the
+receptor to respond with high gain over a wide range of input
+intensities without saturating.  More importantly, it amplifies the
+interesting signal (the change in intensity around its DC value), 
+much more than the \textsl{fixed pattern noise} (\textbf{FPN}), which is built-in static noise due to transistor
+mismatch. This transistor threshold voltage mismatch is on the order of tens of mV and it means that 
+a static circuit implementation like the source follower photoreceptor 
+will have this much frozen output voltage variation between pixels even if the input
+intensities are identical.
+
+The adaptive photoreceptor is also an example of a second-order system.
+It has two internal nodes (the photodiode and the output voltage) and together these form
+a system with second-order dynamics, which manifests itself as resonance. It also uses 
+a multitude of useful CMOS circuit techniques: 
+
+\be
+\item How to use the built-in junction between a pfet source-drain diffusion and the nwell in forward bias as part of an
+element with a very high resistance. This is the ``adaptive element'' or ``pseudo-resistor''. It is a pseudo-resistor because the resistance is not constant; in fact the conductance is proportional to the voltage.
+\item
+The use of adaptation in a feedback loop to ``learn'' the expected value of the input signal.
+\item
+How to build a fast logarithmic current-sense or \textbf{transimpedance} amplifier.
+\item
+How to use a capacitive
+divider in the feedback loop of an amplifier to set a well-controlled closed loop gain.
+\item
+The use of feedback to make a {\bf virtual ground} and to
+speed up the measurement of a current.
+\item
+How a {\bf cascode} configuration can be used  to increase effective
+drain resistance.
+\item
+What is the {\bf Miller effect}, and how a cascode can be used to nullify it.
+\ee
+
+This knowledge is generally useful in all areas of analog design.
+
+What you will specifically measure in this lab is
+\be
+%\item quantum efficiency of a junction
+%\item generation of electrical power from light
+\item Properties of hysteretic adaptive elements.
+\item Properties of the adaptive photoreceptor circuit.
+%\item properties of the parasitic vertical bipolar transistor
+\ee
+
+\prelab
+
+The pre-lab is important to help guide your measurements.
+In your pre-lab analysis, try to remember that most of the results can
+be obtained in a few lines of calculation, if you clearly understand
+what it is that you're trying to compute. Read this lab handout carefully and plan your
+experiments in detail, including circuit diagrams
+and voltage ranges.
+
+\subsection{Adaptive elements}
+
+Fig.~\ref{fig:fig13_1} shows an {\it adaptive element} with a sinh-like
+I--V characteristic.  It is called an adaptive element because it 
+controls the change in charge stored on a capacitor used for adaptation, 
+as shown in Fig.~\ref{fig:fig13_2}(b). It has a very nonlinear 
+resistor-like characteristic. It is commonly called ``tobi element'' (after Tobi
+Delbruck, who invented it by accident). It consists of a
+diode-connected well transistor in one direction and a parasitic
+vertical bipolar transistor in the other.  
+
+Draw a physical cross section of
+the tobi element and indicate where current flows both when
+$V_g > V_w$ and when $V_g < V_w$.  Sketch the I-V curve for the tobi
+element on both a linear and semilog plot. For the semilog plot you will need to plot the absolute value of log current on the vertical
+axis. No need to get too detailed
+here -- just consider the bipolar and MOS modes of operation.  
+Show the expected slope and the relative magnitude that you expect for
+each I-V curve on the semilog plot.
+
+\insfig{fig13_1}{The `tobi element' pseudo resistor. What you draw on a schematic 
+is just the pfet, with the bulk connected 
+to one side and the gate to the other; see Fig.~\ref{fig:fig13_5}. You make sure that
+your circuit drives the well side and tie the (floating) gate side to a state-holding capacitor.
+You get the bipolar transistors for free  as part 
+of the resulting fabricated structure. The most important bulk junction is the one between the source/drain $V_g$ node and the nwell bulk connected to $V_w$. This junction when forward biased provides the exponential IV relationship when the gate is at a higher voltage than the well. The other exponential IV is provided by the diode-connected pfet.}{1.5in}
+
+\insfig{fig13_2}{
+Two logarithmic photoreceptors.
+(a) Source-follower log receptor.
+(b) Adaptive receptor using the bipolar-MOS (``tobi'')
+adaptive element.
+}{3.5in}
+
+\subsection{Photoreceptor circuits}
+
+Logarithmic photoreceptors have a property that makes them good for sensory
+perception.  Why does the logarithmic response make them useful?
+
+One of the simplest logarithmic photoreceptors, called the source-follower
+receptor, is shown in Fig.~\ref{fig:fig13_2}(a).
+(An adaptive logarithmic photoreceptor is shown in
+Fig.~\ref{fig:fig13_2}(b).)
+Sketch a plot of the expected
+voltage, $V_{in}$, as a function of log irradiance (so you just get a line for the middle part), for a constant bias voltage.
+What is the slope of the response?  What happens at very low and high light level?
+
+The following questions pertains to the receptor gain in both the
+source-follower
+receptor and the adaptive receptor:
+
+        \be
+
+                \item
+                Compute the small-signal\footnote
+        {Denote small-signal with small letters
+                 and DC components with
+                 caps, as in $\Vin + \vin$.}
+         gain of the source-follower
+        receptor and of the
+        adaptive receptor.
+        By small-signal gain, we mean the output voltage change $\vout$
+relative
+        to the thermal voltage $\vt=kT/q$
+         caused by a small change $i$ in the background irradiance
+        $\ibg$:
+        \[
+        \atotal=\frac{\vout/\vt}{i/\ibg}
+        \]
+
+        For the adaptive receptor, compute the
+        transient gain $\atotal$ and the DC gain $\adc$.
+        The transient gain is the gain of the receptor in response to a
+sudden
+        change in the input.
+        The DC gain is the gain after a long steady intensity.
+        Assume that the gain $\aamp$ of the feedback amplifier consisting of
+        $\qn$ and $\qp$ is large compared with the capacitive
+        divider ratio $(\conetwo)/\ctwo$.
+        (This assumption makes the calculation a
+        one-liner.)
+        In the typical configuration, $\cone\approx 10\ctwo$.
+
+        \item
+        How do the logarithmic properties of the amplification appear in the
+        small-signal gain expressions? In other words, if $y=\ln(x)$, then how is $dy$ related to $dx$?
+
+        \item
+        What does ``small-signal'' mean in terms of the input irradiance?
+
+        \item
+        Assuming an Early voltage $\vearly$ of, say, 20~V for the
+transistors in
+        the feedback amplifier, what is the expected subthreshold
+        gain, $\aamp$, of the amplifier?  This computation shows that we can
+        probably
+        safely make the assumption that $\aamp$ is larger than
+$(\conetwo)/\ctwo$.
+
+        \item
+        Assume that the gain $\aamp$ is not infinite, and compute
+        the response of the {\em input} node $\vin$ in response to $i$. (If
+         $\aamp$ is infinite,  then $\vin$ doesn't move at all.)
+        We will use the gain of $\vin$ in
+        later questions about the time-response
+        of the adaptive receptor.
+
+                \ee
+
+The following questions are about the time response of the source-follower
+receptor
+circuit.  In these computations, we will only consider small-signal inputs.
+(The large-signal cases are nonlinear, since the system resembles a
+diode-capacitor, but are still explicitly solvable.)  The small-signal
+cases will tell us about the speed of the receptor in the case of a small
+perturbation on top of a large background signal, which is the real-world
+situation for natural images.
+
+        \be
+
+                \item
+
+        Consider the simple source-follower receptor shown in
+Fig.~\ref{fig:fig13_2}(a).
+        The capacitance $\cin$ and the background photocurrent $\ibg$
+determine
+        how fast the receptor responds to a small change $i$ in the
+irradiance.
+        Compute the first-order time-constant $\tin$ of the response for a
+        subthreshold background current.
+        The subscript $in$ refers to the fact that
+        the {\em output}
+        of the source-follower receptor is the {\em input} stage of the
+        adaptive receptor.
+
+        \item
+        If $\cin$ is    dominated by the capacitance of
+        the photodiode junction, approximately how will $\tin$ change
+        if  we make the photodiode area twice as large and keep the illumination constant?
+        You can neglect junction perimeter capacitance.
+
+        \ee
+
+The following questions are about the time response of the adaptive
+receptor.
+Assume that the charge on the $V_{\rm cap}$ node is fixed, i.e., leave out the adaptive element
+and just assume that the charge on $C_1$ is at the correct DC value.  
+Assume small signal
+behavior, but do not assume that the gain $\aamp$ of the feedback
+amplifier is infinite.  You can most easily obtain the following results by writing
+ a feedback model for the adaptive photoreceptor and including only a single lowpass filter
+in the model for the photodiode capacitance. You don't need to include the fact that the forward amplifier is also a low pass filter. Just treat the amplifier as an instantaneous element that amplifies its input voltage by $-\aamp$.
+
+        \be
+
+        \item
+        What is the {\bf total loop gain}, $\aloop$,
+        of the adaptive receptor? The total
+        loop gain is the gain all the way around the loop, multiplying all
+        gain elements in series.  Don't forget the gain of the feedback
+transistor $\qfb$, which is simply $\kappa$ because its source follows the gate voltage.
+				Then you have two other factors: The gain of the forward amplifier $A_{\rm amp}$ formed from
+				$\qn$ and $\qp$, and the feedback, which is the capacitive divider ratio.
+
+        \item
+        What is the time-constant $\tin$
+        of the small-signal response?  Assume that
+        the feedback amplifier is infinitely fast, but that $\aamp$ is
+        not infinite.
+
+        \item
+        What is the speedup of the adaptive receptor over the speed of the
+        simple source-follower log receptor?  Express this speedup in
+        terms of the total loop gain $\aloop$.
+        This result is generally true for all transimpedance amplifiers.
+
+        \ee
+
+\experiments
+
+\insfig{fig13_3}{Pinout of the adaptive photoreceptor and non-adapting source-follower photoreceptor. 
+The followers in this figure are p-type, and are actually nearby the circuit on the chip to 
+minimize capacitive loading. They are biased by {\sf pfollbias}.
+}{4in}
+
+The adaptive photoreceptor circuit that we will be testing in this lab is on
+the chip 
+{\sf N3ABJC2}, also known as {\sf cns182recep93}.
+The complete design of this chip is available on the class wiki.
+
+%{\sf N69P~BR}.  % this is jorg's chip5c, i think (-tobi)
+It is the circuit in Fig.~\ref{fig:fig13_2}(b) and its pinout is shown in  Fig.~\ref{fig:fig13_3}. 
+For comparison, we will simultaneously be measuring the output of the simple non-adapting logarithmic photoreceptor
+in Fig.~\ref{fig:fig13_2}(a) whose pinout is also shown in 
+Fig.~\ref{fig:fig13_3}\footnote{The pinout of the entire chip is attached as Fig.~\ref{fig:fig13_6}}.
+
+%Note that the circuit uses a bipolar transistor with a floating base
+%as an adaptive element. How does the I-V curve of this device compare
+%to the one of the original tobi element? How does this change the
+%behavior of the adaptive photoreceptor?
+
+Wire up the necessary connections to test the photoreceptor. As usual,
+pins 15 and 25 are hooked to \Gnd \ and pins 5 and 35 to \Vdd. The
+bias for the follower pads (FollBias) goes to pin 40 and should be set to about 1.3V.
+The local followers are p-type and are biased by pfollbias, pin 14. Set this to about 4V.
+For now, to neglect the effect of the cascode transistor, set the
+cascode bias on pin 16 to 5V. Set the photoreceptor bias on pin 13 to
+about 3.9V. This bias setting will result in a bias current of about
+1$\mu$A.
+Set the bias of the source-follower receptor to about 2V.
+
+The HP33120A function generator cannot generate a small AC signal on
+top of
+a large DC offset. So to drive the LED (it doesn't matter which color LED you use here), you can use the following trick
+invented by Jorg Kramer.
+We supply a DC current by tying a 200$\Omega$ resistor to Vdd. The bottom of
+the resistor is tied to
+the top (plus side) of the LED. The minus side of the LED is tied to the
+output of the function
+generator. The minus of the function generator is chassis ground.
+Now you can use a small AC signal from the function generator (with no
+offset) to modulate
+the LED intensity.
+Use the SYNC signal of the function
+generator to trigger the scope.
+
+You can mount the  LED over the chip using one of the LED holders,
+and you can control the DC light intensity over a wide range using the
+strips of neutral density
+filters by sliding them under the LED holder.
+Each step of filter opacity cuts the light intensity
+by an factor of 10.
+
+Now insert the chip with the usual precautions. 
+%{\bf Take the lid off your
+%chip carefully in order not to touch the bonding
+%wires; otherwise you will rip them off.} 
+Place the holder with the LED
+on the chip and center it.
+
+\experiment{Adaptive Photoreceptor Gain}
+
+
+In this experiment, you will measure the small-signal characteristics
+of the adaptive photoreceptor and calculate its gain, in comparison with the non-adapting source follower receptor.
+
+%For comparison,
+%you will also measure the characteristics of a simple photo-transistor
+%in logarithmic configuration as shown in Fig.~\ref{fig:fig13_4}
+
+%\insfig{fig13_4}{Pinout of the simple phototransistor in logarithmic
+%configuration.}{2.5in}
+
+Using a 20Hz square wave measure the transient response of the
+adaptive photoreceptor (on pin 11) at two different DC input levels (using the neutral density filters).
+At the same time, capture the output of the non-adapting receptor.
+Do you see the difference in the AC and DC response properties?
+
+%For both DC levels use square
+%waves of different amplitudes to obtain several data points. Try to
+%stay in the linear range of the resistor-LED device. Average several
+%traces to get robust measurements. 
+%Using the same settings, also measure the response of the simple phototransistor.
+
+Plot the captured scope traces\footnote{Use {\sf [t,x]=get\_scope('tds1',1)} to capture the trace from scope channel 1 to matlab.}
+for both receptors and both DC light levels on the same plot.
+Remember to label your vertical axis properly, e.g. Volts AC.
+
+Do the responses have the amplitudes and DC levels you expected from what you
+calculated in the prelab?
+
+%Find the range of input values for which the phototransistor does not
+%saturate and compare the gain of the adaptive photoreceptor with the gain
+%of the phototransistor simple logarithmic receptor (i.e. plot measured
+%outputs of both devices
+%on the same graph).
+
+\extracredit{Loop gain}
+
+In this experiment, we measure the step response of the adaptive photoreceptor output and its internal nodes
+to measure the \textbf{total loop gain} of the receptor's amplifiers. This 
+number is the product of all the DC voltage gains around the loop and 
+tells you how much speed-up you can expect over a completely passive
+feedback scheme. It is a few hundred for the forward amplifier gain and about $1/10$ for the capacitive divider and
+about $0.8$ for the gate to source voltage of the feedback transistor.
+
+Use the probe that was on the source follower photoreceptor to measure the other nodes in the adaptive receptor.
+
+Use a larger signal to measure
+the signals at the output (pin 11), at the adaptation node (pin 10), and
+at the photodiode node (pin 12). The signal at the photodiode node
+will be very small. You will thus have to average a lot of traces to
+be able to measure anything. You can now directly measure the capacitive divider ratio and the amplifier gain.
+What are they?  What is the total loop gain?
+
+\experiment{Photoreceptor Time Response}
+
+In the following experiments, we will study the time-response of the
+adaptive photoreceptor.
+
+\subexperiment{Adaptation time-constants}
+
+In this experiment, we'll investigate how fast the photoreceptor adapts to a step change 
+in illumination.
+
+Using the same bias settings of the previous experiment, set the
+frequency of the function generator to 0.1Hz and apply a square wave
+with about 3V offset and 2V amplitude (remember that the function generator expects a $50\Omega$ load). Measure the voltages at the
+adaptive photoreceptor's output and feedback node (pins 11 and 10
+respectively). How do the adaptation time constants for onset and
+offset of light compare? This tells you how unsymmetric is the adaptive element.
+You may need to go to an even lower frequency to see the adaptation occur.
+
+{\em For this experiment you must use DC coupling on the oscilloscope. Why?}
+
+\subexperiment{Effect of illumination on the response time and using the cascode to increase the bandwidth}
+
+In this experiment, we will see how the bandwidth (1/(rise time)) scales with DC illumination and
+how the cascode can be used to increase the bandwidth.
+
+For this experiment we need to go back into the {\em small signal}
+domain. Set the frequency of the function generator back to 20Hz and
+select an appropriate amplitude for the input square-wave signal.
+Using the oscilloscope functions, observe the rise and fall times of
+the adaptive photoreceptor in response to the input. If the signal is
+truly small, then the rise and fall times will be the same.  Now, measure
+the rise time (the fall time will be the same) as a function of DC irradiance, using the neutral density filters. Control scattered
+room light by using the potbox cover.  Does the step-response time constant behave
+as you expect with changes in irradiance?
+
+Now activate the effect of the cascode by decreasing the voltage on the cascode transistor bias pot (pin
+16). You will need to set the bias below (approximately) 2.5V to start
+seeing an effect.  Can you see how the step responses speed up and the noise increases? 
+Measure the rise and fall time as a function of
+irradiance again (for a reasonable cascode bias setting). Plot the 2
+sets of data (with and without the effect of the cascode) on the same
+graph. Use the command {\sf legend} in {\sc matlab} to indicate the
+value of the bias used.
+
+\extracredit{The tobi element}
+
+In this experiment we will characterize the photoreceptor's adaptive
+element and compute its I-V curve.  The pinout of an isolated adaptive
+element is shown in Fig.~\ref{fig:fig13_5}.
+
+\insfig{fig13_5}{Pinout of Tobi's adaptive element.}{1.5in}
+
+First connect $V_w$ (pin 7) to \Vdd , and $V_g$ (pin 3) to the TRIAX
+connector of the 236 SMU. Measure the current at $V_g$ while sweeping
+the voltage (at that same node) from 5V down to 0V.
+In what mode is the device operating with these settings (i.e. MOS or
+bipolar)?
+
+Now swap connections: set $V_g$ to \Vdd  and measure the current at
+$V_w$ using  the same sweep parameters.
+
+Plot both curves on a single graph. Rearrange the data so that the
+graph resembles a {\em sinh} function. Again, use the commands {\sf
+legend} and/or {\sf gtext} in {\sc matlab} (type ``help gtext'' for
+details) to point out what part of
+the curve denotes the MOS mode of operation and what part the bipolar mode.
+
+\postlab
+
+In this {\em optional} postlab, we'll consider the second-order
+temporal behavior of the adaptive receptor, in order to understand the
+effect of the speed of the feedback amplifier. This analysis includes
+the time constant $\tamp$ of the amplifier output, as well as the time
+constant $\tin$ of the input node.  $\tin$ is the same time constant
+as computed earlier for the simple source-follower log receptor.
+ $\tamp$ is the time constant of the output node of the amplifier,
+i.e., $\cout/g_{out}$.
+
+\be
+
+\item
+Write the second-order transfer function of the system from
+small-signal input $i$ to output $\vout$.  To do this computation, you
+can write small-signal equations governing each of the nodes $\vin$,
+$\vcap$, and $\vout$ and then go to the $s$-plane.  It is then easy to
+solve for the ratio $\vout/(i/\ibg)$.
+
+\item
+Show that the $\tout$ that results in a damped, maximally sped-up
+response is such that $\tout \approx \tin/\aamp$.  Show that when
+$\tout\approx \tin$, then the amount of ringing is maximal, i.e., the
+circuit has maximum $Q$.
+
+\item
+What do the preceding results indicate, qualitatively, about the
+necessary level of bias current in the feedback amplifier, relative to
+the input photocurrent, to ensure a damped, nonringing response?
+
+\ee
+
+\section{What we expect you to remember}
+
+How you can use  adaptation in a feedback loop to highpass amplify signal but not mismatch.
+How you can  build a fast logarithmic current-sense amplifier,
+by using feedback to make a virtual ground.
+How you can use a capacitive
+divider in the feedback loop of an amplifier to set a gain.
+How you can use a cascode configuration to increase effective
+drain resistance.
+What is the Miller effect, and how a cascode can be used to nullify it.
+
+
+\nextweek
+
+Synapses, silicon neuron.
+
+\newpage
+
+\insfig{fig13_6}{Chip schematic}{18cm}

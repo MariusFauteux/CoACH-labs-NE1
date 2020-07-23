@@ -1,0 +1,41 @@
+\documentstyle[graphicx,amstex]{article}
+\begin{document}
+
+
+\author{Ph. H\"afliger , S.C. Liu 11/01}
+\title{solution lab1 (incomplete)}
+\maketitle
+
+\section{prelab}
+
+\subsection{1.13-Measure in I/V mode with 100K and 50$\mu$A}
+Voltage = 5V;
+From Keithley manual, $$I = I \pm (0.05\% + 20nA)$$
+$$V = V \pm (0.025\% + 1mV)$$
+Find percentages for V and I, then add them together
+$$dV/V + dI/I = (4.6e-4+ 9e-4)$$ or 0.136\%.
+
+\subsection{1.13-Measure in V/I mode with 100K and 5V}
+From Keithley manual, $$I = I \pm (0.035\% + 6nA)$$
+$$V = V \pm (0.033\% + 2.4mV)$$
+Find percentages for V and I, then add them together 
+$$dV/V + dI/I = (8e-4+ 4.7e-4)$$ or 0.127\%.
+
+\subsection{Accuracy of the Keithleys}
+
+\begin{equation}
+R+\Delta R=\frac{V + \Delta V}{I + \Delta I}
+\end{equation}
+
+Deriving from that
+
+\begin{equation}
+\frac{\Delta R}{R}=\frac{1+\frac{\Delta V}{V}}{1+\frac{\Delta I}{I}}-1
+  =\frac{\frac{\Delta V}{V}-\frac{\Delta I}{I}}{1+\frac{\Delta I}{I}} 
+  \approx \frac{\Delta V}{V}-\frac{\Delta I}{I}
+\end{equation}
+
+So in the worst case the relative maximal errors of I and R add up to the relative error of R.
+
+Experiment 3: 38.46 mV/e-fold is (previous * log\_10 e) 88.57mV/decade for b-collector, 32mV/e-fold and 77mV for base-emitter
+\end{document}
