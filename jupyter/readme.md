@@ -1,4 +1,4 @@
-OVERVIEW
+# Overview
 
 During the laboratory exercises for the course Neuromorphic Engineering I, you will be working with the test chip Classchip2005Rev2008. 
 
@@ -11,19 +11,19 @@ and the solutions (code, plots, analysis,...) to the exercises with the chip.
 
 
 
-INSTALLATION
+# Installation
 
 The interface requires to use Ubuntu 20.04. 
 
 If you have Ubuntu on your laptop, you can install the interface using pip install
-(??? details on pip installation)
+(?? Carsten? details on pip installation)
 
 For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
 
 To import the existent virtual machine, Windows users should install VirtualBox. Mac users can either install VirtualBox or Parallels.
 
 
-IMPORT THE VIRTUAL MACHINE ON VIRTUALBOX (BOTH WINDOWS AND MAC HOSTS)
+# Import the virtual machine on VirtualBox (for Windows and Mac users)
 
 Step 1. Dowload VirtualBox
 
@@ -64,4 +64,5 @@ Password: ne2020
 
 
 
-IMPORT THE VIRTUAL MACHINE ON PARALLELS (ONLY MAC HOSTS)
+# Import the virtual machine on Parallels (for Mac users)
+?? Elisa?
