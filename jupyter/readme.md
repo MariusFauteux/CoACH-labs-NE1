@@ -9,6 +9,8 @@ Each week you will have to complete the pre-lab, lab, and post-lab contained in 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises with the chip.
 
+
+
 INSTALLATION
 
 The interface requires to use Ubuntu 20.04. 
