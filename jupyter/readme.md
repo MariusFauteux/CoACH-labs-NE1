@@ -30,7 +30,7 @@ To import the existent virtual machine, Windows users should install VirtualBox.
 
 ### Step 1. Dowload VirtualBox
 
-You can download VirtualBox from the link: https://www.virtualbox.org/wiki/Downloads
+You can download VirtualBox from the link: `https://www.virtualbox.org/wiki/Downloads`
 
 Execute the .exe file and follow the steps. In the Window "Would you like to install this device software" select Install.
 
