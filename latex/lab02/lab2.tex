@@ -39,8 +39,7 @@ If not, it will definitely require considerably longer.
 Make sure you have studied the lecture material
 before attempting this prelab. The questions will also make much
 more sense if you read through the entire lab handout first.  {\em You are
-required to complete this prelab and have it checked by your TA
-before you can begin taking data.}
+required to complete this prelab before you can begin taking data.}
 
 \section{n- and p-fets, in an {\em n}--well Process}
 
@@ -129,42 +128,25 @@ stated otherwise.
 
 \begin{enumerate}
 
-\item Draw four-terminal symbols for native and well transistors
-and label all the terminals; use {\tt d} for drain, {\tt s} for
-source, {\tt g} for gate, {\tt b} for bulk, and {\tt w} for well.
-Indicate the direction of current flow that is consistent with your
-choice of drain and source.
+\item Draw four-terminal symbols for native and well transistors and
+label all the terminals; use {\tt d} for drain, {\tt s} for source,
+{\tt g} for gate, {\tt b} for bulk, and {\tt w} for well.  Indicate
+the direction of current flow that is consistent with your choice of
+drain and source. Upload the picture in the Jupyter notebook below
+this cell (create e new markdown cell and drag the *.png file into it)
 
-\item Write expressions for the subthreshold (weak inversion) current $I_{ds}$
-for both types of transistors. Indicate how you would measure the
-voltages that appear in these expressions by adding voltmeters to the
-symbols you drew. {\em Hint: Think about what is the appropriate reference
-voltage.}
+\item Create a new markdown cell and write the (LaTeX) expressions for
+the subthreshold (weak inversion) current $I_{ds}$ for both types of
+transistors.
 
-\item Obtain expressions for the {\it saturation} current of these
+\item Write the expressions for the {\it saturation} current of these
 transistors, that is, the value of the current when $V_{ds}>4kT/q$.
-For the remaining questions you may assume
-that the transistor is in saturation.
+For the remaining questions you may assume that the transistor is in
+saturation.
 
-\item Briefly describe the difference between biasing a native and a
-well transistor. You should state explicitly what the signs of the
-terminal voltages should be, relative to the appropriate reference,
-and which rail of the power supply provides the reference.
-
-\item For both a native and well transistor, derive an expression for
+\item For both a native and well transistor, write an expression for
 source voltage as a function of gate voltage if the channel current is
 constant and the transistor is in saturation. In each case, what is $dV_s/dV_g$?
-
-\item Draw the arrangements you will use in experiments 1 and 2 of
-the lab for each type of device which is to be tested.  Include the
-voltages you will be using to bias the fixed terminals of the device and
-the voltage range you plan on using to generate the required curve. Be
-explicit in showing the Keithley 236 Source Measure Unit (SMU)
-and the Keithley 230 Programmable Voltage Source and also which terminal
-of the instrument goes where. To make the in-lab work easier it is a good idea to
-also include pin numbers.  Note: It is not necessary to measure
-positive currents, you can easily swap sign once you have the curve
-in MATLAB.
 
 \end{enumerate}
 
@@ -534,20 +516,17 @@ a lightly doped epitaxially-grown p-substrate. \textit{Epitaxially} means that t
 grown atom by atom by chemical vapor deposition, resulting
 in a very regular and pure crystal structure.
 
-The classchips you are using were fabricated 
-in an ancient 1.6{$\mu$m} process, which we believe is a single well process.
-In this single-well process, well doping is large in order to overwhelm the carriers
-in the substrate and insure a predominance of the proper carrier
-type in the well. For a well device, the {\em n}--type material
-of the well is the bulk, while the active areas (source and drain)
-are {\em p}--type. The gate voltage must force all the electrons in
-the n--well away from the surface. The resulting depletion region
-provides a channel for holes through enemy territory (n--well)
-separating the p--type source and drain. If the bulk is heavily doped, the
-gate must work harder to repel electrons.
+The classchips you are using were fabricated in a 0.18\,{$\mu$m}
+process. For an {\em n}--well device, the {\em n}--type material of the well
+is the bulk, while the active areas (source and drain) are {\em
+p}--type. The gate voltage must force all the electrons in the {\em n}--well
+away from the surface. The resulting depletion region provides a
+channel for holes through enemy territory (n--well) separating the
+p--type source and drain. If the bulk is heavily doped, the gate must
+work harder to repel electrons.
 
 Another way of saying this is that the capacitance of this depletion layer
-and the gate oxide capacitance form a capacitive divider that
+and the gate oxide capacitance form a {\em capacitive divider} that
 determines how much of the gate voltage appears at the surface
 channel. If the depletion layer is thin, the depletion capacitance
 will be large and hence the divider ratio will be unfavorable.
@@ -572,14 +551,9 @@ between the native and well devices? Account for the difference in $\kappa$ betw
 
 \item
 %From your results in Experiments~1 and~3, state under what conditions
-From your results in Experiments~1 and~2, state under what conditions
+From your results in the experiments, state under what conditions
 the assumption that $\kappa$ is constant is reasonable.
 
-\item
-By fabricating a well device in its own well, we can use the well
-as a second gate -- this gate is called a back gate. Derive an
-expression for the current in a saturated well device that shows
-explicitly the role of the back gate (i.e., $V_w$).
 
 \insfig{fig2_5}{A simple source follower. The bias to the
 lower transistor sets the current through both transistors.}{1.5in}
@@ -594,8 +568,9 @@ because its output $Vout$ (the source voltage) follows its
 input $Vin$ (the gate
 voltage). Source followers are commonly used as buffers. However, this
 circuit is not ideal because its incremental gain is less than one.
-Design an ideal source follower (ideal in the sense of having unity gain) using a well transistor and a second
+Design a source follower that has unity gain using a well transistor and a second
 well transistor for a current source. {\it Hint: the back gate is also a transistor terminal.}
+Draw the circuit and upload the image in the next Jupyter notebook cell.
 
 \ee
 
@@ -612,10 +587,5 @@ What is the "back gate" or "body effect"? How is the back gate is related to $\k
 How do you measure $\kappa$?
 How to make a MOS capacitor and what is its C-V relationship.
 How a source follower works and how to compute the gain of a source follower.
-
-\section{Next Week}
-
-Next week you will learn several static circuits that operate in subthreshold, and the following week 
-strong inversion/above-threshold/super-threshold behavior, and drain conductance by the Early effect.
 
 \insfig{fig2_6}{Partial schematic of class chip with pinout.}{5.0in}
