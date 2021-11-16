@@ -1,0 +1,5 @@
+numpy
+engineering_notation
+matplotlib
+scipy
+
