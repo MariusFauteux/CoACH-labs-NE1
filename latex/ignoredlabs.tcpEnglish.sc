@@ -1,9 +1,0 @@
-polyval
-polyfit
-sech
-eq
-iout
-cosh
-transamp
-diff
-bumpRatio
