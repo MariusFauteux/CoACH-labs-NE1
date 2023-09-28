@@ -96,5 +96,5 @@ git pull
 
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
 
-`jupyter <notebook_name.pynb`
+`jupyter <notebook_name.ipynb`
 
