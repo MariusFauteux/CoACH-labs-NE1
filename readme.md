@@ -14,20 +14,22 @@ and the solutions (code, plots, analysis,...) to the exercises that require work
 
 # Installation
 
-The interface requires to use Ubuntu 20.04 or some other linux where pyplane can be built.
+The interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane, can be built.
 
 Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB serial port through to this VM.
-
-Python version must be 3.8; newer versions are not yet supported for pyplane.
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
 
-If you have Ubuntu 20 on your laptop, you can install the interface using pip install
+If you have Ubuntu 20.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
 
 `pip install pyplane`
 
-If you get the error no supported version, then it is likely you are not using Python 3.8. Check your Python version with `python --version`
+If you get the error that there is no supported version, then it is likely you are not using one of the versions of Python listed above.
+Check your Python version with `python --version`.
+
+Users with Python 3.10 or later can either install and use an earlier version of Python,
+or take the same approach as Mac users with ARM processor as described above.
 
 For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
 You can download the VirtualBox appliance from https://drive.google.com/drive/folders/1EkAQKl0EJHRgRVkyJFT04wVFNGLAdWZY?usp=sharing. Install the latest VirtualBox from 
