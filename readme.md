@@ -1,6 +1,7 @@
 # Overview
 
-During the laboratory exercises for the course Neuromorphic Engineering I, you will be working with the test chip Classchip2005Rev2008. 
+During the laboratory exercises for the course Neuromorphic Engineering I, you will be working with the test chip Classchip2005Rev2008,
+otherwise known as the CoACH chip. 
 
 A Python-based interface has been built to allow you to communicate with the chip through python scripts or python Jupyter Notebook on your own laptop. 
 
