@@ -3,7 +3,7 @@
 During the laboratory exercises for the course Neuromorphic Engineering I, you will be working with the test chip Classchip2005Rev2008,
 otherwise known as the CoACH chip. 
 
-A Python-based interface has been built to allow you to communicate with the chip through python scripts or python Jupyter Notebook on your own laptop. 
+A Python-based interface has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. 
 
@@ -26,7 +26,7 @@ If you have Ubuntu 20 on your laptop, you can install the interface using pip in
 
 `pip install pyplane`
 
-If you get the error no supported version, then it is likely you are not using python 3.8. Check your python version with `python --version`
+If you get the error no supported version, then it is likely you are not using Python 3.8. Check your Python version with `python --version`
 
 For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
 You can download the VirtualBox appliance from https://drive.google.com/drive/folders/1EkAQKl0EJHRgRVkyJFT04wVFNGLAdWZY?usp=sharing. Install the latest VirtualBox from 
@@ -73,7 +73,7 @@ Once the virtual machine is running, you can log in with the following Username 
 
 `Password: ne1`
 
-This Ubuntu 20 machine has python 3.8 with all the necessary libraries, code (vscode, for people who prefer to work with notebooks this way) and various other useful utilities.
+This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vscode, for people who prefer to work with notebooks this way) and various other useful utilities.
 
 # Getting latest updated exercises
 
