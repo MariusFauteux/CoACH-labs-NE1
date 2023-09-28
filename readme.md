@@ -20,7 +20,8 @@ Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB ser
 
 Python version must be 3.8; newer versions are not yet supported for pyplane.
 
-Mac users with ARM processor (M1) must compile pyplane by cloning https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building.
+Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
+Refer to the readme.md file there.
 
 If you have Ubuntu 20 on your laptop, you can install the interface using pip install
 
