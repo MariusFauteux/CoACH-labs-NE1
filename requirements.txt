@@ -1,5 +1,6 @@
-numpy
-engineering_notation
-matplotlib
-scipy
-pyplane
+numpy # super useful numerical stuff https://numpy.org/doc/stable/index.html
+matplotlib # plotting like in matlab https://matplotlib.org/
+scipy # for scientific nunerical stuff,curve fitting, zillions of other useful things https://scipy.org/
+engineering_notation # easy formatting of scale like u, m, k, M, etc https://pypi.org/project/engineering-notation/
+schemdraw==0.10.0 # for drawing schematics, we need specific version https://schemdraw.readthedocs.io/en/latest/index.html
+pyplane # interface to the CoACH chip https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
