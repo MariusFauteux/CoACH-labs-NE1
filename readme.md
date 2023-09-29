@@ -1,7 +1,6 @@
 # Overview
 
-During the laboratory exercises for the course Neuromorphic Engineering I, you will be working with the test chip Classchip2005Rev2008,
-otherwise known as the CoACH chip. 
+During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. 
 
 A Python-based interface has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
 
@@ -9,6 +8,8 @@ Each week you will have to complete the pre-lab, lab, and post-lab contained in 
 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
+
+Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. If your TA has given you a group number then use it for the XX.
 
 ---
 
@@ -32,8 +33,6 @@ Users with Python 3.10 or later can either install and use an earlier version of
 or take the same approach as Mac users with ARM processor as described above.
 
 For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
-You can download the VirtualBox appliance from https://drive.google.com/drive/folders/1EkAQKl0EJHRgRVkyJFT04wVFNGLAdWZY?usp=sharing. Install the latest VirtualBox from 
-https://www.virtualbox.org/wiki/Downloads, then import the .ova appliance using File/Import Appliance...
 
 ---
 
@@ -66,9 +65,9 @@ On the Import Virtual Appliance wizard, click the browse icon button to choose t
 
 Then choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
 
-Once the import is complete, you should see a new Virtual Machine named NE-I in the VirtualBox Manager window.
+Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
 
-Select the NE-I machine and press Start. 
+Select the NE1 machine and press Start. 
 
 Once the virtual machine is running, you can log in with the following Username and Password.
 
