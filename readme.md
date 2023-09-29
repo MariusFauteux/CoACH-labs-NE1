@@ -1,15 +1,16 @@
 # Overview
 
-During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. 
+During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. 
 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. If your TA has given you a group number then use it for the XX.
+Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. 
+If your TA has given you a group number then use it for the XX.
 
 ---
 
