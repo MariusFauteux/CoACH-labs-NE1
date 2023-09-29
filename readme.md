@@ -1,7 +1,6 @@
 # Overview
 
-During the laboratory exercises for the course Neuromorphic Engineering I, you will be working with the test chip Classchip2005Rev2008,
-otherwise known as the CoACH chip. 
+During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. 
 
 A Python-based interface has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
 
@@ -10,13 +9,39 @@ Each week you will have to complete the pre-lab, lab, and post-lab contained in 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
+Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. If your TA has given you a group number then use it for the XX.
+
 ---
 
-# Installation
+# Software setup
 
-The interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane, can be built.
+The CoACH interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
 
 Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB serial port through to this VM.
+
+## Clone the exercises
+You can download invididual exercises, but its probably best to just clone the entire CoACH-labs repo:
+````bash
+sudo apt install git # if you don't have git already
+git clone https://code.ini.uzh.ch/CoACH/CoACH-labs
+cd CoACH-labs
+
+````
+Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
+## python install
+
+If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries. Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1:
+
+```bash
+conda create -n 'ne1' python=3.8 
+conda activate ne1
+cd CoACH-labs # cd to where you cloned CoACH-labs
+pip install -r requirements.txt
+ ```
+
+## pyplane library
+
+If requirements.txt install failed for pyplane, see here. Otherwise you can skip this section
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
@@ -32,12 +57,12 @@ Users with Python 3.10 or later can either install and use an earlier version of
 or take the same approach as Mac users with ARM processor as described above.
 
 For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
-You can download the VirtualBox appliance from https://drive.google.com/drive/folders/1EkAQKl0EJHRgRVkyJFT04wVFNGLAdWZY?usp=sharing. Install the latest VirtualBox from 
-https://www.virtualbox.org/wiki/Downloads, then import the .ova appliance using File/Import Appliance...
 
 ---
 
-# Import the virtual machine on VirtualBox (for Windows and Mac users)
+
+# Making a virtual machine for exercises
+Import the virtual machine on VirtualBox (for Windows and Mac users)
 
 ### Step 1. Dowload VirtualBox
 
@@ -66,9 +91,9 @@ On the Import Virtual Appliance wizard, click the browse icon button to choose t
 
 Then choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
 
-Once the import is complete, you should see a new Virtual Machine named NE-I in the VirtualBox Manager window.
+Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
 
-Select the NE-I machine and press Start. 
+Select the NE1 machine and press Start. 
 
 Once the virtual machine is running, you can log in with the following Username and Password.
 
@@ -78,12 +103,11 @@ Once the virtual machine is running, you can log in with the following Username 
 
 This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vscode, for people who prefer to work with notebooks this way) and various other useful utilities.
 
-# Getting latest updated exercises
+### VM notes
+1. The CoACH board only works with USB 1.1 selected for the USB settings. You can only change this if the machine is not running.
 
-From a terminal
-```
-git clone https://code.ini.uzh.ch/CoACH/CoACH-labs
-```
+
+# Updating to latest updated exercises
 
 Updating labs
 ```
@@ -98,3 +122,32 @@ From a terminal after you cd to the CoACH-labs directory, you should be able to 
 
 `jupyter <notebook_name.ipynb`
 
+A web interface should open to the jupyter kernel so you can run the exercise.
+
+## Using vscode (Visual Studio Code)
+_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+
+# Troubleshooting
+If you cannot open the CoACH board
+* Does the board appear when you plug it in? Use _lsusb_ to check:
+   ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
+    Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
+    Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
+    Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+    ne1@ne1-VirtualBox:~/CoACH-labs$ 
+* You can also use _dmesg_ to see the system hardware log:
+    dmesg
+    [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
+    [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+    [59719.912491] usb 1-2: Product: USB Serial
+    [59719.912492] usb 1-2: Manufacturer: Teensyduino
+    [59719.912493] usb 1-2: SerialNumber: 10131950
+    [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
+* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assings a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
+* Is the USB cable bad? Try another cable.
+* Is the USB cable plugged in correctly? If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
+* Did you try a different CoACH board?
+* You might need to reboot your virtual machine
+* Is the VM setup to use USB 1.1?
+* It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
+* Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
