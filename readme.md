@@ -65,10 +65,10 @@ For the students that have Windows or Mac on their laptop, we have set-up an Ubu
 ---
 
 
-# Making a virtual machine for exercises
+# Windows users or any other x86 users (not apple mac M1): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
 
-### Step 1. Dowload VirtualBox
+### Step 1. Download VirtualBox
 
 You can download VirtualBox from the link: `https://www.virtualbox.org/wiki/Downloads`
 
@@ -87,19 +87,13 @@ Save the .ova somewhere. It is a big file >7GB.
 
 ### Step 3. Import the NE1 virtual machine in VirtualBox
 
-Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
-
-In the menu at the top select File > Import Appliance 
-
-On the Import Virtual Appliance wizard, click the browse icon button to choose the VM file you have downloaded in Step 2.
-
-Then choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
-
-Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
-
-Select the NE1 machine and press Start. 
-
-Once the virtual machine is running, you can log in with the following Username and Password.
+1. Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
+2. In the menu at the top select File > Import Appliance 
+3. On the Import Virtual Appliance wizard, click the browse icon button to choose the VM file you have downloaded in Step 2.
+4. hen choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
+5. Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
+6. Select the NE1 machine and press Start. 
+7. Once the virtual machine is running, you can log in with the following Username and Password.
 
 `Username: ne1`
 
@@ -111,14 +105,13 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 1. The CoACH board only works with USB 1.1 selected for the USB settings. You can only change this if the machine is not running.
 
 
-# Updating to latest updated exercises
+# Using git to pull the latest updated exercises
 
-Updating labs
+From a terminal, assuming you have git installed
 ```
 cd CoACH-labs
 git pull
 ```
-
 
 # Starting notebook
 
@@ -131,15 +124,18 @@ A web interface should open to the jupyter kernel so you can run the exercise.
 ## Using vscode (Visual Studio Code)
 _vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
 
-# Troubleshooting
+# Troubleshooting your CoACH chip setup
 If you cannot open the CoACH board
 * Does the board appear when you plug it in? Use _lsusb_ to check:
+   ```console
    ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
     Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
     Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
     Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
     ne1@ne1-VirtualBox:~/CoACH-labs$ 
+   ```
 * You can also use _dmesg_ to see the system hardware log:
+```console
     dmesg
     [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
     [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
@@ -147,6 +143,7 @@ If you cannot open the CoACH board
     [59719.912492] usb 1-2: Manufacturer: Teensyduino
     [59719.912493] usb 1-2: SerialNumber: 10131950
     [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
+```
 * Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assings a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
 * Is the USB cable bad? Try another cable.
 * Is the USB cable plugged in correctly? If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
@@ -155,3 +152,17 @@ If you cannot open the CoACH board
 * Is the VM setup to use USB 1.1?
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
+
+# How FET currents are measured
+Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB(]https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
+
+The FET source and drain currents, must be measured using an off-chip current sensing chip, because
+in addition to measuring the current at those nodes, the voltage has to be set. These nodes are connected
+to pins GO0 to GO5 and GO20 to GO23 as seen in Appendix 1.
+
+On the PCB, to get the current, we measured
+the voltage drop across a series resistor with an [INA219 current monitor chip](https://code.ini.uzh.ch/CoACH/plane-pcb/-/blob/master/datasheets/ina2331.pdf). The INA219 converts this measured voltage to a
+twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
+currents that are sinked our sourced to the classchip.
+
+The shunt resistor for the INA219 is set by the red switches on the PCB.
