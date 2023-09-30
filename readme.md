@@ -29,15 +29,18 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## python install
+## python install into a conda enviroment
 
-If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries. Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1:
+If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
+
+Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
+and to install all the python libraries (in requirements.txt) to this env:
 
 ```bash
-conda create -n 'ne1' python=3.8 
-conda activate ne1
+conda create -n 'ne1' python=3.8 # make the env with this specific python version installed to it, along with pip etc
+conda activate ne1 # activate it; now everything points to this python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
-pip install -r requirements.txt
+pip install -r requirements.txt # install all the libs you need for exercises
  ```
 
 ## pyplane library
