@@ -63,10 +63,8 @@ log=get_logger()
 # https://stackoverflow.com/questions/6618795/get-locals-from-calling-namespace-in-python
 import inspect
 
-
-
-
 def printvars():
+    """ prints local variables, similar to %who in ipython jupyter notebook"""
     from types import ModuleType
     tmp=None
     frame = inspect.currentframe().f_back
@@ -85,10 +83,11 @@ def printvars():
 _DILL='.dill'
 
 def savevars(filename):
-    '''
+    """
     saves all local variables to a file with dill
-    @param filename: the name of the file. The suffix .dill is added if there is not a suffix already.
-    '''
+    
+    :param filename: the name of the file. The suffix .dill is added if there is not a suffix already.
+    """
     if filename is None:
         log.error('you must supply a filename')
         return
@@ -136,7 +135,8 @@ def savevars(filename):
 
 def loadvars(filename):
     """ Loads variables from file into the current workspace
-    @param filename: the dill file to load from, e.g. lab1. The suffix .dill is added automatically unless there is already a suffix.
+    
+    :param filename: the dill file to load from, e.g. lab1. The suffix .dill is added automatically unless there is already a suffix.
 
     This function loads the variables found in filename into the parent workspace.
     """
@@ -166,4 +166,151 @@ def loadvars(filename):
     except Exception as e:
         log.error(f'could not load; got {e}')
         
+class Coach():
+
+    DEFAULT_USB_PORT='/dev/ttyACM0'
+
+    def __init__(self):
+
+        self.p=None # the pyplane object
+
+    def open(self, usbport:str=DEFAULT_USB_PORT):
+        """ Opens the CoACH Plane PCB
+        
+        :param usbport: the name of the Teensy USB port, by default /dev/ttyACM0
+        """
+        # create a Plane object and open the communication
+        if self.p is None:
+            self.p = pyplane.Plane() # make the pyplane object to use it to talk to CoACH chip
+
+        try:
+            self.p.open(usbport) # opne the serial port
+            fw_version=self.p.get_firmware_version()
+            if fw_version==(255,255,255):
+                log.error('firmware version is (255,255,255) which means it could not be read')
+            else:
+                log.info(f'firmware version is {fw_version}')
+        except RuntimeError as e:
+            log.error(e)
+
+    def is_open(self):
+        """ check if board is open
+        
+        :return: True if open and firmware version is not error timeout value
+        """
+        if self.p is None:
+            return False
+        if self.get_firmware_version()==(255,255,255):
+            return False
+        return True
+    
+    def close(self):
+        if not self.p is None:
+            del self.p
+        self.p=None
+
+    def get_firmware_version(self):
+        """ returns the firmware version
+        
+        :return: a 3-tuple, e.g. (1,24,12)
+        """
+        if self.p is None:
+            log.error('not open')
+            return
+        return self.p.get_firmware_version()
+    
+    def read_events(self):
+        """ read any events sitting on CoACH output buffer
+        
+        :return: a list of events
+        """
+        return self.p.read_events()
+
+    def reset_soft(self):
+        """do a soft reset"""
+        self.p.reset(pyplane.ResetType.Soft)
+
+    def reset_hard(self):
+        """do a hard reset"""
+        self.p.reset(pyplane.ResetType.Hard)
+    
+    def setup_nfet(self):
+        """ Setup the nfet for measurement"""
+        if not self.is_open():
+            log.error('open the board first')
+            return
+        # configure muxes to measure NFET
+        events = [pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.NoneSelected, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)]
+
+        self.p.send_coach_events(events)
+        log.info('setup NFET measurement')
+
+
+    def set_nfet_vg(self,v):
+        """ set the nfet gate voltage
+        
+        :return: the actual voltage set after DAC quantization
+        """
+        v=self.p.set_voltage(pyplane.DacChannel.AIN0, v)
+        return self.p.get_set_voltage(pyplane.DacChannel.AIN0)
+ 
+    def set_nfet_vb(self,v):
+        """ does nothing, since nfet bulk is always zero"""
+        pass # does nothing, the bulk is always ground for nfets
+        return 0
+
+    
+    def set_nfet_vs(self,v):
+        """ set the nfet source voltage"""
+        v=self.p.set_voltage(pyplane.DacChannel.GO20,v)
+        return v
+
+
+    def set_nfet_vd(self,v):
+        """ set the nfet drain voltage"""
+        v=self.p.set_voltage(pyplane.DacChannel.GO22, v)
+        return v
+
+    def measure_nfet_id(self):
+        """ measure the nfet drain current and return it
+        
+        :return: the current in amps
+        """
+        i= self.p.read_current(pyplane.AdcChannel.GO22)
+        return i
+
+
+    def setup_pfet(self):
+        """ setup the PFET for measurement"""
+        # configure muxes to measure PFET
+        events = [pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.NoneSelected, \
+            pyplane.Coach.VoltageInputSelect.SelectLine1, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)]
+
+        self.p.send_coach_events(events)
+        log.info('setup PFET measurement')
+           
+    def set_pfet_vg(v):
+        pass
+
+    def set_pfet_vb(v):
+        pass
+    
+    def set_pfet_vs(v):
+        pass
+
+    def set_pfet_vd(v):
+        pass
+    
+    def measure_pfet_is():
+        pass
+    
+
+
 
