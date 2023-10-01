@@ -112,10 +112,13 @@ def savevars(filename):
     s=f'saved to {p} variables [ '
     for k,v in locals.items():
         # don't try to pickle any pyplane objects
-        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') \
+        if k.startswith('_') or (isinstance(v,str) and (k=='tmp' or k=='In' or k=='Out')) or hasattr(v, '__call__') \
             or isinstance(v,ModuleType) or isinstance(v,logging.Logger): 
             continue
-        if not dill.pickles(v):
+        try:
+            if not dill.pickles(v):
+                continue
+        except:
             could_not_pickle.append(k)
             continue
         s=s+k+' '
