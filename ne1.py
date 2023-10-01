@@ -179,6 +179,9 @@ class Coach():
         
         :param usbport: the name of the Teensy USB port, by default /dev/ttyACM0
         """
+        if self.is_open():
+            log.warning('already open; close() before opening')
+            return
         # create a Plane object and open the communication
         if self.p is None:
             self.p = pyplane.Plane() # make the pyplane object to use it to talk to CoACH chip
@@ -188,10 +191,13 @@ class Coach():
             fw_version=self.p.get_firmware_version()
             if fw_version==(255,255,255):
                 log.error('firmware version is (255,255,255) which means it could not be read')
+                raise RuntimeError('could not open; probably timeout')
             else:
                 log.info(f'firmware version is {fw_version}')
         except RuntimeError as e:
             log.error(e)
+            raise RuntimeError('could not open; probably timeout')
+
 
     def is_open(self):
         """ check if board is open
@@ -237,8 +243,7 @@ class Coach():
     def setup_nfet(self):
         """ Setup the nfet for measurement"""
         if not self.is_open():
-            log.error('open the board first')
-            return
+            raise RuntimeError('open the board first')
         # configure muxes to measure NFET
         events = [pyplane.Coach.generate_aerc_event( \
             pyplane.Coach.CurrentOutputSelect.SelectLine5, \
@@ -286,6 +291,8 @@ class Coach():
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
+        if not self.is_open():
+            raise RuntimeError('open the board first')
         # configure muxes to measure PFET
         events = [pyplane.Coach.generate_aerc_event( \
             pyplane.Coach.CurrentOutputSelect.SelectLine5, \
@@ -296,21 +303,36 @@ class Coach():
         self.p.send_coach_events(events)
         log.info('setup PFET measurement')
            
-    def set_pfet_vg(v):
-        pass
+    def set_pfet_vg(self,v):
+        """ set the pfet gate voltage
+        
+        :return: the actual voltage set after DAC quantization
+        """
+        v=self.p.set_voltage(pyplane.DacChannel.AIN0, v)
+        return v
 
-    def set_pfet_vb(v):
-        pass
+    def set_pfet_vb(self,v):
+        """ set the pfet bulk voltage"""
+        v=self.p.set_voltage(pyplane.DacChannel.AIN1, v)
+        return v
     
-    def set_pfet_vs(v):
-        pass
+    def set_pfet_vs(self,v):
+        """ set the pfet source voltage"""
+        v=self.p.set_voltage(pyplane.DacChannel.GO23, v)
+        return v
 
-    def set_pfet_vd(v):
-        pass
+    def set_pfet_vd(self,v):
+        """ set the pfet drain voltage"""
+        v=self.p.set_voltage(pyplane.DacChannel.GO21, v)
+        return v
     
-    def measure_pfet_is():
-        pass
+    def measure_pfet_is(self):
+        """ measure the pfet drain current and return it
+        
+        :return: the current in amps
+        """
+        i=self.p.read_current(pyplane.AdcChannel.GO21_N) # note here we measure the PFET current at its source
+        return i
     
-
 
 
