@@ -171,32 +171,28 @@ The shunt resistor for the INA219 is set by the red switches on the PCB.
 The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * _savevars(file)_ and _loadvars()_ save and restore your Jupyter variables
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
-''''python
-    c=Coach()
-    c.open()
-    c.setup_nfet()
-    c.set_nfet_vs(0)
-    c.set_nfet_vd(1)
-    import numpy as np
-    from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
-    for vgn in np.linspace(.4,.6,10):
-        c.set_nfet_vg(vgn)
-        idn=c.measure_nfet_id()
-        print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
 
-''''
+```python       
+from ne1 import *
+c=Coach()
+c.open()
+c.setup_nfet()
+c.set_nfet_vs(0)
+c.set_nfet_vd(1)
+import numpy as np
+from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
+for vgn in np.linspace(.4,.6,10):
+    c.set_nfet_vg(vgn)
+    idn=c.measure_nfet_id()
+    print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
+``` 
+
 
 Output
-''''
-: idn=37.60nA
-vgn=422.22mV: idn=41.26nA
-vgn=444.44mV: idn=44.43nA
-vgn=466.67mV: idn=65.43nA
-vgn=488.89mV: idn=101.07nA
-vgn=511.11mV: idn=206.30nA
-vgn=533.33mV: idn=265.14nA
-vgn=555.56mV: idn=361.33nA
-vgn=577.78mV: idn=512.21nA
-vgn=600mV: idn=680.42nA
-''''
+
+    vgn=422.22mV: idn=41.26nA
+    vgn=444.44mV: idn=44.43nA
+    ...
+    vgn=600mV: idn=680.42nA
+
 
