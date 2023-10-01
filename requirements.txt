@@ -4,3 +4,4 @@ scipy # for scientific nunerical stuff,curve fitting, zillions of other useful t
 engineering_notation # easy formatting of scale like u, m, k, M, etc https://pypi.org/project/engineering-notation/
 schemdraw==0.10.0 # for drawing schematics, we need specific version https://schemdraw.readthedocs.io/en/latest/index.html
 pyplane # interface to the CoACH chip https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
+dill # to save and load data
