@@ -1,88 +1,16 @@
-# utilties for labs
+# Utilities for NE1 labs
 
 import dill
 import pyplane
 import logging
-
-# https://stackoverflow.com/questions/6618795/get-locals-from-calling-namespace-in-python
-import inspect
-
-def get_caller_locals():
-    frame = inspect.currentframe().f_back
-    try:
-        v = frame.f_locals
-        return v
-    finally:
-        del frame
-
-
-def printvars():
-    from types import ModuleType
-    tmp=None
-    frame = inspect.currentframe().f_back
-    try:
-        tmp = frame.f_locals
-    finally:
-        del frame
-    if tmp is None: return
-    print('variables: ',end='')
-    for k,v in tmp.items():
-        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') or isinstance(v,ModuleType):
-            continue
-        print(k, end=',')
-    print('')
-
-    
-def savevars(filename=None):
-    '''
-    saves all local variables to a file with dill
-    @param filename: the name of the file. If it is None then the variable names are printed
-    '''
-    import inspect,dill
-    tmp=None
-    frame = inspect.currentframe().f_back
-    try:
-        tmp = frame.f_locals
-    finally:
-        del frame
-    if tmp is None: return
-
-    data={}
-
-    from types import ModuleType
-    print('variables: ',end='')
-    for k,v in tmp.items():
-        # don't try to pickle any pyplane objects
-        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') \
-            or isinstance(v,ModuleType): 
-            continue
-        if not dill.pickles(v):
-            print('skipping non-pickleable {k}')
-            continue
-        print(k,end=',')
-        data[k]=v
- 
-    if not filename is None:
-    #    if not str(filename).endswith('.dil'): filename+='.dil'
-       with open(filename,'wb') as f:
-            try:
-                dill.dump(data,f)
-                print(f' are saved to {filename}')
-            except TypeError as e:
-                print(f'\n Error: {e}')
-
-def loadvars(filename):
-    """ Loads variables from file into the current workspace
-    @param filename: the dill file to load from, e.g. lab1.dil
-    """
-    data=dill.load(filename)
 
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
 # to use it, just call log=get_logger() at the top of your python file
 # all these loggers share the same logger name 'Control_Toolkit'
 
-LOGGING_LEVEL = logging.DEBUG # usually INFO is good
+_LOGGING_LEVEL = logging.DEBUG # usually INFO is good
+
 class CustomFormatter(logging.Formatter):
     """Logging Formatter to add colors and count warning / errors"""
     # see https://stackoverflow.com/questions/384076/how-can-i-color-python-logging-output/7995762#7995762
@@ -122,10 +50,120 @@ def get_logger():
     """
     # logging.basicConfig(stream=sys.stdout, level=logging.INFO)
     logger = logging.getLogger('NE1') # tobi changed so all have same name so we can uniformly affect all of them
-    logger.setLevel(LOGGING_LEVEL)
+    logger.setLevel(_LOGGING_LEVEL)
     # create console handler if this logger does not have handler yet
     if len(logger.handlers)==0:
         ch = logging.StreamHandler()
         ch.setFormatter(CustomFormatter())
         logger.addHandler(ch)
     return logger
+
+log=get_logger()
+
+# https://stackoverflow.com/questions/6618795/get-locals-from-calling-namespace-in-python
+import inspect
+
+
+
+
+def printvars():
+    from types import ModuleType
+    tmp=None
+    frame = inspect.currentframe().f_back
+    try:
+        tmp = frame.f_locals
+    finally:
+        del frame
+    if tmp is None: return
+    print('variables: ',end='')
+    for k,v in tmp.items():
+        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') or isinstance(v,ModuleType) or isinstance(v,logging.Logger):
+            continue
+        print(k, end=',')
+    print('')
+
+_DILL='.dill'
+
+def savevars(filename):
+    '''
+    saves all local variables to a file with dill
+    @param filename: the name of the file. The suffix .dill is added if there is not a suffix already.
+    '''
+    if filename is None:
+        log.error('you must supply a filename')
+        return
+    from pathlib import Path
+    p=Path(filename)
+    if p.suffix=='': # if suffix is missing add .dill
+        p = p.parent / (p.name + _DILL)
+
+    import inspect,dill
+    locals=None
+    frame = inspect.currentframe().f_back
+    try:
+        locals = frame.f_locals
+    finally:
+        del frame
+    if locals is None: return
+
+    data={}
+    could_not_pickle=[]
+
+    from types import ModuleType
+    s=f'saved to {p} variables [ '
+    for k,v in locals.items():
+        # don't try to pickle any pyplane objects
+        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') \
+            or isinstance(v,ModuleType) or isinstance(v,logging.Logger): 
+            continue
+        if not dill.pickles(v):
+            could_not_pickle.append(k)
+            continue
+        s=s+k+' '
+        data[k]=v
+    s=s+']'
+    try:
+       with open(p,'wb') as f:
+            try:
+                dill.dump(data,f)
+                log.info(f'{s}')
+                if len(could_not_pickle)>0:
+                    log.warning(f'could not pickle: {could_not_pickle}')
+            except TypeError as e:
+                log.error(f'\n Error: {e}')
+    except Exception as e:
+        log.error(f'could not save data to {p}')
+
+def loadvars(filename):
+    """ Loads variables from file into the current workspace
+    @param filename: the dill file to load from, e.g. lab1. The suffix .dill is added automatically unless there is already a suffix.
+
+    This function loads the variables found in filename into the parent workspace.
+    """
+    import dill
+    from pathlib import Path
+    p=Path(filename)
+    if p.suffix=='': # if suffix is missing add .dill
+        p = p.parent / (p.name + _DILL)
+    if not p.exists:
+        log.error(f'{p} does not exist')
+        return
+    try:
+        with open(p,'rb') as f:
+            data=dill.load(f)
+            log.info(f'from {p} loaded variables {list(data.keys())}')
+            import inspect
+            try:
+                frame = inspect.currentframe().f_back # get the workspace frame (jupyter workspace frame)
+                locals = frame.f_locals # get its local variable dict
+                for k in data:
+                    try:
+                        locals[k] = data[k] # set a value in it
+                    except Exception as e:
+                        log.error(f'could not set variable {k}')
+            finally:
+                del frame
+    except Exception as e:
+        log.error(f'could not load; got {e}')
+        
+
