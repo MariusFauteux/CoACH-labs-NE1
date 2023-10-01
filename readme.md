@@ -144,7 +144,7 @@ If you cannot open the CoACH board
     [59719.912493] usb 1-2: SerialNumber: 10131950
     [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
 ```
-* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assings a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
+* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assigns a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
 * Is the USB cable bad? Try another cable.
 * Is the USB cable plugged in correctly? If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
 * Did you try a different CoACH board?
@@ -165,7 +165,7 @@ the voltage drop across a series resistor with an [INA219 current monitor chip](
 twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
 currents that are sunk or sourced to the classchip.
 
-The shunt resistor for the INA219 is set by the red switches on the PCB.
+The shunt resistor for the INA219 is set by the red switches on the PCB. The large resistor has $R=190k\Omega$ and the small value is $R=10k\Omega$. 
 
 # The _ne1_ python library and the _CoACH_ python class
 The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
