@@ -156,13 +156,47 @@ If you cannot open the CoACH board
 # How FET currents are measured
 Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB(]https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
 
-The FET source and drain currents, must be measured using an off-chip current sensing chip, because
+The FET source and drain currents must be measured using an off-chip current sensing chip, because
 in addition to measuring the current at those nodes, the voltage has to be set. These nodes are connected
 to pins GO0 to GO5 and GO20 to GO23 as seen in Appendix 1.
 
-On the PCB, to get the current, we measured
+On the PCB, to get the current, we measure
 the voltage drop across a series resistor with an [INA219 current monitor chip](https://code.ini.uzh.ch/CoACH/plane-pcb/-/blob/master/datasheets/ina2331.pdf). The INA219 converts this measured voltage to a
 twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
-currents that are sinked our sourced to the classchip.
+currents that are sunk or sourced to the classchip.
 
 The shunt resistor for the INA219 is set by the red switches on the PCB.
+
+# The _ne1_ python library and the _CoACH_ python class
+The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
+* _savevars(file)_ and _loadvars()_ save and restore your Jupyter variables
+* The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
+''''python
+    c=Coach()
+    c.open()
+    c.setup_nfet()
+    c.set_nfet_vs(0)
+    c.set_nfet_vd(1)
+    import numpy as np
+    from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
+    for vgn in np.linspace(.4,.6,10):
+        c.set_nfet_vg(vgn)
+        idn=c.measure_nfet_id()
+        print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
+
+''''
+
+Output
+''''
+: idn=37.60nA
+vgn=422.22mV: idn=41.26nA
+vgn=444.44mV: idn=44.43nA
+vgn=466.67mV: idn=65.43nA
+vgn=488.89mV: idn=101.07nA
+vgn=511.11mV: idn=206.30nA
+vgn=533.33mV: idn=265.14nA
+vgn=555.56mV: idn=361.33nA
+vgn=577.78mV: idn=512.21nA
+vgn=600mV: idn=680.42nA
+''''
+
