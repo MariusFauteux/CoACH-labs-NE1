@@ -7,7 +7,7 @@ import logging
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
 # to use it, just call log=get_logger() at the top of your python file
-# all these loggers share the same logger name 'Control_Toolkit'
+# all these loggers share the same logger name 'NE1'
 
 _LOGGING_LEVEL = logging.DEBUG # usually INFO is good
 
@@ -292,6 +292,14 @@ class Coach():
         i= self.p.read_current(pyplane.AdcChannel.GO22)
         return i
 
+    def measure_nfet_is(self):
+        """ measure the nfet source current and return it
+        
+        :return: the current in amps
+        """
+        i= self.p.read_current(pyplane.AdcChannel.GO20_N)
+        return i
+
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
@@ -330,8 +338,16 @@ class Coach():
         v=self.p.set_voltage(pyplane.DacChannel.GO21, v)
         return v
     
+    def measure_pfet_id(self):
+        """ measure the pfet source current and return it
+        
+        :return: the current in amps
+        """
+        i=self.p.read_current(pyplane.AdcChannel.GO23) # note here we measure the PFET current at its drain
+        return i
+    
     def measure_pfet_is(self):
-        """ measure the pfet drain current and return it
+        """ measure the pfet source current and return it
         
         :return: the current in amps
         """

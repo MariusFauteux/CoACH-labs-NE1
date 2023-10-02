@@ -13,15 +13,16 @@ print(a)
 print(b)
 print(c)
 
-# from ne1 import *
-# c=Coach()
-# c.open()
-# c.setup_nfet()
-# c.set_nfet_vs(0)
-# c.set_nfet_vd(1)
-# import numpy as np
-# from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
-# for vgn in np.linspace(.4,.6,10):
-#     c.set_nfet_vg(vgn)
-#     idn=c.measure_nfet_id()
-#     print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
+from ne1 import *
+c=Coach()
+c.open()
+c.setup_nfet()
+c.set_nfet_vs(0)
+c.set_nfet_vd(1)
+import numpy as np
+from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
+for vgn in np.linspace(.4,.6,10):
+    vgn_set=c.set_nfet_vg(vgn) # set gate voltage and get the quantized value
+    idn=c.measure_nfet_id() # measure drain current
+    isn=c.measure_nfet_is() # measure source current
+    print(f'vgn={ef(vgn_set)}V: idn={ef(idn)}A isn={ef(isn)}A')
