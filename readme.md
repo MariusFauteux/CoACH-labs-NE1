@@ -64,6 +64,13 @@ For the students that have Windows or Mac on their laptop, we have set-up an Ubu
 
 ---
 
+# Windows 11 (and maybe 10) users who want to use WSL2
+
+It is possible to make an Ubuntu VM using WSL2 and access the CoACH chip from it. Here are some tips:
+1. Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
+2. Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
+3. Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+
 
 # Windows users or any other x86 users (not apple mac M1): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
