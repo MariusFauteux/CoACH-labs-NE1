@@ -26,3 +26,4 @@ for vgn in np.linspace(.4,.6,10):
     idn=c.measure_nfet_id() # measure drain current
     isn=c.measure_nfet_is() # measure source current
     print(f'vgn={ef(vgn_set)}V: idn={ef(idn)}A isn={ef(isn)}A')
+c.close() # release hooks, probably not needed
