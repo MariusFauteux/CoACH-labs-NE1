@@ -1,15 +1,16 @@
 # Overview
 
-During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. 
+During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. 
 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. If your TA has given you a group number then use it for the XX.
+Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. 
+If your TA has given you a group number then use it for the XX.
 
 ---
 
@@ -28,20 +29,23 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## python install
+## python install into a conda enviroment
 
-If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries. Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1:
+If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
+
+Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
+and to install all the python libraries (in requirements.txt) to this env:
 
 ```bash
-conda create -n 'ne1' python=3.8 
-conda activate ne1
+conda create -n 'ne1' python=3.8 # make the env with this specific python version installed to it, along with pip etc
+conda activate ne1 # activate it; now everything points to this python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
-pip install -r requirements.txt
+pip install -r requirements.txt # install all the libs you need for exercises
  ```
 
 ## pyplane library
 
-If requirements.txt install failed for pyplane, see here. Otherwise you can skip this section
+If pyplane install failed, read this section. Otherwise you can skip this section
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
@@ -56,15 +60,22 @@ Check your Python version with `python --version`.
 Users with Python 3.10 or later can either install and use an earlier version of Python,
 or take the same approach as Mac users with ARM processor as described above.
 
-For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
+For the students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a preinstalled [vscode](https://code.visualstudio.com/) that is great for working with python jupyter notebooks.
 
 ---
 
+# Windows 11 (and maybe 10) users who want to use WSL2
 
-# Making a virtual machine for exercises
+It is possible to make an Ubuntu VM using WSL2 and access the CoACH chip from it. Here are some tips:
+1. Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
+2. Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
+3. Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+
+
+# Windows users or any other x86 users (not apple mac M1): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
 
-### Step 1. Dowload VirtualBox
+### Step 1. Download VirtualBox
 
 You can download VirtualBox from the link: `https://www.virtualbox.org/wiki/Downloads`
 
@@ -83,19 +94,13 @@ Save the .ova somewhere. It is a big file >7GB.
 
 ### Step 3. Import the NE1 virtual machine in VirtualBox
 
-Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
-
-In the menu at the top select File > Import Appliance 
-
-On the Import Virtual Appliance wizard, click the browse icon button to choose the VM file you have downloaded in Step 2.
-
-Then choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
-
-Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
-
-Select the NE1 machine and press Start. 
-
-Once the virtual machine is running, you can log in with the following Username and Password.
+1. Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
+2. In the menu at the top select File > Import Appliance 
+3. On the Import Virtual Appliance wizard, click the browse icon button to choose the VM file you have downloaded in Step 2.
+4. hen choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
+5. Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
+6. Select the NE1 machine and press Start. 
+7. Once the virtual machine is running, you can log in with the following Username and Password.
 
 `Username: ne1`
 
@@ -107,14 +112,13 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 1. The CoACH board only works with USB 1.1 selected for the USB settings. You can only change this if the machine is not running.
 
 
-# Updating to latest updated exercises
+# Using git to pull the latest updated exercises
 
-Updating labs
+From a terminal, assuming you have git installed
 ```
 cd CoACH-labs
 git pull
 ```
-
 
 # Starting notebook
 
@@ -127,15 +131,18 @@ A web interface should open to the jupyter kernel so you can run the exercise.
 ## Using vscode (Visual Studio Code)
 _vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
 
-# Troubleshooting
+# Troubleshooting your CoACH chip setup
 If you cannot open the CoACH board
 * Does the board appear when you plug it in? Use _lsusb_ to check:
+   ```console
    ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
     Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
     Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
     Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
     ne1@ne1-VirtualBox:~/CoACH-labs$ 
+   ```
 * You can also use _dmesg_ to see the system hardware log:
+```console
     dmesg
     [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
     [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
@@ -143,7 +150,8 @@ If you cannot open the CoACH board
     [59719.912492] usb 1-2: Manufacturer: Teensyduino
     [59719.912493] usb 1-2: SerialNumber: 10131950
     [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
-* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assings a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
+```
+* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assigns a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
 * Is the USB cable bad? Try another cable.
 * Is the USB cable plugged in correctly? If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
 * Did you try a different CoACH board?
@@ -151,3 +159,47 @@ If you cannot open the CoACH board
 * Is the VM setup to use USB 1.1?
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
+
+# How FET currents are measured
+Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB(]https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
+
+The FET source and drain currents must be measured using an off-chip current sensing chip, because
+in addition to measuring the current at those nodes, the voltage has to be set. These nodes are connected
+to pins GO0 to GO5 and GO20 to GO23 as seen in Appendix 1.
+
+On the PCB, to get the current, we measure
+the voltage drop across a series resistor with an [INA219 current monitor chip](https://code.ini.uzh.ch/CoACH/plane-pcb/-/blob/master/datasheets/ina2331.pdf). The INA219 converts this measured voltage to a
+twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
+currents that are sunk or sourced to the classchip.
+
+The shunt resistor for the INA219 is set by the red switches on the PCB. The large resistor has $R=190k\Omega$ and the small value is $R=10k\Omega$. 
+
+# The _ne1_ python library and the _CoACH_ python class
+The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
+* _savevars(file)_ and _loadvars()_ save and restore your Jupyter variables
+* The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
+
+```python       
+from ne1 import *
+c=Coach()
+c.open()
+c.setup_nfet()
+c.set_nfet_vs(0)
+c.set_nfet_vd(1)
+import numpy as np
+from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
+for vgn in np.linspace(.4,.6,10):
+    c.set_nfet_vg(vgn)
+    idn=c.measure_nfet_id()
+    print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
+``` 
+
+
+Output
+
+    vgn=422.22mV: idn=41.26nA
+    vgn=444.44mV: idn=44.43nA
+    ...
+    vgn=600mV: idn=680.42nA
+
+
