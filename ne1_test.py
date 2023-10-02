@@ -4,6 +4,7 @@ from ne1 import Coach
 a=1
 b=[2,3]
 c='string'
+o=(i for i in []) # make generator that cannot be pickled
 
 savevars('testvars')
 del a,b,c
