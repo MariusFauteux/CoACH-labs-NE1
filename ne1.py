@@ -117,6 +117,7 @@ def savevars(filename):
             continue
         try:
             if not dill.pickles(v):
+                could_not_pickle.append(k)
                 continue
         except:
             could_not_pickle.append(k)
