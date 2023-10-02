@@ -45,7 +45,7 @@ pip install -r requirements.txt # install all the libs you need for exercises
 
 ## pyplane library
 
-If requirements.txt install failed for pyplane, see here. Otherwise you can skip this section
+If pyplane install failed, read this section. Otherwise you can skip this section
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
@@ -60,7 +60,7 @@ Check your Python version with `python --version`.
 Users with Python 3.10 or later can either install and use an earlier version of Python,
 or take the same approach as Mac users with ARM processor as described above.
 
-For the students that have Windows or Mac on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. 
+For the students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a preinstalled [vscode](https://code.visualstudio.com/) that is great for working with python jupyter notebooks.
 
 ---
 
