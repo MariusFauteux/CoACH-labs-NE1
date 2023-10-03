@@ -137,21 +137,26 @@ def savevars(filename):
     except Exception as e:
         log.error(f'could not save data to {p}')
 
-def loadvars(filename):
+def loadvars(filename, overwrite='prompt'):
     """ Loads variables from file into the current workspace
+    This function loads the variables found in filename into the parent workspace.
     
     :param filename: the dill file to load from, e.g. lab1. The suffix .dill is added automatically unless there is already a suffix.
+    :param overwrite: 'prompt' (default) asks to overwrite, 'no' does not overwrite, 'yes' overwrites silently
 
-    This function loads the variables found in filename into the parent workspace.
+    :raises: Exception if it cannot load for any reason except not being able to overwrite particular variables.
     """
+    if not ( overwrite=='yes' or overwrite=='no' or overwrite=='prompt' ):
+        raise ValueError(f'overwrite={overwrite} is invalid, must be "yes" "no" or "prompt"')
     import dill
     from pathlib import Path
     p=Path(filename)
     if p.suffix=='': # if suffix is missing add .dill
         p = p.parent / (p.name + _DILL)
     if not p.exists:
-        log.error(f'{p} does not exist')
-        return
+        raise FileNotFoundError(f'{p} does not exist')
+    did_not_overwrite=[]
+    overwrote=[]
     try:
         with open(p,'rb') as f:
             data=dill.load(f)
@@ -160,15 +165,41 @@ def loadvars(filename):
             try:
                 frame = inspect.currentframe().f_back # get the workspace frame (jupyter workspace frame)
                 locals = frame.f_locals # get its local variable dict
+                always=False
                 for k in data:
                     try:
-                        locals[k] = data[k] # set a value in it
+                        if k in locals.keys(): # if variable exists
+                            if overwrite=='yes' or always:
+                                # if always overwrite (yes) or prompt returns True
+                                locals[k] = data[k] # set a value in it
+                                overwrote.append(k)
+                            elif overwrite=='prompt':
+                                resp=yes_or_no_or_always(f'Overwrite existing variable "{k}" ?')
+                                if resp=='always':
+                                    always=True
+                                    locals[k] = data[k] # set a value in it
+                                    overwrote.append(k)
+                                elif resp=='yes':
+                                    locals[k] = data[k] # set a value in it
+                                    overwrote.append(k)
+                                else:
+                                    did_not_overwrite.append(k)
+                            else:
+                                did_not_overwrite.append(k)
+                        else:
+                            locals[k] = data[k] # set a value in it
                     except Exception as e:
-                        log.error(f'could not set variable {k}')
+                        log.error(f'could not set variable {k}: got {e}')
             finally:
                 del frame
+            # didnt_overwrite_str=' '.join(did_not_overwrite)
+            if len(overwrote)>0:
+                log.info(f'overwrote existing variables {overwrote}')
+            if len(did_not_overwrite)>0:
+                log.info(f'did not overwrite existing variables {did_not_overwrite}')
+            
     except Exception as e:
-        log.error(f'could not load; got {e}')
+        raise Exception(f'could not load; got {e}')
         
 class Coach():
 
@@ -355,4 +386,69 @@ class Coach():
         return i
     
 
+
+# useful utilies to ask question at console terminal with default answer and timeout
+
+import signal
+import time
+
+def alarm_handler(signum, frame):
+    raise TimeoutError
+def input_with_timeout(prompt, timeout=30):
+    """ get input with timeout
+
+    :param prompt: the prompt to print
+    :param timeout: timeout in seconds, or None to disable
+
+    :returns: the input
+    :raises: TimeoutError if times out
+    """
+    # set signal handler
+    if timeout is not None:
+        signal.signal(signal.SIGALRM, alarm_handler)
+        signal.alarm(timeout) # produce SIGALRM in `timeout` seconds
+    try:
+        time.sleep(.5) # get input to be printed after logging
+        return input(prompt)
+    except TimeoutError as to:
+        raise to
+    finally:
+        if timeout is not None:
+            signal.alarm(0) # cancel alarm
+
+import os
+def yes_or_no_or_always(question, default='y', timeout=None):
+    """ Get Yes/No/Always answer with default choice and optional timeout
+
+    :param question: prompt
+    :param default: the default choice, i.e. 'y' or 'n' or 'a'
+    :param timeout: the timeout in seconds, default is None
+
+    :returns: 'yes' or 'no' or 'always'
+    """
+    if default is not None and (default!='y' and default!='n'):
+        raise ValueError(f'bad option for default: {default}; must be "y" or "n")')
+    yes='Yes' if default=='y' else 'yes'
+    no='No' if default=='n' else 'no'
+    always='always'
+    while "the answer is invalid":
+        try:
+            to_str='' if timeout is None or os.name=='nt' else f'(Timeout {default} in {timeout}s)'
+            if os.name=='nt':
+                log.warning('cannot use timeout signal on windows')
+                time.sleep(.1) # make the warning come out first
+                reply=str(input(f'{question} {to_str} ({yes}/{no}): ')).lower().strip()
+            else:
+                reply = str(input_with_timeout(f'{question} {to_str} ({yes}/{no}/{always}): ',timeout=timeout)).lower().strip()
+        except TimeoutError:
+            log.warning(f'timeout expired, returning default={default} answer')
+            reply=''
+        if len(reply)==0 or reply=='':
+            return yes.lower() if default=='y' else no.lower()
+        elif reply[0].lower() == 'y':
+            return yes.lower()
+        elif reply[0].lower() == 'n':
+            return no.lower()
+        elif reply[0].lower()=='a':
+            return always.lower()
 
