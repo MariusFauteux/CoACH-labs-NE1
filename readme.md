@@ -14,7 +14,28 @@ If your TA has given you a group number then use it for the XX.
 
 ---
 
-# Software setup
+# Using git to pull the latest updated exercises
+Each week, before starting the exercise, update your local clone with latest updated verson of the exercise.
+
+From a terminal, assuming you have git installed
+```
+cd CoACH-labs
+git pull
+```
+
+# Starting notebook
+
+From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
+
+`jupyter <notebook_name.ipynb`
+
+A web interface should open to the jupyter kernel so you can run the exercise.
+
+## Using vscode (Visual Studio Code)
+_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+
+
+# Exercises Software setup
 
 The CoACH interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
 
@@ -31,13 +52,13 @@ cd CoACH-labs
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
 ## python install into a conda enviroment
 
-If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
+If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
 
 Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
 and to install all the python libraries (in requirements.txt) to this env:
 
 ```bash
-conda create -n 'ne1' python=3.8 # make the env with this specific python version installed to it, along with pip etc
+conda create -n 'ne1' python=3.8 --yes # make the env with this specific python version installed to it, along with pip etc
 conda activate ne1 # activate it; now everything points to this python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
@@ -64,18 +85,44 @@ For the students that have Windows on their laptop, we have set-up an Ubuntu-bas
 
 ---
 
-# Windows 11 (and maybe 10) users who want to use WSL2
+## Virtual machines for people who do not running a native Ubuntu OS
 
-It is possible to make an Ubuntu VM using WSL2 and access the CoACH chip from it. Here are some tips:
+### Windows 11 (and maybe 10) users who want to use WSL2
+
+It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) (Windows Subsystem for Linux, version 2) and access the CoACH chip from it. Here are some tips:
 1. Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
 2. Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
 3. Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
 
+### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
-# Windows users or any other x86 users (not apple mac M1): Making a virtual machine for exercises
+To use the CoACH chip directly from your python enviroment (or better still an isolated conda enviroment), you can easily build the pyplane extension yourself.
+Here are the steps:
+1. Clone the CoACH interface project to a local folder
+```bash
+git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
+conda activate ne1 # if you have already made a conda env
+pip install pybind11 # you need this to build the bindings from python to native code
+sudo brew install cmake # install cmake for building the Makefile(s)
+```
+2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
+```bash
+cd CoACH_Teensy_interface # change to where you cloned 
+mkdir build && cd build
+cmake ../src
+make -j
+
+```  
+#### Troubleshooting
+1. If you cannot `sudo brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
+2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
+
+### Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
 
-### Step 1. Download VirtualBox
+Note this is not recommended for Apple Silicon Macs (ARM M1 processors), because the x86 virtual machine will need to be emulated and run very slowly.
+
+#### Step 1. Download VirtualBox
 
 You can download VirtualBox from the link: `https://www.virtualbox.org/wiki/Downloads`
 
@@ -84,7 +131,7 @@ Execute the .exe file and follow the steps. In the window "Would you like to ins
 Once the installation is complete, press Finish and launch the VirtualBox.
 
 
-### Step 2. Download the NE1 virtual machine
+#### Step 2. Download the NE1 virtual machine
 
 You can download the necessary files for the NE-I virtual machine from the link: https://drive.google.com/drive/folders/1EkAQKl0EJHRgRVkyJFT04wVFNGLAdWZY?usp=sharing
 
@@ -92,7 +139,7 @@ Save the .ova somewhere. It is a big file >7GB.
 
 
 
-### Step 3. Import the NE1 virtual machine in VirtualBox
+#### Step 3. Import the NE1 virtual machine in VirtualBox
 
 1. Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
 2. In the menu at the top select File > Import Appliance 
@@ -108,28 +155,12 @@ Save the .ova somewhere. It is a big file >7GB.
 
 This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vscode, for people who prefer to work with notebooks this way) and various other useful utilities.
 
-### VM notes
+#### VM notes
 1. The CoACH board only works with USB 1.1 selected for the USB settings. You can only change this if the machine is not running.
 
 
-# Using git to pull the latest updated exercises
 
-From a terminal, assuming you have git installed
-```
-cd CoACH-labs
-git pull
-```
 
-# Starting notebook
-
-From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
-
-`jupyter <notebook_name.ipynb`
-
-A web interface should open to the jupyter kernel so you can run the exercise.
-
-## Using vscode (Visual Studio Code)
-_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
 
 # Troubleshooting your CoACH chip setup
 If you cannot open the CoACH board
