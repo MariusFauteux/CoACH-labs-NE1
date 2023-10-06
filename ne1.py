@@ -60,150 +60,11 @@ def get_logger():
 
 log=get_logger()
 
-# https://stackoverflow.com/questions/6618795/get-locals-from-calling-namespace-in-python
-import inspect
-
-def printvars():
-    """ prints local variables, similar to %who in ipython jupyter notebook"""
-    from types import ModuleType
-    tmp=None
-    frame = inspect.currentframe().f_back
-    try:
-        tmp = frame.f_locals
-    finally:
-        del frame
-    if tmp is None: return
-    print('variables: ',end='')
-    for k,v in tmp.items():
-        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') or isinstance(v,ModuleType) or isinstance(v,logging.Logger):
-            continue
-        print(k, end=',')
-    print('')
-
-_DILL='.dill'
-
-def savevars(filename):
-    """
-    saves all local variables to a file with dill
-    
-    :param filename: the name of the file. The suffix .dill is added if there is not a suffix already.
-    """
-    if filename is None:
-        log.error('you must supply a filename')
-        return
-    from pathlib import Path
-    p=Path(filename)
-    if p.suffix=='': # if suffix is missing add .dill
-        p = p.parent / (p.name + _DILL)
-
-    import inspect,dill
-    locals=None
-    frame = inspect.currentframe().f_back
-    try:
-        locals = frame.f_locals
-    finally:
-        del frame
-    if locals is None: return
-
-    data={}
-    could_not_pickle=[]
-
-    from types import ModuleType
-    s=f'saved to {p} variables [ '
-    for k,v in locals.items():
-        # don't try to pickle any pyplane objects
-        if k.startswith('_') or (isinstance(v,str) and (k=='tmp' or k=='In' or k=='Out')) or hasattr(v, '__call__') \
-            or isinstance(v,ModuleType) or isinstance(v,logging.Logger): 
-            continue
-        try:
-            if not dill.pickles(v):
-                could_not_pickle.append(k)
-                continue
-        except:
-            could_not_pickle.append(k)
-            continue
-        s=s+k+' '
-        data[k]=v
-    s=s+']'
-    try:
-       with open(p,'wb') as f:
-            try:
-                dill.dump(data,f)
-                log.info(f'{s}')
-                if len(could_not_pickle)>0:
-                    log.warning(f'could not pickle: {could_not_pickle}')
-            except TypeError as e:
-                log.error(f'\n Error: {e}')
-    except Exception as e:
-        log.error(f'could not save data to {p}')
-
-def loadvars(filename, overwrite='prompt'):
-    """ Loads variables from file into the current workspace
-    This function loads the variables found in filename into the parent workspace.
-    
-    :param filename: the dill file to load from, e.g. lab1. The suffix .dill is added automatically unless there is already a suffix.
-    :param overwrite: 'prompt' (default) asks to overwrite, 'no' does not overwrite, 'yes' overwrites silently
-
-    :raises: Exception if it cannot load for any reason except not being able to overwrite particular variables.
-    """
-    if not ( overwrite=='yes' or overwrite=='no' or overwrite=='prompt' ):
-        raise ValueError(f'overwrite={overwrite} is invalid, must be "yes" "no" or "prompt"')
-    import dill
-    from pathlib import Path
-    p=Path(filename)
-    if p.suffix=='': # if suffix is missing add .dill
-        p = p.parent / (p.name + _DILL)
-    if not p.exists:
-        raise FileNotFoundError(f'{p} does not exist')
-    did_not_overwrite=[]
-    overwrote=[]
-    try:
-        with open(p,'rb') as f:
-            data=dill.load(f)
-            log.info(f'from {p} loaded variables {list(data.keys())}')
-            import inspect
-            try:
-                frame = inspect.currentframe().f_back # get the workspace frame (jupyter workspace frame)
-                locals = frame.f_locals # get its local variable dict
-                always=False
-                for k in data:
-                    try:
-                        if k in locals.keys(): # if variable exists
-                            if overwrite=='yes' or always:
-                                # if always overwrite (yes) or prompt returns True
-                                locals[k] = data[k] # set a value in it
-                                overwrote.append(k)
-                            elif overwrite=='prompt':
-                                resp=yes_or_no_or_always(f'Overwrite existing variable "{k}" ?')
-                                if resp=='always':
-                                    always=True
-                                    locals[k] = data[k] # set a value in it
-                                    overwrote.append(k)
-                                elif resp=='yes':
-                                    locals[k] = data[k] # set a value in it
-                                    overwrote.append(k)
-                                else:
-                                    did_not_overwrite.append(k)
-                            else:
-                                did_not_overwrite.append(k)
-                        else:
-                            locals[k] = data[k] # set a value in it
-                    except Exception as e:
-                        log.error(f'could not set variable {k}: got {e}')
-            finally:
-                del frame
-            # didnt_overwrite_str=' '.join(did_not_overwrite)
-            if len(overwrote)>0:
-                log.info(f'overwrote existing variables {overwrote}')
-            if len(did_not_overwrite)>0:
-                log.info(f'did not overwrite existing variables {did_not_overwrite}')
-            
-    except Exception as e:
-        raise Exception(f'could not load; got {e}')
         
 class Coach():
 
     DEFAULT_USB_PORT='/dev/ttyACM0'
+    POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
 
     def __init__(self):
 
@@ -221,18 +82,24 @@ class Coach():
         if self.p is None:
             self.p = pyplane.Plane() # make the pyplane object to use it to talk to CoACH chip
 
-        try:
-            self.p.open(usbport) # opne the serial port
-            fw_version=self.p.get_firmware_version()
-            if fw_version==(255,255,255):
-                log.error('firmware version is (255,255,255) which means it could not be read')
-                raise RuntimeError('could not open; probably timeout')
-            else:
-                log.info(f'firmware version is {fw_version}')
-        except RuntimeError as e:
-            log.error(e)
-            raise RuntimeError('could not open; probably timeout')
-
+        devices_to_try=self.POSSIBLE_DEVICES
+        log.debug(f'possible USB devices to be tried: {devices_to_try}')
+        actual_device_found=None
+        for dev in devices_to_try:
+            try:
+                log.debug(f'trying to open {dev}')
+                self.p.open(dev) # open the serial port
+                fw_version=self.p.get_firmware_version()
+                if fw_version==(255,255,255):
+                    raise TimeoutError(f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
+                else:
+                    log.info(f'Found CoACH at {dev} with firmware version {fw_version}')
+                    actual_device_found=dev
+                    break
+            except (RuntimeError,TimeoutError) as e:
+                log.warning(f'{dev} did not open; got {e}')
+        if actual_device_found is None:
+            raise RuntimeError(f'could not find or open any CoACH device in {devices_to_try}')
 
     def is_open(self):
         """ check if board is open
