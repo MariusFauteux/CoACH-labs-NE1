@@ -69,6 +69,7 @@ class Coach():
     def __init__(self):
 
         self.p=None # the pyplane object
+        self.open_flag=False
 
     def open(self, usbport:str=None):
         """ Opens the CoACH Plane PCB
@@ -79,11 +80,13 @@ class Coach():
             log.warning('already open; close() before opening')
             return
         # create a Plane object and open the communication
+        self.open_flag=False
         if self.p is None:
             self.p = pyplane.Plane() # make the pyplane object to use it to talk to CoACH chip
 
         dev=self.find_coach() if usbport is None else usbport
-        actual_device_found=None
+        if dev is None:
+            raise RuntimeError(f'no CoACH found on USB bus or usbport is specified and it cannot be opened')
         try:
             log.debug(f'Trying to open {dev}')
             self.p.open(dev) # open the serial port
@@ -92,6 +95,7 @@ class Coach():
                 raise TimeoutError(f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
             else:
                 log.info(f'Opened CoACH at {dev} with firmware version {fw_version}')
+                self.open_flag=True
         except (RuntimeError,TimeoutError) as e:
             log.warning(f'{dev} did not open; got {e}')
 
@@ -125,15 +129,15 @@ class Coach():
         
         :return: True if open and firmware version is not error timeout value
         """
-        if self.p is None:
+        if self.p is None or not self.open_flag:
             return False
-        if self.get_firmware_version()==(255,255,255):
+        if self.open_flag and self.get_firmware_version()==(255,255,255):
             return False
         return True
     
     def close(self):
         if not self.p is None:
-            log.info(f'Deleting {self.p}')
+            log.info(f'Closing by deleting {self.p}')
             del self.p
         self.p=None
 
