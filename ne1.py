@@ -9,7 +9,7 @@ import logging
 # to use it, just call log=get_logger() at the top of your python file
 # all these loggers share the same logger name 'NE1'
 
-_LOGGING_LEVEL = logging.DEBUG # usually INFO is good
+_LOGGING_LEVEL = logging.INFO # usually INFO is good
 
 class CustomFormatter(logging.Formatter):
     """Logging Formatter to add colors and count warning / errors"""
@@ -66,10 +66,15 @@ class Coach():
     DEFAULT_USB_PORT='/dev/ttyACM0'
     # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
 
-    def __init__(self):
+    def __init__(self, logging_level=_LOGGING_LEVEL):
+        """ Make a new CoACH device
+        
+        :param logging_level: set the logging level, e.g. logging.DEBUG. Default is logging.INFO
+        """
 
         self.p=None # the pyplane object
         self.open_flag=False
+        log.setLevel(logging_level)
 
     def open(self, usbport:str=None):
         """ Opens the CoACH Plane PCB
@@ -137,7 +142,7 @@ class Coach():
     
     def close(self):
         if not self.p is None:
-            log.info(f'Closing by deleting {self.p}')
+            log.debug(f'Closing by deleting {self.p}')
             del self.p
         self.p=None
 
@@ -178,7 +183,7 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)]
 
         self.p.send_coach_events(events)
-        log.info('setup NFET measurement')
+        log.debug('setup NFET measurement')
 
 
     def set_nfet_vg(self,v):
@@ -186,7 +191,7 @@ class Coach():
         
         :return: the actual voltage set after DAC quantization
         """
-        v=self.p.set_voltage(pyplane.DacChannel.AIN0, v)
+        self.p.set_voltage(pyplane.DacChannel.AIN0, v)
         return self.p.get_set_voltage(pyplane.DacChannel.AIN0)
  
     def set_nfet_vb(self,v):
@@ -235,15 +240,15 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)]
 
         self.p.send_coach_events(events)
-        log.info('setup PFET measurement')
+        log.debug('setup PFET measurement')
            
     def set_pfet_vg(self,v):
         """ set the pfet gate voltage
         
         :return: the actual voltage set after DAC quantization
         """
-        v=self.p.set_voltage(pyplane.DacChannel.AIN0, v)
-        return v
+        self.p.set_voltage(pyplane.DacChannel.AIN0, v)
+        return self.p.get_set_voltage(pyplane.DacChannel.AIN0)
 
     def set_pfet_vb(self,v):
         """ set the pfet bulk voltage"""
