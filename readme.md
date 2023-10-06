@@ -90,20 +90,63 @@ For the students that have Windows on their laptop, we have set-up an Ubuntu-bas
 ### Windows 11 (and maybe 10) users who want to use WSL2
 
 It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) (Windows Subsystem for Linux, version 2) and access the CoACH chip from it. Here are some tips:
-1. Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
-2. Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
-3. Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+1. **WSL2:** Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
+2. **Ubuntu:** Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
+3. **vscode:** Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+4. **USB:** Map the CoACH board USB interface to the Teensy microcontroller with _usbipd-win_ : https://learn.microsoft.com/en-us/windows/wsl/connect-usb. 
+    - A restart will be required after installing to usbipd-win to windows and then follow the rest of the steps for installing the required packages inside your WSL2 Ubuntu VM.
+    - you might need to `sudo apt update` in WSL2 before installing the packages.
+    - From a windows PowerShell (not inside the Ubuntu VM), run `usbipd wsl list` and look for the CoACH board; it has VID:PID _0403:6014_ and is listed as _USB Serial Converter_.
+    - A (sometimes) useful GUI wrapper is https://gitlab.com/alelec/wsl-usb-gui; it gives you a GUI view of attached USB devices and allows you to permanently map them to WSL2, but it has problems with multiple WSL2 distributions installed at the same time.
+
+You can attach the device to your WSL2 Ubuntu VM from a PowerShell command line, e.g. like this:
+```powershell
+(base) PS C:\Users\tobid> usbipd wsl list
+BUSID  VID:PID    DEVICE
+...                                                        STATE
+10-2   0403:6014  USB Serial Converter                                          Not attached
+
+(base) PS C:\Windows\System32> usbipd wsl attach --busid 10-2 --distribution Ubuntu-20.04
+```
+(You only need the --distribution switch if you have mulitple distros installed.)
+
+If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to /dev/ttyUSB0:
+```
+[ 2712.552725] usb 1-1: new high-speed USB device number 3 using vhci_hcd
+[ 2712.702769] usb 1-1: SetAddress Request (3) to port 0
+[ 2712.736241] usb 1-1: New USB device found, idVendor=0403, idProduct=6014, bcdDevice= 9.00
+[ 2712.736809] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[ 2712.737310] usb 1-1: Product: Single RS232-HS
+[ 2712.737644] usb 1-1: Manufacturer: FTDI
+[ 2712.739583] ftdi_sio 1-1:1.0: FTDI USB Serial Device converter detected
+[ 2712.740092] usb 1-1: Detected FT232H
+[ 2712.741489] usb 1-1: FTDI USB Serial Device converter now attached to ttyUSB0
+```
+You can use this command in your terminal to filter the dmesg output to just show the port
+```bash
+echo -n "/dev/"; dmesg | grep tty|grep USB|rev|awk '{print $1}'|rev
+/dev/ttyUSB0
+```
+Note that the device appears as _/dev/ttyUSB0_ here.
+
+If everything is setup, then running lsusb in your Ubuntu terminal should show you the CoACH board (ID 0403:6014) attached:
+```bash
+(base) root@tobi-joule-amd:/mnt/f/tobi/Dropbox (Personal)/GitLab/CoACH-labs# lsusb
+...
+Bus 001 Device 002: ID 0403:6014 Future Technology Devices International, Ltd FT232H Single HS USB-UART/FIFO IC
+```
+The CoACH board may appear on **/dev/ttyUSB0** (instead of _/dev/ttyACM0_ as it shows up in native Ubuntu).
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
-To use the CoACH chip directly from your python enviroment (or better still an isolated conda enviroment), you can easily build the pyplane extension yourself.
+To use the CoACH chip directly from your python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
 Here are the steps:
 1. Clone the CoACH interface project to a local folder
 ```bash
 git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
 conda activate ne1 # if you have already made a conda env
 pip install pybind11 # you need this to build the bindings from python to native code
-sudo brew install cmake # install cmake for building the Makefile(s)
+brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
 ```
 2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
 ```bash
