@@ -242,11 +242,13 @@ in addition to measuring the current at those nodes, the voltage has to be set. 
 to pins GO0 to GO5 and GO20 to GO23 as seen in Appendix 1.
 
 On the PCB, to get the current, we measure
-the voltage drop across a series resistor with an [INA219 current monitor chip](https://code.ini.uzh.ch/CoACH/plane-pcb/-/blob/master/datasheets/ina2331.pdf). The INA219 converts this measured voltage to a
-twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
-currents that are sunk or sourced to the classchip.
+the voltage drop across a series resistor with an [INA2331 instrumentation amplifier](https://www.ti.com/lit/ds/symlink/ina331.pdf?ts=1696597779043&ref_url=https%253A%252F%252Fwww.google.com%252F) whose output is converted to digital with the Teeeny 10-bit ADC.
 
-The shunt resistor for the INA219 is set by the red switches on the PCB. The large resistor has $R=190k\Omega$ and the small value is $R=10k\Omega$. 
+(Previous boards used a [INA219 current monitor chip](https://www.ti.com/lit/ds/symlink/ina219.pdf). The INA219 converts this measured voltage to a
+twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
+currents that are sunk or sourced to the classchip.)
+
+The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
 
 # The _ne1_ python library and the _CoACH_ python class
 The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
