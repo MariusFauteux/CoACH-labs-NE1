@@ -2,7 +2,9 @@
 # from ne1 import Coach
 
 from ne1 import *
-c=Coach()
+import logging
+
+c=Coach(logging_level=logging.DEBUG)
 # c.find_coach()
 c.open()
 c.close()
