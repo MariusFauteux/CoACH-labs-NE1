@@ -93,7 +93,9 @@ It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-
 1. **WSL2:** Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
 2. **Ubuntu:** Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
 3. **vscode:** Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
-4. **USB:** Map the CoACH board USB interface to the Teensy microcontroller with _usbipd-win_ : https://learn.microsoft.com/en-us/windows/wsl/connect-usb. 
+#### USB on WSL2
+
+ 4. **USB:** Map the CoACH board USB interface to the Teensy microcontroller with _usbipd-win_ : https://learn.microsoft.com/en-us/windows/wsl/connect-usb. 
     - A restart will be required after installing to usbipd-win to windows and then follow the rest of the steps for installing the required packages inside your WSL2 Ubuntu VM.
     - you might need to `sudo apt update` in WSL2 before installing the packages.
     - From a windows PowerShell (not inside the Ubuntu VM), run `usbipd wsl list` and look for the CoACH board; it has VID:PID _0403:6014_ and is listed as _USB Serial Converter_.
@@ -101,27 +103,30 @@ It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-
 
 You can attach the device to your WSL2 Ubuntu VM from a PowerShell command line, e.g. like this:
 ```powershell
-(base) PS C:\Users\tobid> usbipd wsl list
-BUSID  VID:PID    DEVICE
-...                                                        STATE
-10-2   0403:6014  USB Serial Converter                                          Not attached
-
-(base) PS C:\Windows\System32> usbipd wsl attach --busid 10-2 --distribution Ubuntu-20.04
+> usbipd wsl list
+BUSID  VID:PID    DEVICE    STATE
+13-1   16c0:0483  USB Serial Device (COM7)   Not attached
 ```
-(You only need the --distribution switch if you have mulitple distros installed.)
+Note the BUSID (here _13-1_), it is used to attach your device:
+```powershell
+> usbipd wsl attach --busid 13-1
+> # you might need to first force the binding if there is error:
+> # usbipd bind --force --busid 13-1
+```
+(You only need the `--distribution <distro>` switch if you have mulitple distros installed.)
 
 If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to /dev/ttyUSB0:
 ```
-[ 2712.552725] usb 1-1: new high-speed USB device number 3 using vhci_hcd
-[ 2712.702769] usb 1-1: SetAddress Request (3) to port 0
-[ 2712.736241] usb 1-1: New USB device found, idVendor=0403, idProduct=6014, bcdDevice= 9.00
-[ 2712.736809] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
-[ 2712.737310] usb 1-1: Product: Single RS232-HS
-[ 2712.737644] usb 1-1: Manufacturer: FTDI
-[ 2712.739583] ftdi_sio 1-1:1.0: FTDI USB Serial Device converter detected
-[ 2712.740092] usb 1-1: Detected FT232H
-[ 2712.741489] usb 1-1: FTDI USB Serial Device converter now attached to ttyUSB0
+[   41.787769] usb 1-1: new high-speed USB device number 2 using vhci_hcd
+[   41.947787] usb 1-1: SetAddress Request (2) to port 0
+[   41.984561] usb 1-1: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
+[   41.985205] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[   41.985725] usb 1-1: Product: USB Serial
+[   41.985946] usb 1-1: Manufacturer: Teensyduino
+[   41.986322] usb 1-1: SerialNumber: 10129780
 ```
+**Note: the device will show up as Teensyduino, not FTDI. The FTDI device is for programming the board.**
+
 You can use this command in your terminal to filter the dmesg output to just show the port
 ```bash
 echo -n "/dev/"; dmesg | grep tty|grep USB|rev|awk '{print $1}'|rev
@@ -129,13 +134,15 @@ echo -n "/dev/"; dmesg | grep tty|grep USB|rev|awk '{print $1}'|rev
 ```
 Note that the device appears as _/dev/ttyUSB0_ here.
 
-If everything is setup, then running lsusb in your Ubuntu terminal should show you the CoACH board (ID 0403:6014) attached:
+If everything is setup, then running `lsusb` in your Ubuntu terminal should show you the CoACH board (ID 16c0:0483) attached:
 ```bash
 (base) root@tobi-joule-amd:/mnt/f/tobi/Dropbox (Personal)/GitLab/CoACH-labs# lsusb
 ...
-Bus 001 Device 002: ID 0403:6014 Future Technology Devices International, Ltd FT232H Single HS USB-UART/FIFO IC
+Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino Serial
 ```
 The CoACH board may appear on **/dev/ttyUSB0** (instead of _/dev/ttyACM0_ as it shows up in native Ubuntu).
+
+**This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
