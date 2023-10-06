@@ -64,16 +64,16 @@ log=get_logger()
 class Coach():
 
     DEFAULT_USB_PORT='/dev/ttyACM0'
-    POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
+    # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
 
     def __init__(self):
 
         self.p=None # the pyplane object
 
-    def open(self, usbport:str=DEFAULT_USB_PORT):
+    def open(self, usbport:str=None):
         """ Opens the CoACH Plane PCB
         
-        :param usbport: the name of the Teensy USB port, by default /dev/ttyACM0
+        :param usbport: the name of the Teensy USB port, if None, then try to scan for Teensyduino
         """
         if self.is_open():
             log.warning('already open; close() before opening')
@@ -82,25 +82,44 @@ class Coach():
         if self.p is None:
             self.p = pyplane.Plane() # make the pyplane object to use it to talk to CoACH chip
 
-        devices_to_try=self.POSSIBLE_DEVICES
-        log.debug(f'possible USB devices to be tried: {devices_to_try}')
+        dev=self.find_coach() if usbport is None else usbport
         actual_device_found=None
-        for dev in devices_to_try:
-            try:
-                log.debug(f'trying to open {dev}')
-                self.p.open(dev) # open the serial port
-                fw_version=self.p.get_firmware_version()
-                if fw_version==(255,255,255):
-                    raise TimeoutError(f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
-                else:
-                    log.info(f'Found CoACH at {dev} with firmware version {fw_version}')
-                    actual_device_found=dev
-                    break
-            except (RuntimeError,TimeoutError) as e:
-                log.warning(f'{dev} did not open; got {e}')
-        if actual_device_found is None:
-            raise RuntimeError(f'could not find or open any CoACH device in {devices_to_try}')
+        try:
+            log.debug(f'trying to open {dev}')
+            self.p.open(dev) # open the serial port
+            fw_version=self.p.get_firmware_version()
+            if fw_version==(255,255,255):
+                raise TimeoutError(f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
+            else:
+                log.info(f'Found CoACH at {dev} with firmware version {fw_version}')
+        except (RuntimeError,TimeoutError) as e:
+            log.warning(f'{dev} did not open; got {e}')
 
+    def find_coach(self):
+        """ Finds the CoACH board USB device if it is there.
+        
+        :return: the device name, e.g. /dev/ttyACM0, or None if it is not found
+        """
+        from pyudev import Context, Monitor
+        VID='16c0'
+        PID='0483'
+        VENDOR_NAME='Teensyduino'
+
+        ctx = Context()
+        devs=ctx.list_devices(subsystem='tty', ID_BUS='usb')
+        for d in devs:
+            name=d['DEVNAME']
+            vendor_name=d['ID_VENDOR']
+            vid=d['ID_VENDOR_ID']
+            pid=d['ID_MODEL_ID']
+            log.debug(f'found {name} which is a {vendor_name} device with VID:PID={vid}:{pid}')
+            if vendor_name==VENDOR_NAME and vid==VID and pid==PID:
+                log.info(f'found CoaACH at {name}')
+                return name
+            
+        log.warning(f'could not find the Coach board')
+        return None
+    
     def is_open(self):
         """ check if board is open
         
@@ -114,6 +133,7 @@ class Coach():
     
     def close(self):
         if not self.p is None:
+            log.info(f'deleting {self.p}')
             del self.p
         self.p=None
 

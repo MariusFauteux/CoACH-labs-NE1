@@ -1,7 +1,12 @@
-from ne1 import Coach
+#%% test Coach
+# from ne1 import Coach
 
 from ne1 import *
 c=Coach()
+# c.find_coach()
+c.open()
+c.close()
+
 c.open()
 c.setup_nfet()
 c.set_nfet_vs(0)
@@ -14,3 +19,5 @@ for vgn in np.linspace(.4,.6,10):
     isn=c.measure_nfet_is() # measure source current
     print(f'vgn={ef(vgn_set)}V: idn={ef(idn)}A isn={ef(isn)}A')
 c.close() # release hooks, probably not needed
+
+# %%
