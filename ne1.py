@@ -85,13 +85,13 @@ class Coach():
         dev=self.find_coach() if usbport is None else usbport
         actual_device_found=None
         try:
-            log.debug(f'trying to open {dev}')
+            log.debug(f'Trying to open {dev}')
             self.p.open(dev) # open the serial port
             fw_version=self.p.get_firmware_version()
             if fw_version==(255,255,255):
                 raise TimeoutError(f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
             else:
-                log.info(f'Found CoACH at {dev} with firmware version {fw_version}')
+                log.info(f'Opened CoACH at {dev} with firmware version {fw_version}')
         except (RuntimeError,TimeoutError) as e:
             log.warning(f'{dev} did not open; got {e}')
 
@@ -112,9 +112,9 @@ class Coach():
             vendor_name=d['ID_VENDOR']
             vid=d['ID_VENDOR_ID']
             pid=d['ID_MODEL_ID']
-            log.debug(f'found {name} which is a {vendor_name} device with VID:PID={vid}:{pid}')
+            log.debug(f'Found {name} which is a {vendor_name} device with VID:PID={vid}:{pid}')
             if vendor_name==VENDOR_NAME and vid==VID and pid==PID:
-                log.info(f'found CoaACH at {name}')
+                log.info(f'Found CoaACH at {name}')
                 return name
             
         log.warning(f'could not find the Coach board')
@@ -133,7 +133,7 @@ class Coach():
     
     def close(self):
         if not self.p is None:
-            log.info(f'deleting {self.p}')
+            log.info(f'Deleting {self.p}')
             del self.p
         self.p=None
 
@@ -143,7 +143,7 @@ class Coach():
         :return: a 3-tuple, e.g. (1,24,12)
         """
         if self.p is None:
-            log.error('not open')
+            log.error('Not open; use open() first')
             return
         return self.p.get_firmware_version()
     
