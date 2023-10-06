@@ -87,7 +87,7 @@ For the students that have Windows on their laptop, we have set-up an Ubuntu-bas
 
 ## Virtual machines for people who do not running a native Ubuntu OS
 
-### Windows 11 (and maybe 10) users who want to use WSL2
+### Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows
 
 It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) (Windows Subsystem for Linux, version 2) and access the CoACH chip from it. Here are some tips:
 1. **WSL2:** Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
