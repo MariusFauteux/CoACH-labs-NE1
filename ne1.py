@@ -1,6 +1,5 @@
 # Utilities for NE1 labs
 
-import dill
 import pyplane
 import logging
 
@@ -9,7 +8,7 @@ import logging
 # to use it, just call log=get_logger() at the top of your python file
 # all these loggers share the same logger name 'NE1'
 
-_LOGGING_LEVEL = logging.DEBUG # usually INFO is good
+_LOGGING_LEVEL = logging.INFO # usually INFO is good
 
 class CustomFormatter(logging.Formatter):
     """Logging Formatter to add colors and count warning / errors"""
@@ -60,193 +59,104 @@ def get_logger():
 
 log=get_logger()
 
-# https://stackoverflow.com/questions/6618795/get-locals-from-calling-namespace-in-python
-import inspect
-
-def printvars():
-    """ prints local variables, similar to %who in ipython jupyter notebook"""
-    from types import ModuleType
-    tmp=None
-    frame = inspect.currentframe().f_back
-    try:
-        tmp = frame.f_locals
-    finally:
-        del frame
-    if tmp is None: return
-    print('variables: ',end='')
-    for k,v in tmp.items():
-        if k.startswith('_') or k=='tmp' or k=='In' or k=='Out' or hasattr(v, '__call__') or isinstance(v,ModuleType) or isinstance(v,logging.Logger):
-            continue
-        print(k, end=',')
-    print('')
-
-_DILL='.dill'
-
-def savevars(filename):
-    """
-    saves all local variables to a file with dill
-    
-    :param filename: the name of the file. The suffix .dill is added if there is not a suffix already.
-    """
-    if filename is None:
-        log.error('you must supply a filename')
-        return
-    from pathlib import Path
-    p=Path(filename)
-    if p.suffix=='': # if suffix is missing add .dill
-        p = p.parent / (p.name + _DILL)
-
-    import inspect,dill
-    locals=None
-    frame = inspect.currentframe().f_back
-    try:
-        locals = frame.f_locals
-    finally:
-        del frame
-    if locals is None: return
-
-    data={}
-    could_not_pickle=[]
-
-    from types import ModuleType
-    s=f'saved to {p} variables [ '
-    for k,v in locals.items():
-        # don't try to pickle any pyplane objects
-        if k.startswith('_') or (isinstance(v,str) and (k=='tmp' or k=='In' or k=='Out')) or hasattr(v, '__call__') \
-            or isinstance(v,ModuleType) or isinstance(v,logging.Logger): 
-            continue
-        try:
-            if not dill.pickles(v):
-                could_not_pickle.append(k)
-                continue
-        except:
-            could_not_pickle.append(k)
-            continue
-        s=s+k+' '
-        data[k]=v
-    s=s+']'
-    try:
-       with open(p,'wb') as f:
-            try:
-                dill.dump(data,f)
-                log.info(f'{s}')
-                if len(could_not_pickle)>0:
-                    log.warning(f'could not pickle: {could_not_pickle}')
-            except TypeError as e:
-                log.error(f'\n Error: {e}')
-    except Exception as e:
-        log.error(f'could not save data to {p}')
-
-def loadvars(filename, overwrite='prompt'):
-    """ Loads variables from file into the current workspace
-    This function loads the variables found in filename into the parent workspace.
-    
-    :param filename: the dill file to load from, e.g. lab1. The suffix .dill is added automatically unless there is already a suffix.
-    :param overwrite: 'prompt' (default) asks to overwrite, 'no' does not overwrite, 'yes' overwrites silently
-
-    :raises: Exception if it cannot load for any reason except not being able to overwrite particular variables.
-    """
-    if not ( overwrite=='yes' or overwrite=='no' or overwrite=='prompt' ):
-        raise ValueError(f'overwrite={overwrite} is invalid, must be "yes" "no" or "prompt"')
-    import dill
-    from pathlib import Path
-    p=Path(filename)
-    if p.suffix=='': # if suffix is missing add .dill
-        p = p.parent / (p.name + _DILL)
-    if not p.exists:
-        raise FileNotFoundError(f'{p} does not exist')
-    did_not_overwrite=[]
-    overwrote=[]
-    try:
-        with open(p,'rb') as f:
-            data=dill.load(f)
-            log.info(f'from {p} loaded variables {list(data.keys())}')
-            import inspect
-            try:
-                frame = inspect.currentframe().f_back # get the workspace frame (jupyter workspace frame)
-                locals = frame.f_locals # get its local variable dict
-                always=False
-                for k in data:
-                    try:
-                        if k in locals.keys(): # if variable exists
-                            if overwrite=='yes' or always:
-                                # if always overwrite (yes) or prompt returns True
-                                locals[k] = data[k] # set a value in it
-                                overwrote.append(k)
-                            elif overwrite=='prompt':
-                                resp=yes_or_no_or_always(f'Overwrite existing variable "{k}" ?')
-                                if resp=='always':
-                                    always=True
-                                    locals[k] = data[k] # set a value in it
-                                    overwrote.append(k)
-                                elif resp=='yes':
-                                    locals[k] = data[k] # set a value in it
-                                    overwrote.append(k)
-                                else:
-                                    did_not_overwrite.append(k)
-                            else:
-                                did_not_overwrite.append(k)
-                        else:
-                            locals[k] = data[k] # set a value in it
-                    except Exception as e:
-                        log.error(f'could not set variable {k}: got {e}')
-            finally:
-                del frame
-            # didnt_overwrite_str=' '.join(did_not_overwrite)
-            if len(overwrote)>0:
-                log.info(f'overwrote existing variables {overwrote}')
-            if len(did_not_overwrite)>0:
-                log.info(f'did not overwrite existing variables {did_not_overwrite}')
-            
-    except Exception as e:
-        raise Exception(f'could not load; got {e}')
         
 class Coach():
 
     DEFAULT_USB_PORT='/dev/ttyACM0'
+    # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
 
-    def __init__(self):
+    def __init__(self, logging_level=_LOGGING_LEVEL):
+        """ Make a new CoACH device
+        
+        :param logging_level: set the logging level, e.g. logging.DEBUG. Default is logging.INFO
+        """
 
         self.p=None # the pyplane object
+        self.open_flag=False
+        log.setLevel(logging_level)
 
-    def open(self, usbport:str=DEFAULT_USB_PORT):
+    def open(self, usbport:str=None):
         """ Opens the CoACH Plane PCB
         
-        :param usbport: the name of the Teensy USB port, by default /dev/ttyACM0
+        :param usbport: the name of the Teensy USB port, if None, then try to scan for Teensyduino
         """
         if self.is_open():
             log.warning('already open; close() before opening')
             return
         # create a Plane object and open the communication
+        self.open_flag=False
         if self.p is None:
             self.p = pyplane.Plane() # make the pyplane object to use it to talk to CoACH chip
 
+        dev=self.find_coach() if usbport is None else usbport
+        if dev is None:
+            raise RuntimeError(f'no CoACH found on USB bus or usbport is specified and it cannot be opened')
         try:
-            self.p.open(usbport) # opne the serial port
+            log.debug(f'Trying to open {dev}')
+            self.p.open(dev) # open the serial port
             fw_version=self.p.get_firmware_version()
             if fw_version==(255,255,255):
-                log.error('firmware version is (255,255,255) which means it could not be read')
-                raise RuntimeError('could not open; probably timeout')
+                raise TimeoutError(f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
             else:
-                log.info(f'firmware version is {fw_version}')
-        except RuntimeError as e:
-            log.error(e)
-            raise RuntimeError('could not open; probably timeout')
+                log.info(f'Opened CoACH at {dev} with firmware version {fw_version}')
+                self.open_flag=True
+        except (RuntimeError,TimeoutError) as e:
+            log.warning(f'{dev} did not open; got {e}')
 
+    def find_coach(self):
+        """ Finds the CoACH board USB device if it is there.
+        
+        :return: the device name, e.g. /dev/ttyACM0, or None if it is not found
+        """
+        from pyudev import Context, Monitor
+        VID='16c0'
+        PID='0483'
+        VENDOR_NAMES=('Teensyduino') 
 
+        ctx = Context()
+        # devs=ctx.list_devices()
+        # devs=ctx.list_devices(ID_BUS='usb')
+        # devs=ctx.list_devices(subsystem='tty', ID_BUS='usb')
+        devs=ctx.list_devices(subsystem='tty')
+        
+        device_count=0
+        for d in devs:
+            log.debug(f'checking {d} if it is CoACH board')
+            device_count+=1
+            device_node=d.device_node
+            if device_node=='/dev/ttyACM0':
+                log.debug(f'Found probable CoACH at d.sys_name={d} with d.device_node={d.device_node}')
+                return d.device_node
+            try:
+                vendor_name=d.properties['ID_VENDOR']
+                vid=d.properties['ID_VENDOR_ID']
+                pid=d.properties['ID_MODEL_ID']
+            except KeyError:
+                continue
+            log.debug(f'Found {device_node} which is a {vendor_name} device with VID:PID={vid}:{pid}')
+            if vendor_name in VENDOR_NAMES and vid==VID and pid==PID:
+                log.info(f'Found CoaACH at {device_node}')
+                return device_node
+        if device_count==0:
+            log.error(f'pyudev did not enumerate any tty USB devices')    
+        else:
+            log.warning(f'could not find the Coach board among the {device_count} USB devices')
+        return None
+    
     def is_open(self):
         """ check if board is open
         
         :return: True if open and firmware version is not error timeout value
         """
-        if self.p is None:
+        if self.p is None or not self.open_flag:
             return False
-        if self.get_firmware_version()==(255,255,255):
+        if self.open_flag and self.get_firmware_version()==(255,255,255):
             return False
         return True
     
     def close(self):
         if not self.p is None:
+            log.debug(f'Closing by deleting {self.p}')
             del self.p
         self.p=None
 
@@ -256,7 +166,7 @@ class Coach():
         :return: a 3-tuple, e.g. (1,24,12)
         """
         if self.p is None:
-            log.error('not open')
+            log.error('Not open; use open() first')
             return
         return self.p.get_firmware_version()
     
@@ -287,7 +197,7 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)]
 
         self.p.send_coach_events(events)
-        log.info('setup NFET measurement')
+        log.debug('setup NFET measurement')
 
 
     def set_nfet_vg(self,v):
@@ -295,7 +205,7 @@ class Coach():
         
         :return: the actual voltage set after DAC quantization
         """
-        v=self.p.set_voltage(pyplane.DacChannel.AIN0, v)
+        self.p.set_voltage(pyplane.DacChannel.AIN0, v)
         return self.p.get_set_voltage(pyplane.DacChannel.AIN0)
  
     def set_nfet_vb(self,v):
@@ -344,15 +254,15 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)]
 
         self.p.send_coach_events(events)
-        log.info('setup PFET measurement')
+        log.debug('setup PFET measurement')
            
     def set_pfet_vg(self,v):
         """ set the pfet gate voltage
         
         :return: the actual voltage set after DAC quantization
         """
-        v=self.p.set_voltage(pyplane.DacChannel.AIN0, v)
-        return v
+        self.p.set_voltage(pyplane.DacChannel.AIN0, v)
+        return self.p.get_set_voltage(pyplane.DacChannel.AIN0)
 
     def set_pfet_vb(self,v):
         """ set the pfet bulk voltage"""

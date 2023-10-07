@@ -1,4 +1,25 @@
 # Overview
+- [Overview](#overview)
+- [Using git to pull the latest updated exercises](#using-git-to-pull-the-latest-updated-exercises)
+- [Starting notebook](#starting-notebook)
+  - [Using vscode (Visual Studio Code)](#using-vscode-visual-studio-code)
+- [Exercises Software setup](#exercises-software-setup)
+  - [Clone the exercises](#clone-the-exercises)
+  - [python install into a conda enviroment](#python-install-into-a-conda-enviroment)
+  - [pyplane library](#pyplane-library)
+  - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
+    - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
+      - [USB on WSL2](#usb-on-wsl2)
+    - [Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)](#apple-mac-users-either-intel-x86-or-apple-m1-arm-silicon)
+      - [Troubleshooting](#troubleshooting)
+    - [Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises](#windows-users-or-any-other-x86-users-not-apple-silicon-m1-arm-making-a-virtual-machine-for-exercises)
+      - [Step 1. Download VirtualBox](#step-1-download-virtualbox)
+      - [Step 2. Download the NE1 virtual machine](#step-2-download-the-ne1-virtual-machine)
+      - [Step 3. Import the NE1 virtual machine in VirtualBox](#step-3-import-the-ne1-virtual-machine-in-virtualbox)
+      - [VM notes](#vm-notes)
+- [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
+- [How FET currents are measured](#how-fet-currents-are-measured)
+- [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
 
 During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
@@ -9,12 +30,35 @@ Each week you will have to complete the pre-lab, lab, and post-lab contained in 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. 
+Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .pynb notebooks**).
 If your TA has given you a group number then use it for the XX.
 
 ---
 
-# Software setup
+# Using git to pull the latest updated exercises
+Each week, before starting the exercise, update your local clone with latest updated verson of the exercise.
+
+From a terminal, assuming you have git installed
+```
+cd CoACH-labs
+git pull
+```
+
+# Starting notebook
+
+From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
+
+```bash
+jupyter <notebook_name>.ipynb`
+```
+
+A web interface should open to the jupyter kernel so you can run the exercise.
+
+## Using vscode (Visual Studio Code)
+_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+
+
+# Exercises Software setup
 
 The CoACH interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
 
@@ -31,13 +75,13 @@ cd CoACH-labs
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
 ## python install into a conda enviroment
 
-If you are not using the NE1 virtual machine, then we *highly recommend* that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
+If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
 
 Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
 and to install all the python libraries (in requirements.txt) to this env:
 
 ```bash
-conda create -n 'ne1' python=3.8 # make the env with this specific python version installed to it, along with pip etc
+conda create -n 'ne1' python=3.8 --yes # make the env with this specific python version installed to it, along with pip etc
 conda activate ne1 # activate it; now everything points to this python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
@@ -64,18 +108,94 @@ For the students that have Windows on their laptop, we have set-up an Ubuntu-bas
 
 ---
 
-# Windows 11 (and maybe 10) users who want to use WSL2
+## Virtual machines for people who do not running a native Ubuntu OS
 
-It is possible to make an Ubuntu VM using WSL2 and access the CoACH chip from it. Here are some tips:
-1. Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
-2. Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
-3. Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+### Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows
 
+It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) (Windows Subsystem for Linux, version 2) and access the CoACH chip from it. Here are some tips:
+1. **WSL2:** Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
+2. **Ubuntu:** Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
+3. **vscode:** Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+#### USB on WSL2
 
-# Windows users or any other x86 users (not apple mac M1): Making a virtual machine for exercises
+ 4. **USB:** Map the CoACH board USB interface to the Teensy microcontroller with _usbipd-win_ : https://learn.microsoft.com/en-us/windows/wsl/connect-usb. 
+    - A restart will be required after installing to usbipd-win to windows and then follow the rest of the steps for installing the required packages inside your WSL2 Ubuntu VM.
+    - you might need to `sudo apt update` in WSL2 before installing the packages.
+    - From a windows PowerShell (not inside the Ubuntu VM), run `usbipd wsl list` and look for the CoACH board; it has VID:PID _0403:6014_ and is listed as _USB Serial Converter_.
+    - A (sometimes) useful GUI wrapper is https://gitlab.com/alelec/wsl-usb-gui; it gives you a GUI view of attached USB devices and allows you to permanently map them to WSL2, but it has problems with multiple WSL2 distributions installed at the same time.
+
+You can attach the device to your WSL2 Ubuntu VM from a PowerShell command line, e.g. like this:
+```powershell
+> usbipd wsl list
+BUSID  VID:PID    DEVICE    STATE
+13-1   16c0:0483  USB Serial Device (COM7)   Not attached
+```
+Note the BUSID (here _13-1_), it is used to attach your device:
+```powershell
+> usbipd wsl attach --busid 13-1
+> # you might need to first force the binding if there is error:
+> # usbipd bind --force --busid 13-1
+```
+(You only need the `--distribution <distro>` switch if you have mulitple distros installed.)
+
+If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to /dev/ttyUSB0:
+```
+[   41.787769] usb 1-1: new high-speed USB device number 2 using vhci_hcd
+[   41.947787] usb 1-1: SetAddress Request (2) to port 0
+[   41.984561] usb 1-1: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
+[   41.985205] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[   41.985725] usb 1-1: Product: USB Serial
+[   41.985946] usb 1-1: Manufacturer: Teensyduino
+[   41.986322] usb 1-1: SerialNumber: 10129780
+```
+**Note: the device will show up as Teensyduino, not FTDI. The FTDI device is for programming the board.**
+
+You can use this command in your terminal to filter the dmesg output to just show the port
+```bash
+echo -n "/dev/"; dmesg | grep tty|grep USB|rev|awk '{print $1}'|rev
+/dev/ttyUSB0
+```
+Note that the device appears as _/dev/ttyUSB0_ here.
+
+If everything is setup, then running `lsusb` in your Ubuntu terminal should show you the CoACH board (ID 16c0:0483) attached:
+```bash
+(base) root@tobi-joule-amd:/mnt/f/tobi/Dropbox (Personal)/GitLab/CoACH-labs# lsusb
+...
+Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino Serial
+```
+The CoACH board may appear on **/dev/ttyUSB0** (instead of _/dev/ttyACM0_ as it shows up in native Ubuntu).
+
+**This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
+
+### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
+
+To use the CoACH chip directly from your python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
+Here are the steps:
+1. Clone the CoACH interface project to a local folder
+```bash
+git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
+conda activate ne1 # if you have already made a conda env
+pip install pybind11 # you need this to build the bindings from python to native code
+brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
+```
+2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
+```bash
+cd CoACH_Teensy_interface # change to where you cloned 
+mkdir build && cd build
+cmake ../src
+make -j
+
+```  
+#### Troubleshooting
+1. If you cannot `sudo brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
+2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
+
+### Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
 
-### Step 1. Download VirtualBox
+Note this is not recommended for Apple Silicon Macs (ARM M1 processors), because the x86 virtual machine will need to be emulated and run very slowly.
+
+#### Step 1. Download VirtualBox
 
 You can download VirtualBox from the link: `https://www.virtualbox.org/wiki/Downloads`
 
@@ -84,7 +204,7 @@ Execute the .exe file and follow the steps. In the window "Would you like to ins
 Once the installation is complete, press Finish and launch the VirtualBox.
 
 
-### Step 2. Download the NE1 virtual machine
+#### Step 2. Download the NE1 virtual machine
 
 You can download the necessary files for the NE-I virtual machine from the link: https://drive.google.com/drive/folders/1EkAQKl0EJHRgRVkyJFT04wVFNGLAdWZY?usp=sharing
 
@@ -92,7 +212,7 @@ Save the .ova somewhere. It is a big file >7GB.
 
 
 
-### Step 3. Import the NE1 virtual machine in VirtualBox
+#### Step 3. Import the NE1 virtual machine in VirtualBox
 
 1. Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
 2. In the menu at the top select File > Import Appliance 
@@ -108,28 +228,12 @@ Save the .ova somewhere. It is a big file >7GB.
 
 This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vscode, for people who prefer to work with notebooks this way) and various other useful utilities.
 
-### VM notes
+#### VM notes
 1. The CoACH board only works with USB 1.1 selected for the USB settings. You can only change this if the machine is not running.
 
 
-# Using git to pull the latest updated exercises
 
-From a terminal, assuming you have git installed
-```
-cd CoACH-labs
-git pull
-```
 
-# Starting notebook
-
-From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
-
-`jupyter <notebook_name.ipynb`
-
-A web interface should open to the jupyter kernel so you can run the exercise.
-
-## Using vscode (Visual Studio Code)
-_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
 
 # Troubleshooting your CoACH chip setup
 If you cannot open the CoACH board
@@ -161,22 +265,23 @@ If you cannot open the CoACH board
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
 
 # How FET currents are measured
-Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB(]https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
+Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB](https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
 
 The FET source and drain currents must be measured using an off-chip current sensing chip, because
 in addition to measuring the current at those nodes, the voltage has to be set. These nodes are connected
 to pins GO0 to GO5 and GO20 to GO23 as seen in Appendix 1.
 
 On the PCB, to get the current, we measure
-the voltage drop across a series resistor with an [INA219 current monitor chip](https://code.ini.uzh.ch/CoACH/plane-pcb/-/blob/master/datasheets/ina2331.pdf). The INA219 converts this measured voltage to a
-twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
-currents that are sunk or sourced to the classchip.
+the voltage drop across a series resistor with an [INA2331 instrumentation amplifier](https://www.ti.com/lit/ds/symlink/ina331.pdf?ts=1696597779043&ref_url=https%253A%252F%252Fwww.google.com%252F) whose output is converted to digital with the Teeeny 10-bit ADC.
 
-The shunt resistor for the INA219 is set by the red switches on the PCB. The large resistor has $R=190k\Omega$ and the small value is $R=10k\Omega$. 
+(Previous boards used a [INA219 current monitor chip](https://www.ti.com/lit/ds/symlink/ina219.pdf). The INA219 converts this measured voltage to a
+twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
+currents that are sunk or sourced to the classchip.)
+
+The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
 
 # The _ne1_ python library and the _CoACH_ python class
 The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
-* _savevars(file)_ and _loadvars()_ save and restore your Jupyter variables
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
 
 ```python       
