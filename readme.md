@@ -265,7 +265,7 @@ If you cannot open the CoACH board
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
 
 # How FET currents are measured
-Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB(]https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
+Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB](https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
 
 The FET source and drain currents must be measured using an off-chip current sensing chip, because
 in addition to measuring the current at those nodes, the voltage has to be set. These nodes are connected
