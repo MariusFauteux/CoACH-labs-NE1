@@ -1,4 +1,25 @@
 # Overview
+- [Overview](#overview)
+- [Using git to pull the latest updated exercises](#using-git-to-pull-the-latest-updated-exercises)
+- [Starting notebook](#starting-notebook)
+  - [Using vscode (Visual Studio Code)](#using-vscode-visual-studio-code)
+- [Exercises Software setup](#exercises-software-setup)
+  - [Clone the exercises](#clone-the-exercises)
+  - [python install into a conda enviroment](#python-install-into-a-conda-enviroment)
+  - [pyplane library](#pyplane-library)
+  - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
+    - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
+      - [USB on WSL2](#usb-on-wsl2)
+    - [Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)](#apple-mac-users-either-intel-x86-or-apple-m1-arm-silicon)
+      - [Troubleshooting](#troubleshooting)
+    - [Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises](#windows-users-or-any-other-x86-users-not-apple-silicon-m1-arm-making-a-virtual-machine-for-exercises)
+      - [Step 1. Download VirtualBox](#step-1-download-virtualbox)
+      - [Step 2. Download the NE1 virtual machine](#step-2-download-the-ne1-virtual-machine)
+      - [Step 3. Import the NE1 virtual machine in VirtualBox](#step-3-import-the-ne1-virtual-machine-in-virtualbox)
+      - [VM notes](#vm-notes)
+- [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
+- [How FET currents are measured](#how-fet-currents-are-measured)
+- [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
 
 During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
@@ -9,7 +30,7 @@ Each week you will have to complete the pre-lab, lab, and post-lab contained in 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.pynb) to the course dropbox for the week's exercise. 
+Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .pynb notebooks**).
 If your TA has given you a group number then use it for the XX.
 
 ---
@@ -27,7 +48,9 @@ git pull
 
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
 
-`jupyter <notebook_name.ipynb`
+```bash
+jupyter <notebook_name>.ipynb`
+```
 
 A web interface should open to the jupyter kernel so you can run the exercise.
 
