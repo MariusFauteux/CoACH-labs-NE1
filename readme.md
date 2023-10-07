@@ -259,7 +259,6 @@ The shunt resistor for the current measurement is set by the red switches on the
 
 # The _ne1_ python library and the _CoACH_ python class
 The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
-* _savevars(file)_ and _loadvars()_ save and restore your Jupyter variables
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
 
 ```python       
