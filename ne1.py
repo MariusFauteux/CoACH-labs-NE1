@@ -71,7 +71,7 @@ class Coach():
         :param logging_level: set the logging level, e.g. logging.DEBUG. Default is logging.INFO
         """
 
-        self.p=None # the pyplane object
+        self.p:pyplane.Plane=None # the pyplane object
         self.open_flag=False
         log.setLevel(logging_level)
 
@@ -170,6 +170,10 @@ class Coach():
             return
         return self.p.get_firmware_version()
     
+    def get_pyplane(self):
+        """ Returns the low level pyplane object"""
+        return self.p
+    
     def read_events(self):
         """ read any events sitting on CoACH output buffer
         
@@ -184,6 +188,8 @@ class Coach():
     def reset_hard(self):
         """do a hard reset"""
         self.p.reset(pyplane.ResetType.Hard)
+
+    ##################################################
     
     def setup_nfet(self):
         """ Setup the nfet for measurement"""
@@ -240,7 +246,8 @@ class Coach():
         """
         i= self.p.read_current(pyplane.AdcChannel.GO20_N)
         return i
-
+    
+    ########################################################################
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
@@ -295,6 +302,123 @@ class Coach():
         i=self.p.read_current(pyplane.AdcChannel.GO21_N) # note here we measure the PFET current at its source
         return i
     
+    ######################################################## diff pair (n type)
+
+    def setup_diffpair_n(self):
+
+        
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_HYS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 100)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_BIAS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_PWLK_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_REF_L, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_REF_H, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.NoneSelected, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+        
+    def set_diffpair_n_v1(self,v1):
+        self.p.set_voltage(pyplane.DacChannel.AIN5,v1) # V1 = 0.6 
+    def set_diffpair_n_v2(self,v2):    
+        self.p.set_voltage(pyplane.DacChannel.AIN6,v2) # V2 = 0.2 
+
+####################################################### bump circuit
+
+    def setup_bump_antibump(self):
+
+        
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_HYS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 100)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_BIAS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_PWLK_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_REF_L, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_REF_H, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+
+        self.p.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.NoneSelected, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+    
+    def set_bump_v1(self,v1):
+        self.p.set_voltage(pyplane.DacChannel.AIN12,v1) 
+    def set_bump_v2(self,v2):
+        self.p.set_voltage(pyplane.DacChannel.AIN13,v2)  
+
+######################################################## biasgen
+    COARSE_CURRENTS={pyplane.Coach.BiasGenMasterCurrent.I60pA:60e-12,\
+                    pyplane.Coach.BiasGenMasterCurrent.I460pA:460e-12,\
+                    pyplane.Coach.BiasGenMasterCurrent.I3_8nA:3.8e-9,\
+                    pyplane.Coach.BiasGenMasterCurrent.I30nA:30e-9,\
+                    pyplane.Coach.BiasGenMasterCurrent.I240nA:240e-9\
+                    }
+    
+    def set_bias(self, bias:pyplane.Coach.BiasAddress,bias_type:pyplane.Coach.BiasType, coarse_current:pyplane.Coach.BiasGenMasterCurrent, fine_current:int):
+        """Set a particular bias
+        
+        :param bias: the particular bias, one of pyplane.Coach.BiasAddress, e.g. pyplane.Coach.BiasAddress.NDP_VB_N; see [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h)
+        :param bias_type: the type of bias, typically pyplane.Coach.BiasType.N or pyplane.Coach.BiasType.P see [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h)
+        :param coarse_current: one of pyplane.Coach.BiasGenMasterCurrent, e.g. pyplane.Coach.BiasGenMasterCurrent.I30nA; see [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA
+
+        :return: the computed actual current in Amps as COARSE_CURRENTS[coarse_current]*fine_current/255
+        """
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(bias, bias_type,coarse_current, fine_current)])
+        return self.COARSE_CURRENTS[coarse_current]*fine_current/255
+        
+            # pyplane.Coach.BiasAddress.NDP_VB_N, \
+            # pyplane.Coach.BiasType.N, \
+            # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
+
+########################################################### C2F
+    def read_c2f_freq(self, duration=0.1):
+        """ Reads the dual C2F frequencies
+        
+        :param duration: how long to measure event rate for in seconds
+        :return: 16 C2F frequencies in Hz
+        """
+        c2f_calI1_temp = self.p.read_c2f_output(0.1)
+        return c2f_calI1_temp # an array with 16 elements, the frequencies in Hz
+
 
 
 # useful utilies to ask question at console terminal with default answer and timeout
