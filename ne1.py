@@ -1,4 +1,6 @@
-# Utilities for NE1 labs
+# Utilities for NE1 labs, mainly the Coach() class for working with CoACH chip using pyplane
+## Author: Tobi Delbruck, 2017-2023 (with logging and yes/no code lifted from v2e and other projects)
+
 
 import pyplane
 import logging
@@ -61,6 +63,11 @@ log=get_logger()
 
         
 class Coach():
+    """
+    A wrapper for pyplane to make it easier to use in python notebooks.
+    
+    The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
+    """
 
     DEFAULT_USB_PORT='/dev/ttyACM0'
     # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
@@ -75,13 +82,15 @@ class Coach():
         self.open_flag=False
         log.setLevel(logging_level)
 
+############################################# NOTE open/close/find
+
     def open(self, usbport:str=None):
         """ Opens the CoACH Plane PCB
         
         :param usbport: the name of the Teensy USB port, if None, then try to scan for Teensyduino
         """
         if self.is_open():
-            log.warning('already open; close() before opening')
+            log.info('was already open')
             return
         # create a Plane object and open the communication
         self.open_flag=False
@@ -189,7 +198,7 @@ class Coach():
         """do a hard reset"""
         self.p.reset(pyplane.ResetType.Hard)
 
-    ##################################################
+    ################################################## NOTE NFET
     
     def setup_nfet(self):
         """ Setup the nfet for measurement"""
@@ -247,7 +256,7 @@ class Coach():
         i= self.p.read_current(pyplane.AdcChannel.GO20_N)
         return i
     
-    ########################################################################
+    ######################################################################## NOTE PFET
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
@@ -302,8 +311,9 @@ class Coach():
         i=self.p.read_current(pyplane.AdcChannel.GO21_N) # note here we measure the PFET current at its source
         return i
     
-    ######################################################## diff pair (n type)
-
+    ######################################################## NOTE diff pair (n type) NDP
+    DPN_I1_C2F_CHANNEL=0
+    DPN_I2_C2F_CHANNEL=1
     def setup_diffpair_n(self):
 
         
@@ -343,7 +353,10 @@ class Coach():
     def set_diffpair_n_v2(self,v2):    
         self.p.set_voltage(pyplane.DacChannel.AIN6,v2) # V2 = 0.2 
 
-####################################################### bump circuit
+####################################################### NOTE bump circuit BAB
+    BAB_I1_C2F_CHANNEL=5
+    BAB_I2_C2F_CHANNEL=6
+    BAB_IOUT_C2F_CHANNEL=7
 
     def setup_bump_antibump(self):
 
@@ -384,7 +397,7 @@ class Coach():
     def set_bump_v2(self,v2):
         self.p.set_voltage(pyplane.DacChannel.AIN13,v2)  
 
-######################################################## biasgen
+######################################################## NOTE biasgen BG
     COARSE_CURRENTS={pyplane.Coach.BiasGenMasterCurrent.I60pA:60e-12,\
                     pyplane.Coach.BiasGenMasterCurrent.I460pA:460e-12,\
                     pyplane.Coach.BiasGenMasterCurrent.I3_8nA:3.8e-9,\
@@ -409,9 +422,9 @@ class Coach():
             # pyplane.Coach.BiasType.N, \
             # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
 
-########################################################### C2F
-    def read_c2f_freq(self, duration=0.1):
-        """ Reads the dual C2F frequencies
+########################################################### NOTE C2F
+    def measure_c2f_freqs(self, duration=0.1):
+        """ Measures all the C2F frequencies and returns the array of measurements.
         
         :param duration: how long to measure event rate for in seconds
         :return: 16 C2F frequencies in Hz
@@ -421,7 +434,7 @@ class Coach():
 
 
 
-# useful utilies to ask question at console terminal with default answer and timeout
+# useful utilities to ask question at console terminal with default answer and timeout
 
 import signal
 import time
