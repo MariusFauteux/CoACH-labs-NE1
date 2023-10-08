@@ -280,6 +280,10 @@ currents that are sunk or sourced to the classchip.)
 
 The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
 
+A sketch shows an outline of how it works (roughly):
+
+![Current sensing sketch](figs/current-sensing-sketch.png)
+
 # The _ne1_ python library and the _CoACH_ python class
 The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
