@@ -21,16 +21,16 @@
 - [How FET currents are measured](#how-fet-currents-are-measured)
 - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
 
-During the laboratory exercises for the course Neuromorphic Engineering I (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
+During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) has been built to allow you to communicate with the chip through Python scripts or Python Jupyter Notebooks on your own laptop. 
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.
 
-Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. 
+Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an individual copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .pynb notebooks**).
+Afte you complete the lab, each student should upload an **individual** copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .ipynb notebooks**).
 If your TA has given you a group number then use it for the XX.
 
 ---
@@ -187,7 +187,7 @@ make -j
 
 ```  
 #### Troubleshooting
-1. If you cannot `sudo brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
+1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
 2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
 
 ### Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises
@@ -285,7 +285,7 @@ A sketch shows an outline of how it works (roughly):
 ![Current sensing sketch](figs/current-sensing-sketch.png)
 
 # The _ne1_ python library and the _CoACH_ python class
-The _ne1_ library contains useful functions and a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
+The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
 
 ```python       
@@ -301,6 +301,7 @@ for vgn in np.linspace(.4,.6,10):
     c.set_nfet_vg(vgn)
     idn=c.measure_nfet_id()
     print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
+p.close()
 ``` 
 
 
