@@ -191,7 +191,9 @@ class Coach():
         return True
 
     def close(self):
-        del self.plane
+        if not self.plane is None:
+            log.info('closing device (deleting pyplane.Plane() object')
+            del self.plane
         self.plane=None
 
     def check_open(self):
@@ -305,8 +307,8 @@ class Coach():
 
         :return: the actual voltage set after DAC quantization
         """
-        self.plane.set_voltage(pyplane.DacChannel.AIN0, v)
-        return self.plane.get_set_voltage(pyplane.DacChannel.AIN0)
+        v=self.plane.set_voltage(pyplane.DacChannel.AIN0, v)
+        return v
 
     def set_pfet_vb(self, v):
         """ set the pfet bulk voltage"""
@@ -356,10 +358,10 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
     def set_diffpair_n_v1(self, v1):
-        self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
+        return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
     def set_diffpair_n_v2(self, v2):
-        self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
+        return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
 
 # NOTE bump circuit BAB
     BAB_I1_C2F_CHANNEL = 5
@@ -377,10 +379,10 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
     def set_bump_v1(self, v1):
-        self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
+        return self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
 
     def set_bump_v2(self, v2):
-        self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
+        return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
 
 # NOTE n-type transamp (NTA) NTA
 
@@ -412,14 +414,16 @@ class Coach():
 
         :param v1: volts 
         """
-        self.plane.set_voltage(pyplane.DacChannel.AIN3, v1)
+        v= self.plane.set_voltage(pyplane.DacChannel.AIN3, v1)
+        return v
 
     def set_nta_v2(self, v2):
         """ Sets NTA V2 input
 
         :param v2: volts
         """
-        self.plane.set_voltage(pyplane.DacChannel.AIN4, v2)
+        v=self.plane.set_voltage(pyplane.DacChannel.AIN4, v2)
+        return v
 
     def measure_nta_vout(self):
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
