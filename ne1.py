@@ -45,7 +45,8 @@ class CustomFormatter(logging.Formatter):
 
 
 def get_logger():
-    """ Use get_logger to define a logger with useful color output and info and warning turned on according to the global LOGGING_LEVEL.
+    """
+    Use get_logger to define a logger with useful color output and info and warning turned on according to the global LOGGING_LEVEL.
 
     :returns: the logger.
     """
@@ -465,8 +466,16 @@ class Coach():
         coarse_bias, fine_value)])
 
     def set_nta_v1(self,v1):
+        """Sets NTA V1 input
+
+        :param v1: volts 
+        """
         self.p.set_voltage(pyplane.DacChannel.AIN3,v1) 
     def set_nta_v2(self,v2):
+        """ Sets NTA V2 input
+
+        :param v2: volts
+        """
         self.p.set_voltage(pyplane.DacChannel.AIN4,v2)  
 
 ######################################################## NOTE biasgen BG
