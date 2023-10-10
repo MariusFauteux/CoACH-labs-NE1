@@ -22,4 +22,21 @@ for vgn in np.linspace(.4,.6,10):
     print(f'vgn={ef(vgn_set)}V: idn={ef(idn)}A isn={ef(isn)}A')
 c.close() # release hooks, probably not needed
 
+#%% test BiasGen
+from ne1 import *
+import logging
+
+c=Coach(logging_level=logging.DEBUG)
+# c.find_coach()
+# c.open()
+c.setup_nta()
+print(type(Coach.BiasAddress.NTA_VB_N))
+c.set_bias(Coach.BiasAddress.NTA_VB_N,Coach.BiasType.N,Coach.BiasCoarse.I30nA,30)
+c.set_nta_v1(.8)
+c.set_nta_v2(.8)
+c.measure_nta_vout()
+# c.close()
+
+# %%
+c.close()
 # %%
