@@ -61,6 +61,16 @@ def get_logger():
 
 log=get_logger()
 
+# def import_ne1_modules():
+#     import inspect,importlib
+#     frame = inspect.currentframe().
+#     importlib.import_module('pyplane')
+#     try:
+#         locals = frame.f_locals
+#     finally:
+#         del frame
+    
+
         
 class Coach():
     """
@@ -396,6 +406,68 @@ class Coach():
         self.p.set_voltage(pyplane.DacChannel.AIN12,v1) 
     def set_bump_v2(self,v2):
         self.p.set_voltage(pyplane.DacChannel.AIN13,v2)  
+
+####################################################### NOTE n-type transamp (NTA) NTA 
+    NTA_I1_C2F_CHANNEL=5
+    NTA_I2_C2F_CHANNEL=6
+    NTA_IOUT_C2F_CHANNEL=7
+
+    def setup_nta(self):
+        # setup C2F
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_HYS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 100)])
+
+        time.sleep(0.2) 
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_BIAS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        time.sleep(0.2)
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_PWLK_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        time.sleep(0.2)
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_REF_L, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+
+        time.sleep(0.2)
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.C2F_REF_H, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+
+        time.sleep(0.2)
+        # setup output rail-to-rail buffer
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+            pyplane.Coach.BiasAddress.RR_BIAS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+        
+        # configure N type TransAmp
+        self.p.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+      
+    def set_nta_ib(self,coarse_bias:pyplane.Coach.BiasGenMasterCurrent, fine_value:int):
+        # set bias
+        self.p.send_coach_events([pyplane.Coach.generate_biasgen_event(\
+        pyplane.Coach.BiasAddress.NTA_VB_N, \
+        pyplane.Coach.BiasType.N, \
+        coarse_bias, fine_value)])
+
+    def set_nta_v1(self,v1):
+        self.p.set_voltage(pyplane.DacChannel.AIN3,v1) 
+    def set_nta_v2(self,v2):
+        self.p.set_voltage(pyplane.DacChannel.AIN4,v2)  
 
 ######################################################## NOTE biasgen BG
     COARSE_CURRENTS={pyplane.Coach.BiasGenMasterCurrent.I60pA:60e-12,\
