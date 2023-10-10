@@ -23,15 +23,19 @@ for vgn in np.linspace(.4,.6,10):
 c.close() # release hooks, probably not needed
 
 #%% test BiasGen
-from ne1 import *
+from ne1 import Coach
+import pyplane
 import logging
 
 c=Coach(logging_level=logging.DEBUG)
 # c.find_coach()
 # c.open()
 c.setup_nta()
-print(type(Coach.BiasAddress.NTA_VB_N))
-c.set_bias(Coach.BiasAddress.NTA_VB_N,Coach.BiasType.N,Coach.BiasCoarse.I30nA,30)
+print(type(pyplane.Coach.BiasAddress.NTA_VB_N))
+c.set_bias(pyplane.Coach.BiasAddress.NDP_VB_N,
+           pyplane.Coach.BiasType.N,
+           pyplane.Coach.BiasGenMasterCurrent.I30nA,
+           30)
 c.set_nta_v1(.8)
 c.set_nta_v2(.8)
 c.measure_nta_vout()
