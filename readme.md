@@ -19,6 +19,9 @@
       - [VM notes](#vm-notes)
 - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
 - [How FET currents are measured](#how-fet-currents-are-measured)
+  - [Current measurement range/gain setting](#current-measurement-rangegain-setting)
+    - [High gain, small current meaasurements](#high-gain-small-current-meaasurements)
+    - [Low gain, high current measurements](#low-gain-high-current-measurements)
 - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
@@ -283,6 +286,19 @@ The shunt resistor for the current measurement is set by the red switches on the
 A sketch shows an outline of how it works (roughly):
 
 ![Current sensing sketch](figs/current-sensing-sketch.png)
+
+## Current measurement range/gain setting
+The switch settings are easy to remember. Holding the board upright, putting the switches UP sets up the board for HIGH current measurements. Putting them DOWN sets up for LOW current measurements.
+
+### High gain, small current meaasurements
+To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1uA.**
+
+![High gain low current switche settings](figs/coach-switches-high-gain-low-current.png)
+
+### Low gain, high current measurements
+To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100uA:
+
+![Low gain high current switche settings](figs/coach-switches-low-gain-high-current.png)
 
 # The _ne1_ python library and the _CoACH_ python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
