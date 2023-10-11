@@ -329,9 +329,11 @@ The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](
   * **Low gain,high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100uA.
   * **High gain/low range:**: (Switch is away from Teensy.) The resolution is 0.244nA in The maximum current is 1uA.
 
+**In practice the smallest currents we have been able to measure from the FETs is about 10nA, which is about 50 times the expected resolution. There is a leakage path that is not yet understood.**
+
 A sketch shows an outline of how it works (roughly):
 
-![Current sensing sketch](figs/current-sensing-sketch.png)
+![Current sensing sketch](figs/current-sensing-sketch-vga.png)
 
 ### Current measurement range/gain setting
 The switch settings are easy to remember. Holding the board upright, 
