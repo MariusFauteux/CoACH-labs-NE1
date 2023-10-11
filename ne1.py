@@ -127,7 +127,7 @@ class Coach():
         dev = self.find_coach() if usbport is None else usbport
         if dev is None:
             raise RuntimeError(
-                f'no CoACH found on USB bus or usbport is specified and it cannot be opened')
+                f'no CoACH found on USB bus or usbport is specified and it cannot be opened.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
         try:
             log.debug(f'Trying to open {dev}')
             self.plane.open(dev)  # open the serial port
@@ -140,7 +140,7 @@ class Coach():
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
                 self.open_flag = True
         except (RuntimeError, TimeoutError) as e:
-            log.warning(f'{dev} did not open; got {e}')
+            log.warning(f'{dev} did not open; got {e}.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
 
     def find_coach(self):
         """ Finds the CoACH board USB device if it is there.
