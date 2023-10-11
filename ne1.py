@@ -388,9 +388,11 @@ class Coach():
 
     NTA_I1_C2F_CHANNEL = 11 # Iplus channel for NTA with output clamped to 1V
     NTA_I2_C2F_CHANNEL = 12 # Iminus channel for NTA with output clamped to 1V
-    NTA_VOUT_ADC_CHANNEL = 13 # the Vout ADC channel for the 3d NTA that is open-circuited
+    
+    NTA_VOUT_ADC_CHANNEL = pyplane.AdcChannel.AOUT13 # the Vout ADC channel for the 3d NTA that is open-circuited
 
     def setup_nta(self):
+        """Sets up the NTA (n-type 5-T transamp)."""
         self.check_open()
         self.setup_c2f()
 
@@ -408,6 +410,21 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
         
         log.debug('setup NTA')
+
+    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the NTA.
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        """           
+        ib=self.set_bias(pyplane.Coach.BiasAddress.NTA_VB_N,\
+                         pyplane.Coach.BiasType.N,\
+                            bias_coarse,int(fine_value))
+        return ib
+
 
     def set_nta_v1(self, v1):
         """Sets NTA V1 input
@@ -427,6 +444,127 @@ class Coach():
 
     def measure_nta_vout(self):
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
+        return v
+
+# NOTE p-type transamp (PTA) PTA
+
+    PTA_I1_C2F_CHANNEL = 13 # Iplus channel for PTA with output clamped to 1V
+    PTA_I2_C2F_CHANNEL = 14 # Iminus channel for PTA with output clamped to 1V
+    
+    PTA_VOUT_ADC_CHANNEL = pyplane.AdcChannel.AOUT12 # the Vout ADC channel for the 3d PTA that is open-circuited
+
+    def setup_pta(self):
+        """Sets up the PTA (p-type 5-T transamp)."""
+        self.check_open()
+        self.setup_c2f()
+
+        # setup output rail-to-rail buffer
+        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+            pyplane.Coach.BiasAddress.RR_BIAS_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        # configure P type TransAmp
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine1, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+
+        log.debug('setup PTA')
+
+    def set_pta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the PTA.
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        """           
+        ib=self.set_bias(pyplane.Coach.BiasAddress.PTA_VB_N,\
+                         pyplane.Coach.BiasType.P,\
+                            bias_coarse,int(fine_value))
+        return ib
+
+    def set_pta_v1(self, v1):
+        """Sets PTA V1 input
+
+        :param v1: volts 
+        """
+        v= self.plane.set_voltage(pyplane.DacChannel.AIN7, v1)
+        return v
+
+    def set_pta_v2(self, v2):
+        """ Sets PTA V2 input
+
+        :param v2: volts
+        """
+        v=self.plane.set_voltage(pyplane.DacChannel.AIN8, v2)
+        return v
+
+    def measure_pta_vout(self):
+        v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
+        return v
+
+# NOTE n-type wide output range transamp (WRT)
+
+    WRT_VOUT_ADC_CHANNEL = pyplane.AdcChannel.AOUT11 # the Vout ADC channel for the 3d PTA that is open-circuited
+
+
+    def setup_wrt(self):
+        """Sets up the WRT (wide output range transamp). Note only the Vout node can be measured in open loop."""
+        self.check_open()
+        self.setup_c2f()
+
+        # setup output rail-to-rail buffer
+        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+            pyplane.Coach.BiasAddress.RR_BIAS_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+
+        # configure wide-range TransAmp
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+
+        log.debug('setup WRT')
+
+    def set_wrt_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the WRT.
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        """           
+        ib=self.set_bias(pyplane.Coach.BiasAddress.WRT_VB_N,\
+                         pyplane.Coach.BiasType.N,\
+                            bias_coarse,int(fine_value))
+        return ib
+
+    def set_wrt_v1(self, v1):
+        """Sets PTA V1 input
+
+        :param v1: volts 
+        """
+        v= self.plane.set_voltage(pyplane.DacChannel.AIN7, v1)
+        return v
+
+    def set_wrt_v2(self, v2):
+        """ Sets PTA V2 input
+
+        :param v2: volts
+        """
+        v=self.plane.set_voltage(pyplane.DacChannel.AIN8, v2)
+        return v
+
+    def measure_wrt_vout(self):
+        """Returns the WRT output voltage."""
+        v=self.plane.read_voltage(self.WRT_VOUT_ADC_CHANNEL)
         return v
 
 # NOTE C2F
@@ -599,20 +737,22 @@ class Coach():
                     30)
         ```
         :param bias_address: the particular bias, 
-            one of pyplane.Coach.BiasAddress, e.g. pyplane.Coach.BiasAddress.NDP_VB_N; see [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h)
+            one of pyplane.Coach.BiasAddress, e.g. pyplane.Coach.BiasAddress.NDP_VB_N; see [BiasAddress in coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h).
+            See also Section 6.3/Table 7 of [Coach chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing).
         :param bias_type: the type of bias (N or P), 
-            see :py:class: typically pyplane.Coach.BiasType.N or pyplane.Coach.BiasType.P see [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h)
+            see :py:class: typically pyplane.Coach.BiasType.N or pyplane.Coach.BiasType.P see [BiasType in coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h)
         :param coarse_current: one of pyplane.Coach.BiasGenMasterCurrent, e.g. pyplane.Coach.BiasGenMasterCurrent.I30nA; 
-            see [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
-            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA
-        :param fine_value: 0-255 fine value. 0 should not really be used since the current is badly defined.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
 
         :return: the computed actual current in Amps as COARSE_CURRENTS[coarse_current]*fine_current/255
         """
         assert isinstance(bias_address,pyplane.pyplane.Coach.BiasAddress), f'bias_address "{bias_address}" is incorrect type, should be a pyplane.pyplane.Coach.BiasAddress'
         assert isinstance(bias_type,pyplane.pyplane.Coach.BiasType), f'bias_type "{bias_type}" should be a pyplane.pyplane.Coach.BiasType'
         assert isinstance(coarse_current,pyplane.pyplane.Coach.BiasGenMasterCurrent), f'coarse_current "{coarse_current}" should be a pyplane.pyplane.Coach.BiasGenMasterCurrent'
-        assert isinstance(fine_value,int) and (fine_value>=0) and (fine_value<=255), 'The fine value should be int 0-255'
+        assert isinstance(fine_value,int) and (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value} should be int 0-255'
         
         if fine_value==0:
             log.warning(f'fine_value={fine_value} turns off bias current with undefined outcome')
