@@ -314,12 +314,19 @@ currents that are sunk or sourced to the classchip.)
 
 The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
 
+The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/usb_packets.h).
+* For the NFET/PFET ADC, 
+  * **Low gain,high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100uA.
+  * **High gain/low range:**: (Switch is away from Teensy.) The resolution is 0.244nA in The maximum current is 1uA.
+
 A sketch shows an outline of how it works (roughly):
 
 ![Current sensing sketch](figs/current-sensing-sketch.png)
 
 ### Current measurement range/gain setting
-The switch settings are easy to remember. Holding the board upright, putting the switches UP sets up the board for HIGH current measurements. Putting them DOWN sets up for LOW current measurements.
+The switch settings are easy to remember. Holding the board upright, 
+ * Putting the switches UP sets up the board for HIGH current measurements. 
+ * Putting them DOWN sets up for LOW current measurements.
 
 #### High gain, small current meaasurements
 To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1uA.**
@@ -329,7 +336,7 @@ To set the current ADCs to high gain (e.g. for subthreshold measurements), use t
 #### Low gain, high current measurements
 To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100uA:
 
-![Low gain high current switche settings](figs/coach-switches-low-gain-high-current.png)
+![Low gain high current switch settings](figs/coach-switches-low-gain-high-current.png)
 
 ## How other currents are measured using C2F circuits
 
