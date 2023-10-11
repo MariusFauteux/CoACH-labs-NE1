@@ -17,15 +17,17 @@
       - [Step 2. Download the NE1 virtual machine](#step-2-download-the-ne1-virtual-machine)
       - [Step 3. Import the NE1 virtual machine in VirtualBox](#step-3-import-the-ne1-virtual-machine-in-virtualbox)
       - [VM notes](#vm-notes)
-- [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
-- [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
-  - [Coach code example](#coach-code-example)
-  - [Coach code output](#coach-code-output)
-- [How FET currents are measured](#how-fet-currents-are-measured)
-  - [Current measurement range/gain setting](#current-measurement-rangegain-setting)
-    - [High gain, small current meaasurements](#high-gain-small-current-meaasurements)
-    - [Low gain, high current measurements](#low-gain-high-current-measurements)
-- [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
+- [CoACH chip](#coach-chip)
+  - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
+  - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
+    - [Coach code example](#coach-code-example)
+    - [Coach code output](#coach-code-output)
+  - [How FET currents are measured](#how-fet-currents-are-measured)
+    - [Current measurement range/gain setting](#current-measurement-rangegain-setting)
+      - [High gain, small current meaasurements](#high-gain-small-current-meaasurements)
+      - [Low gain, high current measurements](#low-gain-high-current-measurements)
+  - [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
+  - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
@@ -239,9 +241,9 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 
 
 
+# CoACH chip
 
-
-# Troubleshooting your CoACH chip setup
+## Troubleshooting your CoACH chip setup
 If you cannot open the CoACH board
 * Does the board appear when you plug it in? Use _lsusb_ to check:
    ```console
@@ -270,10 +272,10 @@ If you cannot open the CoACH board
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
 
-# The _ne1_ python library and the _CoACH_ python class
+## The _ne1_ python library and the _CoACH_ python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
-## Coach code example
+### Coach code example
 ```python       
 from ne1 import *
 c=Coach()
@@ -289,14 +291,14 @@ for vgn in np.linspace(.4,.6,10):
     print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
 p.close()
 ``` 
-## Coach code output
+### Coach code output
 
     vgn=422.22mV: idn=41.26nA
     vgn=444.44mV: idn=44.43nA
     ...
     vgn=600mV: idn=680.42nA
     
-# How FET currents are measured
+## How FET currents are measured
 Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB](https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
 
 The FET source and drain currents must be measured using an off-chip current sensing chip, because
@@ -316,20 +318,20 @@ A sketch shows an outline of how it works (roughly):
 
 ![Current sensing sketch](figs/current-sensing-sketch.png)
 
-## Current measurement range/gain setting
+### Current measurement range/gain setting
 The switch settings are easy to remember. Holding the board upright, putting the switches UP sets up the board for HIGH current measurements. Putting them DOWN sets up for LOW current measurements.
 
-### High gain, small current meaasurements
+#### High gain, small current meaasurements
 To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1uA.**
 
 ![High gain low current switche settings](figs/coach-switches-high-gain-low-current.png)
 
-### Low gain, high current measurements
+#### Low gain, high current measurements
 To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100uA:
 
 ![Low gain high current switche settings](figs/coach-switches-low-gain-high-current.png)
 
-# How other currents are measured using C2F circuits
+## How other currents are measured using C2F circuits
 
 To measure very small current (in our case from 1 pA to 10 nA), a very widely used method is called current-to-frequency conversion. The output frequency $f$ can be expressed as a function of input current $I$:
 \begin{equation}
@@ -352,6 +354,9 @@ circuits). The full mapping of output current signals is shown in Table 8 of the
 
 For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) and the [Chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing).
 
+## How voltages are supplied to CoACH by the DACs
+
+Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI varient of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
 
 
 
