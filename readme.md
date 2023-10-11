@@ -18,11 +18,14 @@
       - [Step 3. Import the NE1 virtual machine in VirtualBox](#step-3-import-the-ne1-virtual-machine-in-virtualbox)
       - [VM notes](#vm-notes)
 - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
+- [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
+  - [Coach code example](#coach-code-example)
+  - [Coach code output](#coach-code-output)
 - [How FET currents are measured](#how-fet-currents-are-measured)
   - [Current measurement range/gain setting](#current-measurement-rangegain-setting)
     - [High gain, small current meaasurements](#high-gain-small-current-meaasurements)
     - [Low gain, high current measurements](#low-gain-high-current-measurements)
-- [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
+- [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
@@ -267,6 +270,32 @@ If you cannot open the CoACH board
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
 
+# The _ne1_ python library and the _CoACH_ python class
+The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
+* The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
+## Coach code example
+```python       
+from ne1 import *
+c=Coach()
+c.open()
+c.setup_nfet()
+c.set_nfet_vs(0)
+c.set_nfet_vd(1)
+import numpy as np
+from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
+for vgn in np.linspace(.4,.6,10):
+    c.set_nfet_vg(vgn)
+    idn=c.measure_nfet_id()
+    print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
+p.close()
+``` 
+## Coach code output
+
+    vgn=422.22mV: idn=41.26nA
+    vgn=444.44mV: idn=44.43nA
+    ...
+    vgn=600mV: idn=680.42nA
+    
 # How FET currents are measured
 Below taken from [Alex Schwalb's master's thesis report on the CoACH chip PCB](https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
 
@@ -300,32 +329,33 @@ To set the current ADCs to lower gain (e.g. for superthreshold measurements), us
 
 ![Low gain high current switche settings](figs/coach-switches-low-gain-high-current.png)
 
-# The _ne1_ python library and the _CoACH_ python class
-The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
-* The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See lab2 for examples of its use. Here is an example
+# How other currents are measured using C2F circuits
 
-```python       
-from ne1 import *
-c=Coach()
-c.open()
-c.setup_nfet()
-c.set_nfet_vs(0)
-c.set_nfet_vd(1)
-import numpy as np
-from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
-for vgn in np.linspace(.4,.6,10):
-    c.set_nfet_vg(vgn)
-    idn=c.measure_nfet_id()
-    print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
-p.close()
-``` 
+To measure very small current (in our case from 1 pA to 10 nA), a very widely used method is called current-to-frequency conversion. The output frequency $f$ can be expressed as a function of input current $I$:
+\begin{equation}
+f = \frac{I}{C \Delta U}
+\end{equation}
+where $C$ is a capacitance that is charged by the input current, and $\Delta U$ is difference of the reference voltages where the circuit resets. For more details please the C2F paper linked above.
+
+The C2F circuit is unidirectional for input current and expects a n-type current sink at its input. 
+
+To measure both signs (e.g. in the case of the transconductance amplifiers) we use two copies of the same circuit, one of them mirrored into the C2F.
+The current outputs are read out using C2F circuits that are arranged in a large bank of C2F circuits. The mon-
+itors are essentially neurons, and spike at a frequency that correlates with the input
+current. 
+
+The current-monitor bank comprises 16 cells, with a 7-way select current-multiplexer
+to output the 98 current output signals (the bulk of current outputs come from the array
+circuits). The full mapping of output current signals is shown in Table 8 of the [Chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing).
 
 
-Output
 
-    vgn=422.22mV: idn=41.26nA
-    vgn=444.44mV: idn=44.43nA
-    ...
-    vgn=600mV: idn=680.42nA
+For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) and the [Chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing).
+
+
+
+
+
+
 
 
