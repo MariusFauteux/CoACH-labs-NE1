@@ -84,13 +84,19 @@ class Coach():
     A wrapper for pyplane to make it easier to use in python notebooks.
 
     The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
+
+    There are also methods for setting up measuring the C2F output frequencies and for setting biases.
     """
 
     DEFAULT_USB_PORT = '/dev/ttyACM0'
     # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
 
     def __init__(self, logging_level=_LOGGING_LEVEL):
-        """ Make a new CoACH device
+        """ Make a new CoACH device. Coach() is a wrapper for pyplane to make it easier to use in python notebooks.
+
+            The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
+
+            There are also methods for setting up measuring the C2F output frequencies and for setting biases.
 
         :param logging_level: set the logging level, e.g. logging.DEBUG. Default is logging.INFO
         """
@@ -191,6 +197,7 @@ class Coach():
         return True
 
     def close(self):
+        """Closes the board. Deletes the pyplane.Plane() object. """        
         if not self.plane is None:
             log.info('closing device (deleting pyplane.Plane() object')
             del self.plane
@@ -343,7 +350,7 @@ class Coach():
             pyplane.AdcChannel.GO21_N)  # note here we measure the PFET current at its source
         return i
 
-    # NOTE diff pair (n type) NDP
+# NOTE diff pair (n type) NDP
     DPN_I1_C2F_CHANNEL = 0
     DPN_I2_C2F_CHANNEL = 1
 
@@ -384,7 +391,7 @@ class Coach():
     def set_bump_v2(self, v2):
         return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
 
-# NOTE n-type transamp (NTA) NTA
+# NOTE n-type transamp (NTA)
 
     NTA_I1_C2F_CHANNEL = 11 # Iplus channel for NTA with output clamped to 1V
     NTA_I2_C2F_CHANNEL = 12 # Iminus channel for NTA with output clamped to 1V
@@ -396,7 +403,7 @@ class Coach():
         self.check_open()
         self.setup_c2f()
 
-        # setup output rail-to-rail buffer
+        # setup output p-type rail-to-rail buffer
         self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
             pyplane.Coach.BiasAddress.RR_BIAS_P,
             pyplane.Coach.BiasType.P,
@@ -446,7 +453,7 @@ class Coach():
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
         return v
 
-# NOTE p-type transamp (PTA) PTA
+# NOTE p-type transamp (PTA)
 
     PTA_I1_C2F_CHANNEL = 13 # Iplus channel for PTA with output clamped to 1V
     PTA_I2_C2F_CHANNEL = 14 # Iminus channel for PTA with output clamped to 1V
@@ -458,7 +465,7 @@ class Coach():
         self.check_open()
         self.setup_c2f()
 
-        # setup output rail-to-rail buffer
+        # setup output p-type rail-to-rail buffer
         self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
             pyplane.Coach.BiasAddress.RR_BIAS_P,
             pyplane.Coach.BiasType.P,
