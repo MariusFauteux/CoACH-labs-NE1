@@ -245,6 +245,7 @@ class Coach():
     def setup_nfet(self):
         """ Setup the nfet for measurement"""
         self.check_open()
+        self.check_open()
         # configure muxes to measure NFET
         events = [pyplane.Coach.generate_aerc_event(
             pyplane.Coach.CurrentOutputSelect.SelectLine5,
@@ -260,21 +261,26 @@ class Coach():
 
         :return: the actual voltage set after DAC quantization
         """
+        self.check_open()
         self.plane.set_voltage(pyplane.DacChannel.AIN0, v)
         return self.plane.get_set_voltage(pyplane.DacChannel.AIN0)
 
     def set_nfet_vb(self, v):
         """ does nothing, since nfet bulk is always zero"""
+        if v!=0:
+            log.warning(f'The NFET bulk is ground by definition; you cannot set it to {v}V')
         pass  # does nothing, the bulk is always ground for nfets
         return 0
 
     def set_nfet_vs(self, v):
         """ set the nfet source voltage"""
+        self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO20, v)
         return v
 
     def set_nfet_vd(self, v):
         """ set the nfet drain voltage"""
+        self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO22, v)
         return v
 
@@ -283,6 +289,7 @@ class Coach():
 
         :return: the current in amps
         """
+        self.check_open()
         i = self.plane.read_current(pyplane.AdcChannel.GO22)
         return i
 
@@ -291,6 +298,7 @@ class Coach():
 
         :return: the current in amps
         """
+        self.check_open()
         i = self.plane.read_current(pyplane.AdcChannel.GO20_N)
         return i
 
@@ -314,21 +322,25 @@ class Coach():
 
         :return: the actual voltage set after DAC quantization
         """
+        self.check_open()
         v=self.plane.set_voltage(pyplane.DacChannel.AIN0, v)
         return v
 
     def set_pfet_vb(self, v):
         """ set the pfet bulk voltage"""
+        self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.AIN1, v)
         return v
 
     def set_pfet_vs(self, v):
         """ set the pfet source voltage"""
+        self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO23, v)
         return v
 
     def set_pfet_vd(self, v):
         """ set the pfet drain voltage"""
+        self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO21, v)
         return v
 
@@ -337,6 +349,7 @@ class Coach():
 
         :return: the current in amps
         """
+        self.check_open()
         i = self.plane.read_current(
             pyplane.AdcChannel.GO23)  # note here we measure the PFET current at its drain
         return i
@@ -346,6 +359,7 @@ class Coach():
 
         :return: the current in amps
         """
+        self.check_open()
         i = self.plane.read_current(
             pyplane.AdcChannel.GO21_N)  # note here we measure the PFET current at its source
         return i
@@ -365,9 +379,11 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
     def set_diffpair_n_v1(self, v1):
+        self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
     def set_diffpair_n_v2(self, v2):
+        self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
 
 # NOTE bump circuit BAB
@@ -386,9 +402,11 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
     def set_bump_v1(self, v1):
+        self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
 
     def set_bump_v2(self, v2):
+        self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
 
 # NOTE n-type transamp (NTA)
@@ -427,6 +445,7 @@ class Coach():
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
         """           
+        self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.NTA_VB_N,\
                          pyplane.Coach.BiasType.N,\
                             bias_coarse,int(fine_value))
@@ -438,6 +457,7 @@ class Coach():
 
         :param v1: volts 
         """
+        self.check_open()
         v= self.plane.set_voltage(pyplane.DacChannel.AIN3, v1)
         return v
 
@@ -446,10 +466,12 @@ class Coach():
 
         :param v2: volts
         """
+        self.check_open()
         v=self.plane.set_voltage(pyplane.DacChannel.AIN4, v2)
         return v
 
     def measure_nta_vout(self):
+        self.check_open()
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
         return v
 
@@ -489,6 +511,7 @@ class Coach():
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
         """           
+        self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.PTA_VB_N,\
                          pyplane.Coach.BiasType.P,\
                             bias_coarse,int(fine_value))
@@ -499,6 +522,7 @@ class Coach():
 
         :param v1: volts 
         """
+        self.check_open()
         v= self.plane.set_voltage(pyplane.DacChannel.AIN7, v1)
         return v
 
@@ -507,10 +531,12 @@ class Coach():
 
         :param v2: volts
         """
+        self.check_open()
         v=self.plane.set_voltage(pyplane.DacChannel.AIN8, v2)
         return v
 
     def measure_pta_vout(self):
+        self.check_open()
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
         return v
 
@@ -548,6 +574,7 @@ class Coach():
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
         """           
+        self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.WRT_VB_N,\
                          pyplane.Coach.BiasType.N,\
                             bias_coarse,int(fine_value))
@@ -558,6 +585,7 @@ class Coach():
 
         :param v1: volts 
         """
+        self.check_open()
         v= self.plane.set_voltage(pyplane.DacChannel.AIN7, v1)
         return v
 
@@ -566,11 +594,13 @@ class Coach():
 
         :param v2: volts
         """
+        self.check_open()
         v=self.plane.set_voltage(pyplane.DacChannel.AIN8, v2)
         return v
 
     def measure_wrt_vout(self):
         """Returns the WRT output voltage."""
+        self.check_open()
         v=self.plane.read_voltage(self.WRT_VOUT_ADC_CHANNEL)
         return v
 
@@ -578,6 +608,7 @@ class Coach():
 
     def setup_c2f(self):
                 # setup C2F
+        self.check_open()
         self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
             pyplane.Coach.BiasAddress.C2F_HYS_P,
             pyplane.Coach.BiasType.P,
@@ -609,6 +640,7 @@ class Coach():
         :param duration: how long to measure event rate for in seconds
         :return: 16 C2F frequencies in Hz
         """
+        self.check_open()
         c2f_calI1_temp = self.plane.read_c2f_output(0.1)
         return c2f_calI1_temp  # an array with 16 elements, the frequencies in Hz
 
