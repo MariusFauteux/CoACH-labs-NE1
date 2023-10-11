@@ -346,9 +346,9 @@ current.
 
 The current-monitor bank comprises 16 cells, with a 7-way select current-multiplexer
 to output the 98 current output signals (the bulk of current outputs come from the array
-circuits). The full mapping of output current signals is shown in Table 8 of the [Chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing).
+circuits). The full mapping of output current signals is shown in Table 8 of the [Chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing), and is copied below for reference:
 
-
+![C2F select and output Table](figs/Table8-C2F-addresses.png)
 
 For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) and the [Chip design report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing).
 
