@@ -32,14 +32,14 @@
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class).
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an **individual** copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .ipynb notebooks**).
+After you complete the lab, each student should upload an **individual** copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .ipynb notebooks**).
 If your TA has given you a group number then use it for the XX.
 
 ---
