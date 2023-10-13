@@ -19,6 +19,7 @@
       - [VM notes](#vm-notes)
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
+    - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
   - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
@@ -273,6 +274,33 @@ If you cannot open the CoACH board
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
 
+### WSL2 USB troubleshooting
+If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
+
+NOTE that the first device (10-2) is the the Teensy debugging endpoint. Use the one that appears as a COM port (here COM8).
+
+This is a powershell session output:
+```powershell
+Microsoft Windows [Version 10.0.19045.3570]
+(c) Microsoft Corporation. All rights reserved.
+
+>usbipd wsl list
+BUSID  VID:PID    DEVICE                                                        STATE
+10-2   0403:6014  USB Serial Converter                                          Not attached
+13-1   16c0:0483  USB Serial Device (COM8)                                      Not attached
+
+usbipd: warning: Unknown USB filter 'nxusbf' may be incompatible with this software; 'bind --force' may be required.
+
+>usbipd wsl attach --busid 13-1 # attach results in error state
+usbip: error: Attach Request for 13-1 failed - Device in error state
+
+usbipd: error: Failed to attach device with busid '13-1'.
+
+>usbipd bind --force --busid 13-1 # force the binding
+usbipd: info: Device with busid '13-1' was already shared.
+
+>usbipd wsl attach --busid 13-1 # suceeded here
+```
 ## The _ne1_ python library and the _CoACH_ python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
