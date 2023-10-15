@@ -864,7 +864,7 @@ class Coach():
         assert isinstance(bias_address,pyplane.pyplane.Coach.BiasAddress), f'bias_address "{bias_address}" is incorrect type, should be a pyplane.pyplane.Coach.BiasAddress'
         assert isinstance(bias_type,pyplane.pyplane.Coach.BiasType), f'bias_type "{bias_type}" should be a pyplane.pyplane.Coach.BiasType'
         assert isinstance(coarse_current,pyplane.pyplane.Coach.BiasGenMasterCurrent), f'coarse_current "{coarse_current}" should be a pyplane.pyplane.Coach.BiasGenMasterCurrent'
-        assert isinstance(fine_value,int) and (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value} should be int 0-255'
+        assert isinstance(fine_value,int) and (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value}" should be type(int) from 0-255; maybe you have to int() your argument?'
         
         if fine_value==0:
             log.warning(f'fine_value={fine_value} turns off bias current with undefined outcome')
