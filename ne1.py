@@ -7,6 +7,8 @@ import time
 import signal
 import pyplane
 from  engineering_notation import EngNumber as ef # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
+from warnings import deprecated
+
 
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
@@ -437,19 +439,17 @@ class Coach():
             pyplane.AdcChannel.GO21_N)  # note here we measure the PFET current at its source
         return i
 
-# NOTE diff pair (n type) NDP
+##################################################################### NOTE diff pair (n type) NDP
     DPN_I1_C2F_CHANNEL = 0
     DPN_I2_C2F_CHANNEL = 1
 
+    @deprecated('Use setup_ndp() instead')
     def setup_diffpair_n(self):
-        """ Sets up n-type diff pair
-
-        deprecated:: 
-            use setup_ndp() instead
-        """
+        """ Sets up n-type diff pair  """
 
         self.setup_ndp()
 
+    @deprecated('Use set_ndp_v1() instead')
     def set_diffpair_n_v1(self, v1):
         """ Sets NDP V1
 
@@ -461,6 +461,7 @@ class Coach():
         """
         return self.set_ndp_v1(v1)
 
+    @deprecated('Use set_ndp_v2() instead')
     def set_diffpair_n_v2(self, v2:float):
         """ Sets NDP V2
 
@@ -472,13 +473,14 @@ class Coach():
         """
         return self.set_ndp_v2(v2)
     
+    @deprecated('Use set_ndp_ib() instead')
     def set_diffpair_n_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
         """Sets the bias current of the NDP (n type diff pair).
         ::deprecated: use set_ndpXXX instead
         """           
         return self.set_ndp_ib(bias_coarse,fine_value)
     
-    ##### synonyms for NDP
+################################################################ NOTE synonyms for NDP
     def setup_ndp(self):
         """ Sets up n-type diff pair. """
         self.check_open()
