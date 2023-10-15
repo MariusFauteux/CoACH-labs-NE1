@@ -442,6 +442,45 @@ class Coach():
     DPN_I2_C2F_CHANNEL = 1
 
     def setup_diffpair_n(self):
+        """ Sets up n-type diff pair
+
+        deprecated:: 
+            use setup_ndp() instead
+        """
+
+        self.setup_ndp()
+
+    def set_diffpair_n_v1(self, v1):
+        """ Sets NDP V1
+
+        deprecated:: 
+        use set_ndp_v1() instead
+
+        :param v1: the voltage
+        :return: its quantized value
+        """
+        return self.set_ndp_v1(v1)
+
+    def set_diffpair_n_v2(self, v2:float):
+        """ Sets NDP V2
+
+        deprecated:: 
+                use set_ndp_v1() instead
+
+        :param v2: the voltage
+        :return: its quantized value
+        """
+        return self.set_ndp_v2(v2)
+    
+    def set_diffpair_n_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the NDP (n type diff pair).
+        ::deprecated: use set_ndpXXX instead
+        """           
+        return self.set_ndp_ib(bias_coarse,fine_value)
+    
+    ##### synonyms for NDP
+    def setup_ndp(self):
+        """ Sets up n-type diff pair. """
         self.check_open()
         self.setup_c2f()
 
@@ -451,14 +490,39 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_diffpair_n_v1(self, v1):
+    def set_ndp_v1(self, v1):
+        """ Sets NDP V1
+
+        :param v1: the voltage
+        :return: its quantized value
+        """
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
-    def set_diffpair_n_v2(self, v2):
+    def set_ndp_v2(self, v2):
+        """ Sets NDP V2
+
+        :param v2: the voltage
+        :return: its quantized value
+        """
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
+    
+    def set_ndp_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the NDP (n type diff pair).
 
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        """           
+        self.check_open()
+        ib=self.set_bias(pyplane.Coach.BiasAddress.NDP_VB_N,\
+                         pyplane.Coach.BiasType.N,\
+                            bias_coarse,int(fine_value))
+        return ib
+    
 # NOTE bump circuit BAB
     BAB_I1_C2F_CHANNEL = 5
     BAB_I2_C2F_CHANNEL = 6
@@ -864,10 +928,15 @@ class Coach():
         assert isinstance(bias_address,pyplane.pyplane.Coach.BiasAddress), f'bias_address "{bias_address}" is incorrect type, should be a pyplane.pyplane.Coach.BiasAddress'
         assert isinstance(bias_type,pyplane.pyplane.Coach.BiasType), f'bias_type "{bias_type}" should be a pyplane.pyplane.Coach.BiasType'
         assert isinstance(coarse_current,pyplane.pyplane.Coach.BiasGenMasterCurrent), f'coarse_current "{coarse_current}" should be a pyplane.pyplane.Coach.BiasGenMasterCurrent'
-        assert isinstance(fine_value,int) and (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value}" should be type(int) from 0-255; maybe you have to int() your argument?'
+        assert (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value}" should be from 0-255'
         
         if fine_value==0:
             log.warning(f'fine_value={fine_value} turns off bias current with undefined outcome')
+        if isinstance(fine_value, float) and not fine_value.is_integer():
+            old_fine_val=fine_value
+            fine_value=int(fine_value)
+            log.warning(f'the fine_value {old_fine_val} was truncated to {fine_value}')
+        fine_value=int(fine_value)
         self.check_open()
         log.debug(f'sending coach events')
         self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
