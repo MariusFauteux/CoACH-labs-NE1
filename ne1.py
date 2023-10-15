@@ -88,8 +88,9 @@ class Coach():
     There are also methods for setting up measuring the C2F output frequencies and for setting biases.
     """
 
-    DEFAULT_USB_PORT = '/dev/ttyACM0'
+    DEFAULT_USB_PORT = '/dev/ttyACM0' # the default USB port that Teensy appears on https://rfc1149.net/blog/2013/03/05/what-is-the-difference-between-devttyusbx-and-devttyacmx/
     # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
+    _FIRMWARE_VERSION_LATEST=(1,12,5) # the most recent firmware version. If board has different version user is warned
 
     def __init__(self, logging_level=_LOGGING_LEVEL):
         """ Make a new CoACH device. Coach() is a wrapper for pyplane to make it easier to use in python notebooks.
@@ -131,7 +132,9 @@ class Coach():
         try:
             log.debug(f'Trying to open {dev}')
             self.plane.open(dev)  # open the serial port
-            fw_version = self.plane.get_firmware_version()
+            fw_version = self.get_firmware_version()
+            if fw_version!=self._FIRMWARE_VERSION_LATEST:
+                log.warning(f'Board firmware version {fw_version} is not the latest firmware {self._FIRMWARE_VERSION_LATEST}; \n Please update firmware. See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
             if fw_version == (255, 255, 255):
                 raise TimeoutError(
                     f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
