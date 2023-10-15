@@ -88,8 +88,9 @@ class Coach():
     There are also methods for setting up measuring the C2F output frequencies and for setting biases.
     """
 
-    DEFAULT_USB_PORT = '/dev/ttyACM0'
+    DEFAULT_USB_PORT = '/dev/ttyACM0' # the default USB port that Teensy appears on https://rfc1149.net/blog/2013/03/05/what-is-the-difference-between-devttyusbx-and-devttyacmx/
     # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
+    _FIRMWARE_VERSION_LATEST=(1,12,5) # the most recent firmware version. If board has different version user is warned
 
     def __init__(self, logging_level=_LOGGING_LEVEL):
         """ Make a new CoACH device. Coach() is a wrapper for pyplane to make it easier to use in python notebooks.
@@ -127,11 +128,13 @@ class Coach():
         dev = self.find_coach() if usbport is None else usbport
         if dev is None:
             raise RuntimeError(
-                f'no CoACH found on USB bus or usbport is specified and it cannot be opened')
+                f'no CoACH found on USB bus or usbport is specified and it cannot be opened.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
         try:
             log.debug(f'Trying to open {dev}')
             self.plane.open(dev)  # open the serial port
-            fw_version = self.plane.get_firmware_version()
+            fw_version = self.get_firmware_version()
+            if fw_version!=self._FIRMWARE_VERSION_LATEST:
+                log.warning(f'Board firmware version {fw_version} is not the latest firmware {self._FIRMWARE_VERSION_LATEST}; \n Please update firmware. See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
             if fw_version == (255, 255, 255):
                 raise TimeoutError(
                     f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out')
@@ -140,7 +143,7 @@ class Coach():
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
                 self.open_flag = True
         except (RuntimeError, TimeoutError) as e:
-            log.warning(f'{dev} did not open; got {e}')
+            log.warning(f'{dev} did not open; got {e}.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
 
     def find_coach(self):
         """ Finds the CoACH board USB device if it is there.
@@ -301,8 +304,78 @@ class Coach():
         self.check_open()
         i = self.plane.read_current(pyplane.AdcChannel.GO20_N)
         return i
+    
+    ########################################################## NOTE NFET and PFET arrays (NFA and PFA)
 
-    # NOTE PFET
+    NFA_LENGTHS_UNIT_UM=0.18 # the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
+
+    def setup_nfa(self):
+        """Sets up the NFET array.  
+        
+        Set the common gate voltages with `set_nfa_vg()` and read
+        the drain currents with `measure_c2f_freqs()`. 
+        
+        The 16 C2F channels are the 16 FETs.
+        
+        The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
+        """
+        self.check_open()
+        self.setup_c2f()
+        import pyplane
+
+        # configure nfet array C2Fs
+        # they are on C2F select line 0
+        # the gate voltage input is on Select 2
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine0, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+
+    def set_nfa_vg(self,vgn):
+        """Sets the NFET array gate voltage
+
+        :param vgn: the gate voltage
+        :return: the quantized voltage
+        """
+        self.check_open()
+        return self.plane.set_voltage(pyplane.DacChannel.AIN1, vgn)
+
+
+    def setup_pfa(self):
+        """Sets up the PFET array.  
+        
+        Set the common gate voltages with `set_nfa_vg()` and read
+        the drain currents with `measure_c2f_freqs()`. 
+        
+        The 16 C2F channels are the 16 FETs.
+        
+        The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
+        """
+        self.check_open()
+        self.setup_c2f()
+        import pyplane
+
+        # configure pfet array C2Fs
+        # they are on C2F select line 1 (Table 8 of https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing)
+        # the gate voltage input is on Select 1 (Table 3 of chip_architecture.pdf https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing)
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine1, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)]) # TODO not checked yet
+
+    def set_pfa_vg(self,vgp):
+        """Sets the PFET array gate voltage
+
+        :param vgp: the gate voltage
+        :return: the quantized voltage
+        """
+        self.check_open()
+        return self.plane.set_voltage(pyplane.DacChannel.AIN2, vgp)  # TODO not checked 
+
+
+    ################################################################# NOTE PFET
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""

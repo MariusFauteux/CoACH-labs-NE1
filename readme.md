@@ -19,6 +19,7 @@
       - [VM notes](#vm-notes)
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
+    - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
   - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
@@ -32,14 +33,14 @@
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class).
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
 In the notebook you will have to include both your answers to the theoretical questions (in Markdown cells) 
 and the solutions (code, plots, analysis,...) to the exercises that require working with the chip.
 
-Afte you complete the lab, each student should upload an **individual** copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .ipynb notebooks**).
+After you complete the lab, each student should upload an **individual** copy of the notebook named with the students name (e.g. Lab1_Setup_GroupXX_Marilyn_Monroe.html) to the course dropbox for the week's exercise as either HTML of PDF (**please do not upload the .ipynb notebooks**).
 If your TA has given you a group number then use it for the XX.
 
 ---
@@ -147,7 +148,7 @@ Note the BUSID (here _13-1_), it is used to attach your device:
 ```
 (You only need the `--distribution <distro>` switch if you have mulitple distros installed.)
 
-If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to /dev/ttyUSB0:
+If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to **/dev/ttyACM0**:
 ```
 [   41.787769] usb 1-1: new high-speed USB device number 2 using vhci_hcd
 [   41.947787] usb 1-1: SetAddress Request (2) to port 0
@@ -162,9 +163,9 @@ If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd at
 You can use this command in your terminal to filter the dmesg output to just show the port
 ```bash
 echo -n "/dev/"; dmesg | grep tty|grep USB|rev|awk '{print $1}'|rev
-/dev/ttyUSB0
+/dev/ttyACM0
 ```
-Note that the device appears as _/dev/ttyUSB0_ here.
+Note that the device appears as _**/dev/ttyACM0**_ here. If you have incorrectly mapped through the FTDI interface, you will get _/dev/ttyUSB0_. Do not use this one!
 
 If everything is setup, then running `lsusb` in your Ubuntu terminal should show you the CoACH board (ID 16c0:0483) attached:
 ```bash
@@ -172,8 +173,6 @@ If everything is setup, then running `lsusb` in your Ubuntu terminal should show
 ...
 Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino Serial
 ```
-The CoACH board may appear on **/dev/ttyUSB0** (instead of _/dev/ttyACM0_ as it shows up in native Ubuntu).
-
 **This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
@@ -273,6 +272,33 @@ If you cannot open the CoACH board
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
 
+### WSL2 USB troubleshooting
+If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
+
+NOTE that the first device (10-2) is the the Teensy debugging endpoint. Use the one that appears as a COM port (here COM8).
+
+This is a powershell session output:
+```powershell
+Microsoft Windows [Version 10.0.19045.3570]
+(c) Microsoft Corporation. All rights reserved.
+
+>usbipd wsl list
+BUSID  VID:PID    DEVICE                                                        STATE
+10-2   0403:6014  USB Serial Converter                                          Not attached
+13-1   16c0:0483  USB Serial Device (COM8)                                      Not attached
+
+usbipd: warning: Unknown USB filter 'nxusbf' may be incompatible with this software; 'bind --force' may be required.
+
+>usbipd wsl attach --busid 13-1 # attach results in error state
+usbip: error: Attach Request for 13-1 failed - Device in error state
+
+usbipd: error: Failed to attach device with busid '13-1'.
+
+>usbipd bind --force --busid 13-1 # force the binding
+usbipd: info: Device with busid '13-1' was already shared.
+
+>usbipd wsl attach --busid 13-1 # suceeded here
+```
 ## The _ne1_ python library and the _CoACH_ python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
