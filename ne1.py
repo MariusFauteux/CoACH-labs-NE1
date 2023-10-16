@@ -7,6 +7,8 @@ import time
 import signal
 import pyplane
 from  engineering_notation import EngNumber as ef # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
+from deprecated import deprecated
+
 
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
@@ -305,7 +307,7 @@ class Coach():
         i = self.plane.read_current(pyplane.AdcChannel.GO20_N)
         return i
     
-    ########################################################## NOTE NFET and PFET arrays (NFA and PFA)
+########################################################## NOTE NFET and PFET arrays (NFA and PFA)
 
     NFA_LENGTHS_UNIT_UM=0.18 # the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
 
@@ -375,7 +377,7 @@ class Coach():
         return self.plane.set_voltage(pyplane.DacChannel.AIN2, vgp)  # TODO not checked 
 
 
-    ################################################################# NOTE PFET
+################################################################# NOTE PFET
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
@@ -437,11 +439,42 @@ class Coach():
             pyplane.AdcChannel.GO21_N)  # note here we measure the PFET current at its source
         return i
 
-# NOTE diff pair (n type) NDP
+##################################################################### NOTE diff pair (n type) NDP
     DPN_I1_C2F_CHANNEL = 0
     DPN_I2_C2F_CHANNEL = 1
 
+    @deprecated('Use setup_dpn() instead')
     def setup_diffpair_n(self):
+        """ Sets up n-type diff pair  """
+
+        self.setup_dpn()
+
+    @deprecated('Use set_dpn_v1() instead')
+    def set_diffpair_n_v1(self, v1):
+        """ Sets NDP V1
+
+        :param v1: the voltage
+        :return: its quantized value
+        """
+        return self.set_dpn_v1(v1)
+
+    @deprecated('Use set_dpn_v2() instead')
+    def set_diffpair_n_v2(self, v2:float):
+        """ Sets NDP V2
+
+        :param v2: the voltage
+        :return: its quantized value
+        """
+        return self.set_dpn_v2(v2)
+    
+    @deprecated('Use set_dpn_ib() instead')
+    def set_diffpair_n_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the NDP (n type diff pair). """           
+        return self.set_dpn_ib(bias_coarse,fine_value)
+    
+################################################################ NOTE synonyms for NDP
+    def setup_dpn(self):
+        """ Sets up n-type diff pair. """
         self.check_open()
         self.setup_c2f()
 
@@ -451,20 +484,45 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_diffpair_n_v1(self, v1):
+    def set_dpn_v1(self, v1):
+        """ Sets NDP V1
+
+        :param v1: the voltage
+        :return: its quantized value
+        """
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
-    def set_diffpair_n_v2(self, v2):
+    def set_dpn_v2(self, v2):
+        """ Sets NDP V2
+
+        :param v2: the voltage
+        :return: its quantized value
+        """
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
+    
+    def set_dpn_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+        """Sets the bias current of the NDP (n type diff pair).
 
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        """           
+        self.check_open()
+        ib=self.set_bias(pyplane.Coach.BiasAddress.NDP_VB_N,\
+                         pyplane.Coach.BiasType.N,\
+                            bias_coarse,int(fine_value))
+        return ib
+    
 # NOTE bump circuit BAB
     BAB_I1_C2F_CHANNEL = 5
     BAB_I2_C2F_CHANNEL = 6
     BAB_IOUT_C2F_CHANNEL = 7
 
-    def setup_bump_antibump(self):
+    def setup_bab(self):
         self.check_open()
         self.setup_c2f()
 
@@ -474,13 +532,31 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_bump_v1(self, v1):
+    def set_bab_v1(self, v1):
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
 
-    def set_bump_v2(self, v2):
+    def set_bab_v2(self, v2):
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
+    
+    def set_bab_ib(self,coarse_current_bab:pyplane.Coach.BiasGenMasterCurrent, fine_current_bab):
+        """Sets the bias current of the BAB bump-antibump circuit. 
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        :return: the bias current.
+            This function accounts for the W/L ratio of BAB bias FET.
+        """           
+        w_bab=3 # the Ib FET in BAB has W/L ratio of 3 compared the W/L ratio of the bias circuit. Its bias current will be larger than the returned bias current by approximately this ratio
+        Ib_bab = w_bab*self.set_bias(\
+            pyplane.Coach.BiasAddress.BAB_VB_N, \
+            pyplane.Coach.BiasType.N, \
+            coarse_current=coarse_current_bab, fine_value=fine_current_bab)
+        return Ib_bab
 
 # NOTE n-type transamp (NTA)
 
@@ -509,7 +585,7 @@ class Coach():
         
         log.debug('setup NTA')
 
-    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value:int):
         """Sets the bias current of the NTA.
 
         :param bias_coarse: A coarse value of current.
@@ -517,6 +593,7 @@ class Coach():
             See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
+        :return: the bias current.
         """           
         self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.NTA_VB_N,\
@@ -583,6 +660,7 @@ class Coach():
             See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
+        :return: the bias current.
         """           
         self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.PTA_VB_N,\
@@ -864,10 +942,15 @@ class Coach():
         assert isinstance(bias_address,pyplane.pyplane.Coach.BiasAddress), f'bias_address "{bias_address}" is incorrect type, should be a pyplane.pyplane.Coach.BiasAddress'
         assert isinstance(bias_type,pyplane.pyplane.Coach.BiasType), f'bias_type "{bias_type}" should be a pyplane.pyplane.Coach.BiasType'
         assert isinstance(coarse_current,pyplane.pyplane.Coach.BiasGenMasterCurrent), f'coarse_current "{coarse_current}" should be a pyplane.pyplane.Coach.BiasGenMasterCurrent'
-        assert isinstance(fine_value,int) and (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value} should be int 0-255'
+        assert (fine_value>=0) and (fine_value<=255), f'The fine value "{fine_value}" should be from 0-255'
         
         if fine_value==0:
             log.warning(f'fine_value={fine_value} turns off bias current with undefined outcome')
+        if isinstance(fine_value, float) and not fine_value.is_integer():
+            old_fine_val=fine_value
+            fine_value=int(fine_value)
+            log.warning(f'the fine_value {old_fine_val} was truncated to {fine_value}')
+        fine_value=int(fine_value)
         self.check_open()
         log.debug(f'sending coach events')
         self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(

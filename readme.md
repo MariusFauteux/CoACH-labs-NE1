@@ -173,6 +173,14 @@ If everything is setup, then running `lsusb` in your Ubuntu terminal should show
 ...
 Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino Serial
 ```
+
+* There is a handy vscode extension Name: USBIP Connect
+Id: thecreativedodo.usbip-connect
+Description: Simple way to attached USB device to WSL using usbipd
+Version: 0.2.0
+Publisher: thecreativedodo
+VS Marketplace Link: https://marketplace.visualstudio.com/items?itemName=thecreativedodo.usbip-connect
+
 **This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
