@@ -81,21 +81,6 @@ log = get_logger()
 #         del frame
 
 
-def coachevents_to_timestamps_addresses(es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray]:
-    """ Converts list of CoachOutputEvent to tuple (timestamp, addresses).
-    The timestamps are in seconds.
-    """
-    print(f'Number of events returned: {len(es)}')
-    # print('Timestamp\t\tAddress')
-    timestamps=[]
-    addresses=[]
-    for e in es:
-        # print(f'{e.timestamp}\t\t{e.address}')
-        timestamps.append(e.timestamp/1024.) # convert the int timestamp (in 1.024ms units) to seconds
-        addresses.append(e.address)
-    timestamps=np.array(timestamps)
-    addresses=np.array(addresses)
-    return timestamps,addresses
 
 
 class Coach():
@@ -235,7 +220,8 @@ class Coach():
         if not self.plane is None:
             log.info('closing device (deleting pyplane.Plane() object')
             del self.plane
-        self.plane = None
+            time.sleep(.5) # to give time for cleanup
+        self.plane=None
 
     def check_open(self) -> None:
         """ Checks if open and opens if not. """
@@ -487,7 +473,7 @@ class Coach():
 
     @deprecated('Use set_dpn_v1() instead')
     def set_diffpair_n_v1(self, v1):
-        """ Sets NDP V1
+        """ Sets DPN V1
 
         :param v1: the voltage
         :return: its quantized value
@@ -970,6 +956,8 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.NoneSelected,
             pyplane.Coach.SynapseSelect.NoneSelected, 320)])
 
+        log.info('sleeping 5 seconds for DVS to settle')
+        time.sleep(5)
         log.info('setup DVS pixel')
 
     def setup_dvs_biases(self) -> None:
@@ -978,23 +966,20 @@ class Coach():
         ipr=self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
                       pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)  # bias PR strongly
         isf=self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I460pA, 255)  # lowpass filter output with source follower
+                      pyplane.Coach.BiasGenMasterCurrent.I30nA, 64)  # lowpass filter output with source follower
 
         # Cascode
         icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.N,
-                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 63)  # bias cascode hard to make sure it is working
+                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 128)  # bias cascode hard to make sure it is working
 
         # change amplifier, ON and OFF thresholds
-        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 50)
-        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I30nA, 100)
-        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 25)
+        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 64)
+        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 110)
+        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 40)
 
         # refractory period
         irefr=self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I460pA, 127)
+                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 5)
         
         print('bias\t\t\tcurrent(A)')
         def printi(a,b):
@@ -1013,6 +998,25 @@ class Coach():
         """
         self.check_open()
         self.plane.set_led_intensity(intensity)
+
+    def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
+        """ After a call to `request_events(t)`, `read_dvs_events` returns the timestamps of ON and OFF events.
+        
+        :param coach_events_list: the list of CoachOutputEvent returned by `read_events()`
+        :return (on_timestamps, off_timestamps)
+            Each of them is a 1d float numpy array of event timestamps in seconds.
+
+        NOTE that addresses that are not DVS addresses are filtered out! 
+        There could be other neuron circuits that generate events, and if these dominate the output,
+        then there could be problems with overruns.
+        
+        """
+        timestamps,addresses=self.coachevents_to_timestamps_addresses(coach_events_list)
+        on_timestamps=timestamps[addresses==Coach.DVS_ON_ADDRESS]
+        off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
+        if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
+            log.warning(f' #on ({n_on}) + # off ({n_off}) != n_tot ({n_tot}) - filtered out events')
+        return on_timestamps,off_timestamps
 
 # NOTE AHN (axon hillock circuit)
 
@@ -1065,6 +1069,7 @@ class Coach():
                 The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
         """
         events = self.plane.read_events()
+        log.debug(f'read_events() got {len(events)} events')
         return events
 
     def capture_events(self, t: float) -> list[pyplane.CoachOutputEvent]:
@@ -1082,6 +1087,27 @@ class Coach():
         self.request_events(t)
         time.sleep(t)
         return self.read_events()
+    
+    def coachevents_to_timestamps_addresses(self, es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray,np.ndarray]:
+        """ Converts list of CoachOutputEvent to tuple (`timestamp`, `addresses`).
+        :param es: list of CoachOutputEvent
+        :return: (timestamps,addresses)
+            The timestamps are in seconds. 
+            `timesamps` and `addresses` are np.ndarray 1d arrays.
+
+        """
+        print(f'Number of events returned: {len(es)}')
+        # print('Timestamp\t\tAddress')
+        timestamps=[]
+        addresses=[]
+        for e in es:
+            # print(f'{e.timestamp}\t\t{e.address}')
+            timestamps.append(float(e.timestamp)/1024.) # convert the int timestamp (in 1.024ms units) to seconds
+            addresses.append(int(e.address))
+        timestamps=np.array(timestamps)
+        addresses=np.array(addresses)
+        return timestamps,addresses
+
 
 
 # NOTE C2F
@@ -1385,3 +1411,113 @@ def yes_or_no_or_always(question, default='y', timeout=None):
             return no.lower()
         elif reply[0].lower() == 'a':
             return always.lower()
+
+
+import numpy as np
+import atexit
+from engineering_notation import EngNumber  as ef  # only from pip
+from matplotlib import pyplot as plt
+import numpy as np
+
+
+timers = {}
+times = {}
+class Timer:
+    def __init__(self, timer_name='', delay=None, show_hist=False, numpy_file=None):
+        """ Make a Timer() in a _with_ statement for a block of code.
+        The timer is started when the block is entered and stopped when exited.
+        The Timer _must_ be used in a with statement.
+
+        :param timer_name: the str by which this timer is repeatedly called and which it is named when summary is printed on exit
+        :param delay: set this to a value to simply accumulate this externally determined interval
+        :param show_hist: whether to plot a histogram with pyplot
+        :param numpy_file: optional numpy file path
+        """
+        self.timer_name = timer_name
+        self.show_hist = show_hist
+        self.numpy_file = numpy_file
+        self.delay=delay
+
+        if self.timer_name not in timers.keys():
+            timers[self.timer_name] = self
+        if self.timer_name not in times.keys():
+            times[self.timer_name]=[]
+
+    def __enter__(self):
+        if self.delay is None:
+            self.start = time.time()
+        return self
+
+    def __exit__(self, *args):
+        if self.delay is None:
+            self.end = time.time()
+            self.interval = self.end - self.start  # measured in seconds
+        else:
+            self.interval=self.delay
+        times[self.timer_name].append(self.interval)
+
+    def print_timing_info(self, logger=None):
+        """ Prints the timing information accumulated for this Timer
+
+        :param logger: write to the supplied logger, otherwise use the built-in logger
+        """
+        if len(times)==0:
+            log.error(f'Timer {self.timer_name} has no statistics; was it used without a "with" statement?')
+            return
+        a = np.array(times[self.timer_name])
+        timing_mean = np.mean(a) # todo use built in print method for timer
+        timing_std = np.std(a)
+        timing_median = np.median(a)
+        timing_min = np.min(a)
+        timing_max = np.max(a)
+        s='{} n={}: {}s +/- {}s (median {}s, min {}s max {}s)'.format(self.timer_name, len(a),
+                                                                      ef(timing_mean), ef(timing_std),
+                                                                      ef(timing_median), ef(timing_min),
+                                                                      ef(timing_max))
+
+        if logger is not None:
+            logger.info(s)
+        else:
+            log.info(s)
+
+def print_timing_info():
+    for k,v in times.items():  # k is the name, v is the list of times
+        a = np.array(v)
+        timing_mean = np.mean(a)
+        timing_std = np.std(a)
+        timing_median = np.median(a)
+        timing_min = np.min(a)
+        timing_max = np.max(a)
+        log.info('== Timing statistics from all Timer ==\n{} n={}: {}s +/- {}s (median {}s, min {}s max {}s)'.format(k, len(a),
+                                                                          ef(timing_mean), ef(timing_std),
+                                                                          ef(timing_median), ef(timing_min),
+                                                                          ef(timing_max)))
+        if timers[k].numpy_file is not None:
+            try:
+                log.info(f'saving timing data for {k} in numpy file {timers[k].numpy_file}')
+                log.info('there are {} times'.format(len(a)))
+                np.save(timers[k].numpy_file, a)
+            except Exception as e:
+                log.error(f'could not save numpy file {timers[k].numpy_file}; caught {e}')
+
+        if timers[k].show_hist:
+
+            def plot_loghist(x, bins):
+                hist, bins = np.histogram(x, bins=bins) # histogram x linearly
+                if len(bins)<2 or bins[0]<=0:
+                    log.error(f'cannot plot histogram since bins={bins}')
+                    return
+                logbins = np.logspace(np.log10(bins[0]), np.log10(bins[-1]), len(bins)) # use resulting bin ends to get log bins
+                plt.hist(x, bins=logbins) # now again histogram x, but with the log-spaced bins, and plot this histogram
+                plt.xscale('log')
+
+            dt = np.clip(a,1e-6, None)
+            # logbins = np.logspace(np.log10(bins[0]), np.log10(bins[-1]), len(bins))
+            try:
+                plot_loghist(dt,bins=100)
+                plt.xlabel('interval[ms]')
+                plt.ylabel('frequency')
+                plt.title(k)
+                plt.show()
+            except Exception as e:
+                log.error(f'could not plot histogram: got {e}')

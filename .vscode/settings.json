@@ -19,7 +19,7 @@
     ],
     // "python.analysis.logLevel": "Trace",
     "python.testing.pytestArgs": [
-        "test","--capture=no"
+        "test"
     ],
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,

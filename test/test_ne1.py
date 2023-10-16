@@ -17,29 +17,29 @@ from tqdm import tqdm
 
 @pytest.mark.serial  #https://github.com/pytest-dev/pytest-xdist/issues/84
 def test_open_close():
-    p=Coach(logging_level=logging.DEBUG) # NOTE change to INFO to reduce clutter - create a Coach object called p; you will use it to talk to class chip, change to logging.DEBUG for troubleshooting
-    p.open()
-    p.close()
+    coach=Coach(logging_level=logging.DEBUG) # NOTE change to INFO to reduce clutter - create a Coach object called p; you will use it to talk to class chip, change to logging.DEBUG for troubleshooting
+    coach.open()
+    coach.close()
 
 @pytest.mark.serial
 def test_dac_and_current_adc():
-    c=Coach(logging_level=logging.DEBUG)
+    coach=Coach(logging_level=logging.DEBUG)
     # c.find_coach()
-    c.open()
-    c.close()
+    coach.open()
+    coach.close()
 
-    c.open()
-    c.setup_nfet()
-    c.set_nfet_vs(0)
-    c.set_nfet_vd(1)
+    coach.open()
+    coach.setup_nfet()
+    coach.set_nfet_vs(0)
+    coach.set_nfet_vd(1)
     import numpy as np
     from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
     for vgn in np.linspace(.4,.6,10):
-        vgn_set=c.set_nfet_vg(vgn) # set gate voltage and get the quantized value
-        idn=c.measure_nfet_id() # measure drain current
-        isn=c.measure_nfet_is() # measure source current
+        vgn_set=coach.set_nfet_vg(vgn) # set gate voltage and get the quantized value
+        idn=coach.measure_nfet_id() # measure drain current
+        isn=coach.measure_nfet_is() # measure source current
         print(f'vgn={ef(vgn_set)}V: idn={ef(idn)}A isn={ef(isn)}A')
-    c.close() # release hooks, probably not needed
+    coach.close() # release hooks, probably not needed
 
 @pytest.mark.serial
 def test_nta():
@@ -47,76 +47,201 @@ def test_nta():
     import pyplane
     import logging
 
-    c=Coach(logging_level=logging.DEBUG)
+    coach=Coach(logging_level=logging.DEBUG)
     # c.find_coach()
     # c.open()
-    c.setup_nta()
+    coach.setup_nta()
     print(type(pyplane.Coach.BiasAddress.NTA_VB_N))
-    c.set_bias(pyplane.Coach.BiasAddress.NDP_VB_N,
+    coach.set_bias(pyplane.Coach.BiasAddress.NDP_VB_N,
             pyplane.Coach.BiasType.N,
             pyplane.Coach.BiasGenMasterCurrent.I30nA,
             30)
-    c.set_nta_v1(.8)
-    c.set_nta_v2(.8)
-    c.measure_nta_vout()
-
-
+    coach.set_nta_v1(.8)
+    coach.set_nta_v2(.8)
+    coach.measure_nta_vout()
 
 @pytest.mark.serial
-def test_dvs():
-    """ Modulates the PR bias to generate events"""
-    p=Coach(logging_level=logging.INFO)
+def test_dvs_turn_off_pr():
+    """ Modulates the SF bias to generate events, biases DVS to really hold its output constant"""
+    coach=Coach(logging_level=logging.DEBUG)
     try:
-        p.open()
-        p.reset_soft()
-        p.disable_all_aer_event_sources()
-        p.setup_dvs()
-        t=1
-        dt=.01
+        coach.open()
+        coach.setup_dvs()
+        # override default PR biases
+        
+        # turn off cascode bias to force PR output high
+        coach.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N,pyplane.Coach.BiasType.N,pyplane.Coach.BiasGenMasterCurrent.I60pA,00)
+        print('turned off cascode bias, sleeping for 1s to settle output')
+        time.sleep(1)
+        
+        t=8
+        dt=0.1 # max update rate is about 20Hz, so take 10Hz
         ts=np.arange(0,t,dt)
-        cycles=3
-        prb_dc=128
-        prb_ac=59
+        cycles=2
+        prb_dc=128.
+        prb_ac=100.
+        contrast=float(prb_dc+prb_ac)/float(prb_dc-prb_ac)
+        log.info(f'Isf contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
         fine_values=prb_dc+prb_ac*np.sin(cycles*2*np.pi*ts/t)
-        # es=p.capture_events(t) # max is 64 (64k ms)
-        p.request_events(t)
-        for fine_value in tqdm(fine_values):
-            p.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
+        coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
+        # coach.request_events(1) # flush events
+        # time.sleep(1)
+        # es=coach.read_events(1) # finish flushing events, stop collecting events
+        coach.request_events(t) # now start AER again and collect for t seconds
+        for fine_value in tqdm(fine_values,mininterval=5):
+            coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
             time.sleep(dt)
-        es=p.read_events()
-        assert len(es)>0, 'DVS did not return any events'
-        timestamps,addresses=coachevents_to_timestamps_addresses(es)
-        plt.plot(ts,fine_values,'-',timestamps,addresses,'x')
+        es=coach.read_events() # read collected events
+        # assert len(es)>0, 'Coach did not return any events'
+        if (n:=len(es))==0: 
+            print('Coach did not return any events')
+            return
+        
+        print(f'Coach returned {n} events')
+        timestamps,addresses=coach.coachevents_to_timestamps_addresses(es)
+        
+        on_ts,off_ts=coach.filter_dvs_events(es)
+        on_vals=+1*np.ones_like(on_ts)
+        off_vals=-1*np.ones_like(off_ts)
+
+        plt.subplot(2,1,1)
+        plt.plot(ts,fine_values,'x-')
         plt.xlabel('time (s)')
-        plt.ylabel('address')
+        plt.ylabel('I_sf fine value')
+        plt.ylim(bottom=0) # show absolute values to see contrast
+        plt.subplot(2,1,2)
+        
+        plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
+        plt.xlabel('time (s)')
+        plt.ylabel('addresses and ON/OFF events')
+        plt.legend(['address','ON','OFF'])
         plt.title('DVS pixel events (Close plot to continue)')
         plt.show()
 
     finally:
-        p.close()
+        coach.close()
+
+
+
+@pytest.mark.serial
+def test_dvs_no_bias_wiggle():
+    """ Modulates the set SF but don't wiggle, see if it makes events"""
+    coach=Coach(logging_level=logging.INFO)
+    try:
+        coach.open()
+        coach.setup_dvs()
+        t=16
+        dt=0.1 # max update rate is about 20Hz, so take 10Hz
+        ts=np.arange(0,t,dt)
+        cycles=2
+        prb_dc=128.
+        prb_ac=0.
+        contrast=float(prb_dc+prb_ac)/float(prb_dc-prb_ac)
+        log.info(f'Isf contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
+        fine_values=prb_dc+prb_ac*np.sin(cycles*2*np.pi*ts/t)
+        # es=p.capture_events(t) # max is 64 (64k ms)
+        # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
+        # time.sleep(1)
+        coach.request_events(t)
+        for fine_value in tqdm(fine_values,mininterval=5):
+            # don't move bias
+            # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
+            time.sleep(dt)
+        es=coach.read_events()
+        assert len(es)>0, 'Coach did not return any events'
+        timestamps,addresses=coach.coachevents_to_timestamps_addresses(es)
+        
+        on_ts,off_ts=coach.filter_dvs_events(es)
+        on_vals=+1*np.ones_like(on_ts)
+        off_vals=-1*np.ones_like(off_ts)
+
+        plt.subplot(2,1,1)
+        plt.plot(ts,fine_values,'x-')
+        plt.xlabel('time (s)')
+        plt.ylabel('I_sf fine value')
+        plt.ylim(bottom=0) # show absolute values to see contrast
+        plt.subplot(2,1,2)
+        
+        plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
+        plt.xlabel('time (s)')
+        plt.ylabel('addresses and ON/OFF events')
+        plt.legend(['address','ON','OFF'])
+        plt.title('DVS pixel events (Close plot to continue)')
+        plt.show()
+
+    finally:
+        coach.close()
+
+@pytest.mark.serial
+def test_dvs_bias_loading_but_no_change():
+    """ Reloads the same SF bias to generate coupling events"""
+    coach=Coach(logging_level=logging.INFO)
+    try:
+        coach.open()
+        coach.setup_dvs()
+        t=16
+        dt=0.1 # max update rate is about 20Hz, so take 10Hz
+        ts=np.arange(0,t,dt)
+        cycles=2
+        prb_dc=128.
+        prb_ac=0.
+        contrast=float(prb_dc+prb_ac)/float(prb_dc-prb_ac)
+        log.info(f'Isf contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
+        fine_values=prb_dc+prb_ac*np.sin(cycles*2*np.pi*ts/t)
+        # es=p.capture_events(t) # max is 64 (64k ms)
+        coach.request_events(t)
+        coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
+        time.sleep(1)
+        for fine_value in tqdm(fine_values,mininterval=5):
+            coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
+            time.sleep(dt)
+        es=coach.read_events()
+        assert len(es)>0, 'Coach did not return any events'
+        timestamps,addresses=coach.coachevents_to_timestamps_addresses(es)
+        
+        on_ts,off_ts=coach.filter_dvs_events(es)
+        on_vals=+1*np.ones_like(on_ts)
+        off_vals=-1*np.ones_like(off_ts)
+
+        plt.subplot(2,1,1)
+        plt.plot(ts,fine_values,'x-')
+        plt.xlabel('time (s)')
+        plt.ylabel('I_sf fine value')
+        plt.ylim(bottom=0) # show absolute values to see contrast
+        plt.subplot(2,1,2)
+        
+        plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
+        plt.xlabel('time (s)')
+        plt.ylabel('addresses and ON/OFF events')
+        plt.legend(['address','ON','OFF'])
+        plt.title('DVS pixel events (Close plot to continue)')
+        plt.show()
+
+    finally:
+        coach.close()
 
 @pytest.mark.serial
 def test_ahn(): # axon hillock test
     ### NOTE you must be running a DISPLAY (e.g. Xserver) for the pyplot window to show
     ## you must close the window to continue test
-    p=Coach(logging_level=logging.DEBUG)
+    coach=Coach(logging_level=logging.DEBUG)
     try:
-        p.open()
-        p.reset_soft()
-        p.disable_all_aer_event_sources()
-        p.setup_ahn()
+        coach.open()
+        coach.reset_soft()
+        coach.disable_all_aer_event_sources()
+        coach.setup_ahn()
         t=5
         dt=.01
         # es=p.capture_events(5) # max is 64 (64k ms) # should make about 2-3 spikes
-        p.request_events(t)
+        coach.request_events(t)
         ts=np.arange(0,t,dt)
         vms=[]
         for t in tqdm(ts):
-            vms.append(p.read_ahn_vout())
+            vms.append(coach.read_ahn_vout())
             time.sleep(dt)
         vms=np.array(vms)
-        es=p.read_events()
-        timestamps, addresses = coachevents_to_timestamps_addresses(es)
+        es=coach.read_events()
+        timestamps, addresses = coach.coachevents_to_timestamps_addresses(es)
         plt.subplot(2,1,1)
         plt.plot(ts,vms)
         plt.xlabel('time (s)')
@@ -129,7 +254,7 @@ def test_ahn(): # axon hillock test
         plt.show()
         assert len(es)>0, 'AHN (axon hillock) did not return any events'
     finally:
-        p.close()
+        coach.close()
 
 
 

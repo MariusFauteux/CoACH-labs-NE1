@@ -9,3 +9,5 @@ pyudev # for USB device operations https://pyudev.readthedocs.io/en/latest/#
 tqdm # iterator progress bars https://github.com/tqdm/tqdm
 Deprecated # to mark some functions in ne1 as not to be used in future https://pypi.org/project/Deprecated/
 pytest # to run automatic tests
+ipykernel # for notebooks
+jupyter # for lab notebookss
