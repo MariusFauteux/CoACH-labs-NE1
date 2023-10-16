@@ -359,6 +359,8 @@ currents that are sunk or sourced to the classchip.)
 
 The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
 
+The INA2331 voltage gain is _G = 5 + (5R2/R1)_ where _R2_=190k and _R1_=10k. Therefore its gain is _G=5+5*(19)=100_ V/V. That way, a 1uA current across the 33kOhm resistor multiplies the 33mV voltage to 33mV*100=3.3V, which is the power supply of the INA2331. That is why the limit of current in high gain configuration is 1uA.
+
 The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/usb_packets.h).
 * For the NFET/PFET ADC, 
   * **Low gain,high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100uA.
