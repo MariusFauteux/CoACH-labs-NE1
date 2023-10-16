@@ -1,6 +1,5 @@
 # Table of Contents
 
-* [..ne1\_test](#..ne1_test)
 * [..ne1](#..ne1)
   * [CustomFormatter](#..ne1.CustomFormatter)
     * [grey](#..ne1.CustomFormatter.grey)
@@ -9,6 +8,7 @@
     * [red](#..ne1.CustomFormatter.red)
   * [get\_logger](#..ne1.get_logger)
   * [Coach](#..ne1.Coach)
+    * [DEFAULT\_USB\_PORT](#..ne1.Coach.DEFAULT_USB_PORT)
     * [\_\_init\_\_](#..ne1.Coach.__init__)
     * [\_\_del\_\_](#..ne1.Coach.__del__)
     * [open](#..ne1.Coach.open)
@@ -28,6 +28,11 @@
     * [set\_nfet\_vd](#..ne1.Coach.set_nfet_vd)
     * [measure\_nfet\_id](#..ne1.Coach.measure_nfet_id)
     * [measure\_nfet\_is](#..ne1.Coach.measure_nfet_is)
+    * [NFA\_LENGTHS\_UNIT\_UM](#..ne1.Coach.NFA_LENGTHS_UNIT_UM)
+    * [setup\_nfa](#..ne1.Coach.setup_nfa)
+    * [set\_nfa\_vg](#..ne1.Coach.set_nfa_vg)
+    * [setup\_pfa](#..ne1.Coach.setup_pfa)
+    * [set\_pfa\_vg](#..ne1.Coach.set_pfa_vg)
     * [setup\_pfet](#..ne1.Coach.setup_pfet)
     * [set\_pfet\_vg](#..ne1.Coach.set_pfet_vg)
     * [set\_pfet\_vb](#..ne1.Coach.set_pfet_vb)
@@ -35,6 +40,15 @@
     * [set\_pfet\_vd](#..ne1.Coach.set_pfet_vd)
     * [measure\_pfet\_id](#..ne1.Coach.measure_pfet_id)
     * [measure\_pfet\_is](#..ne1.Coach.measure_pfet_is)
+    * [setup\_diffpair\_n](#..ne1.Coach.setup_diffpair_n)
+    * [set\_diffpair\_n\_v1](#..ne1.Coach.set_diffpair_n_v1)
+    * [set\_diffpair\_n\_v2](#..ne1.Coach.set_diffpair_n_v2)
+    * [set\_diffpair\_n\_ib](#..ne1.Coach.set_diffpair_n_ib)
+    * [setup\_dpn](#..ne1.Coach.setup_dpn)
+    * [set\_dpn\_v1](#..ne1.Coach.set_dpn_v1)
+    * [set\_dpn\_v2](#..ne1.Coach.set_dpn_v2)
+    * [set\_dpn\_ib](#..ne1.Coach.set_dpn_ib)
+    * [set\_bab\_ib](#..ne1.Coach.set_bab_ib)
     * [NTA\_I1\_C2F\_CHANNEL](#..ne1.Coach.NTA_I1_C2F_CHANNEL)
     * [NTA\_I2\_C2F\_CHANNEL](#..ne1.Coach.NTA_I2_C2F_CHANNEL)
     * [NTA\_VOUT\_ADC\_CHANNEL](#..ne1.Coach.NTA_VOUT_ADC_CHANNEL)
@@ -59,10 +73,7 @@
     * [set\_bias](#..ne1.Coach.set_bias)
   * [input\_with\_timeout](#..ne1.input_with_timeout)
   * [yes\_or\_no\_or\_always](#..ne1.yes_or_no_or_always)
-
-<a id="..ne1_test"></a>
-
-# ..ne1\_test
+* [..ne1\_test](#..ne1_test)
 
 <a id="..ne1"></a>
 
@@ -129,6 +140,12 @@ A wrapper for pyplane to make it easier to use in python notebooks.
 The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
 
 There are also methods for setting up measuring the C2F output frequencies and for setting biases.
+
+<a id="..ne1.Coach.DEFAULT_USB_PORT"></a>
+
+#### DEFAULT\_USB\_PORT
+
+the default USB port that Teensy appears on https://rfc1149.net/blog/2013/03/05/what-is-the-difference-between-devttyusbx-and-devttyacmx/
 
 <a id="..ne1.Coach.__init__"></a>
 
@@ -360,6 +377,82 @@ measure the nfet source current and return it
 
 the current in amps
 
+<a id="..ne1.Coach.NFA_LENGTHS_UNIT_UM"></a>
+
+#### NFA\_LENGTHS\_UNIT\_UM
+
+the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
+
+<a id="..ne1.Coach.setup_nfa"></a>
+
+#### setup\_nfa
+
+```python
+def setup_nfa()
+```
+
+Sets up the NFET array.
+
+Set the common gate voltages with `set_nfa_vg()` and read
+the drain currents with `measure_c2f_freqs()`. 
+
+The 16 C2F channels are the 16 FETs.
+
+The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
+
+<a id="..ne1.Coach.set_nfa_vg"></a>
+
+#### set\_nfa\_vg
+
+```python
+def set_nfa_vg(vgn)
+```
+
+Sets the NFET array gate voltage
+
+**Arguments**:
+
+- `vgn`: the gate voltage
+
+**Returns**:
+
+the quantized voltage
+
+<a id="..ne1.Coach.setup_pfa"></a>
+
+#### setup\_pfa
+
+```python
+def setup_pfa()
+```
+
+Sets up the PFET array.
+
+Set the common gate voltages with `set_nfa_vg()` and read
+the drain currents with `measure_c2f_freqs()`. 
+
+The 16 C2F channels are the 16 FETs.
+
+The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
+
+<a id="..ne1.Coach.set_pfa_vg"></a>
+
+#### set\_pfa\_vg
+
+```python
+def set_pfa_vg(vgp)
+```
+
+Sets the PFET array gate voltage
+
+**Arguments**:
+
+- `vgp`: the gate voltage
+
+**Returns**:
+
+the quantized voltage
+
 <a id="..ne1.Coach.setup_pfet"></a>
 
 #### setup\_pfet
@@ -442,6 +535,155 @@ measure the pfet source current and return it
 
 the current in amps
 
+<a id="..ne1.Coach.setup_diffpair_n"></a>
+
+#### setup\_diffpair\_n
+
+```python
+@deprecated('Use setup_dpn() instead')
+def setup_diffpair_n()
+```
+
+Sets up n-type diff pair
+
+<a id="..ne1.Coach.set_diffpair_n_v1"></a>
+
+#### set\_diffpair\_n\_v1
+
+```python
+@deprecated('Use set_dpn_v1() instead')
+def set_diffpair_n_v1(v1)
+```
+
+Sets NDP V1
+
+**Arguments**:
+
+- `v1`: the voltage
+
+**Returns**:
+
+its quantized value
+
+<a id="..ne1.Coach.set_diffpair_n_v2"></a>
+
+#### set\_diffpair\_n\_v2
+
+```python
+@deprecated('Use set_dpn_v2() instead')
+def set_diffpair_n_v2(v2: float)
+```
+
+Sets NDP V2
+
+**Arguments**:
+
+- `v2`: the voltage
+
+**Returns**:
+
+its quantized value
+
+<a id="..ne1.Coach.set_diffpair_n_ib"></a>
+
+#### set\_diffpair\_n\_ib
+
+```python
+@deprecated('Use set_dpn_ib() instead')
+def set_diffpair_n_ib(bias_coarse: pyplane.Coach.BiasGenMasterCurrent,
+                      fine_value)
+```
+
+Sets the bias current of the NDP (n type diff pair).
+
+<a id="..ne1.Coach.setup_dpn"></a>
+
+#### setup\_dpn
+
+```python
+def setup_dpn()
+```
+
+Sets up n-type diff pair.
+
+<a id="..ne1.Coach.set_dpn_v1"></a>
+
+#### set\_dpn\_v1
+
+```python
+def set_dpn_v1(v1)
+```
+
+Sets NDP V1
+
+**Arguments**:
+
+- `v1`: the voltage
+
+**Returns**:
+
+its quantized value
+
+<a id="..ne1.Coach.set_dpn_v2"></a>
+
+#### set\_dpn\_v2
+
+```python
+def set_dpn_v2(v2)
+```
+
+Sets NDP V2
+
+**Arguments**:
+
+- `v2`: the voltage
+
+**Returns**:
+
+its quantized value
+
+<a id="..ne1.Coach.set_dpn_ib"></a>
+
+#### set\_dpn\_ib
+
+```python
+def set_dpn_ib(bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value)
+```
+
+Sets the bias current of the NDP (n type diff pair).
+
+**Arguments**:
+
+- `bias_coarse`: A coarse value of current.
+allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+- `fine_value`: 0-255 int fine value. 
+0 should not really be used since the current is badly defined.
+
+<a id="..ne1.Coach.set_bab_ib"></a>
+
+#### set\_bab\_ib
+
+```python
+def set_bab_ib(coarse_current_bab: pyplane.Coach.BiasGenMasterCurrent,
+               fine_current_bab)
+```
+
+Sets the bias current of the BAB bump-antibump circuit.
+
+**Arguments**:
+
+- `bias_coarse`: A coarse value of current.
+allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+- `fine_value`: 0-255 int fine value. 
+0 should not really be used since the current is badly defined.
+
+**Returns**:
+
+the bias current.
+This function accounts for the W/L ratio of BAB bias FET.
+
 <a id="..ne1.Coach.NTA_I1_C2F_CHANNEL"></a>
 
 #### NTA\_I1\_C2F\_CHANNEL
@@ -475,7 +717,8 @@ Sets up the NTA (n-type 5-T transamp).
 #### set\_nta\_ib
 
 ```python
-def set_nta_ib(bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value)
+def set_nta_ib(bias_coarse: pyplane.Coach.BiasGenMasterCurrent,
+               fine_value: int)
 ```
 
 Sets the bias current of the NTA.
@@ -487,6 +730,10 @@ allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA.
 See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
 - `fine_value`: 0-255 int fine value. 
 0 should not really be used since the current is badly defined.
+
+**Returns**:
+
+the bias current.
 
 <a id="..ne1.Coach.set_nta_v1"></a>
 
@@ -561,6 +808,10 @@ allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA.
 See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
 - `fine_value`: 0-255 int fine value. 
 0 should not really be used since the current is badly defined.
+
+**Returns**:
+
+the bias current.
 
 <a id="..ne1.Coach.set_pta_v1"></a>
 
@@ -763,4 +1014,8 @@ Get Yes/No/Always answer with default choice and optional timeout
 **Returns**:
 
 'yes' or 'no' or 'always'
+
+<a id="..ne1_test"></a>
+
+# ..ne1\_test
 
