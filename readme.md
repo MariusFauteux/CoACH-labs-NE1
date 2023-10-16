@@ -148,7 +148,7 @@ Note the BUSID (here _13-1_), it is used to attach your device:
 ```
 (You only need the `--distribution <distro>` switch if you have mulitple distros installed.)
 
-If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to /dev/ttyUSB0:
+If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd attach` command, you will see something like this that shows the CoACH board mapped through to **/dev/ttyACM0**:
 ```
 [   41.787769] usb 1-1: new high-speed USB device number 2 using vhci_hcd
 [   41.947787] usb 1-1: SetAddress Request (2) to port 0
@@ -163,9 +163,9 @@ If you are running `dmesg -w` in your Ubuntu terminal when you do the `usbipd at
 You can use this command in your terminal to filter the dmesg output to just show the port
 ```bash
 echo -n "/dev/"; dmesg | grep tty|grep USB|rev|awk '{print $1}'|rev
-/dev/ttyUSB0
+/dev/ttyACM0
 ```
-Note that the device appears as _/dev/ttyUSB0_ here.
+Note that the device appears as _**/dev/ttyACM0**_ here. If you have incorrectly mapped through the FTDI interface, you will get _/dev/ttyUSB0_. Do not use this one!
 
 If everything is setup, then running `lsusb` in your Ubuntu terminal should show you the CoACH board (ID 16c0:0483) attached:
 ```bash
@@ -173,7 +173,13 @@ If everything is setup, then running `lsusb` in your Ubuntu terminal should show
 ...
 Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino Serial
 ```
-The CoACH board may appear on **/dev/ttyUSB0** (instead of _/dev/ttyACM0_ as it shows up in native Ubuntu).
+
+* There is a handy vscode extension Name: USBIP Connect
+Id: thecreativedodo.usbip-connect
+Description: Simple way to attached USB device to WSL using usbipd
+Version: 0.2.0
+Publisher: thecreativedodo
+VS Marketplace Link: https://marketplace.visualstudio.com/items?itemName=thecreativedodo.usbip-connect
 
 **This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
 
