@@ -7,7 +7,7 @@ import time
 import signal
 import pyplane
 from  engineering_notation import EngNumber as ef # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
-from warnings import deprecated
+from deprecated import deprecated
 
 
 import logging
@@ -307,7 +307,7 @@ class Coach():
         i = self.plane.read_current(pyplane.AdcChannel.GO20_N)
         return i
     
-    ########################################################## NOTE NFET and PFET arrays (NFA and PFA)
+########################################################## NOTE NFET and PFET arrays (NFA and PFA)
 
     NFA_LENGTHS_UNIT_UM=0.18 # the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
 
@@ -377,7 +377,7 @@ class Coach():
         return self.plane.set_voltage(pyplane.DacChannel.AIN2, vgp)  # TODO not checked 
 
 
-    ################################################################# NOTE PFET
+################################################################# NOTE PFET
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
@@ -443,45 +443,37 @@ class Coach():
     DPN_I1_C2F_CHANNEL = 0
     DPN_I2_C2F_CHANNEL = 1
 
-    @deprecated('Use setup_ndp() instead')
+    @deprecated('Use setup_dpn() instead')
     def setup_diffpair_n(self):
         """ Sets up n-type diff pair  """
 
-        self.setup_ndp()
+        self.setup_dpn()
 
-    @deprecated('Use set_ndp_v1() instead')
+    @deprecated('Use set_dpn_v1() instead')
     def set_diffpair_n_v1(self, v1):
         """ Sets NDP V1
-
-        deprecated:: 
-        use set_ndp_v1() instead
 
         :param v1: the voltage
         :return: its quantized value
         """
-        return self.set_ndp_v1(v1)
+        return self.set_dpn_v1(v1)
 
-    @deprecated('Use set_ndp_v2() instead')
+    @deprecated('Use set_dpn_v2() instead')
     def set_diffpair_n_v2(self, v2:float):
         """ Sets NDP V2
-
-        deprecated:: 
-                use set_ndp_v1() instead
 
         :param v2: the voltage
         :return: its quantized value
         """
-        return self.set_ndp_v2(v2)
+        return self.set_dpn_v2(v2)
     
-    @deprecated('Use set_ndp_ib() instead')
+    @deprecated('Use set_dpn_ib() instead')
     def set_diffpair_n_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
-        """Sets the bias current of the NDP (n type diff pair).
-        ::deprecated: use set_ndpXXX instead
-        """           
-        return self.set_ndp_ib(bias_coarse,fine_value)
+        """Sets the bias current of the NDP (n type diff pair). """           
+        return self.set_dpn_ib(bias_coarse,fine_value)
     
 ################################################################ NOTE synonyms for NDP
-    def setup_ndp(self):
+    def setup_dpn(self):
         """ Sets up n-type diff pair. """
         self.check_open()
         self.setup_c2f()
@@ -492,7 +484,7 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_ndp_v1(self, v1):
+    def set_dpn_v1(self, v1):
         """ Sets NDP V1
 
         :param v1: the voltage
@@ -501,7 +493,7 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
-    def set_ndp_v2(self, v2):
+    def set_dpn_v2(self, v2):
         """ Sets NDP V2
 
         :param v2: the voltage
@@ -510,7 +502,7 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
     
-    def set_ndp_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+    def set_dpn_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
         """Sets the bias current of the NDP (n type diff pair).
 
         :param bias_coarse: A coarse value of current.
@@ -530,7 +522,7 @@ class Coach():
     BAB_I2_C2F_CHANNEL = 6
     BAB_IOUT_C2F_CHANNEL = 7
 
-    def setup_bump_antibump(self):
+    def setup_bab(self):
         self.check_open()
         self.setup_c2f()
 
@@ -540,13 +532,31 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_bump_v1(self, v1):
+    def set_bab_v1(self, v1):
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
 
-    def set_bump_v2(self, v2):
+    def set_bab_v2(self, v2):
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
+    
+    def set_bab_ib(self,coarse_current_bab:pyplane.Coach.BiasGenMasterCurrent, fine_current_bab):
+        """Sets the bias current of the BAB bump-antibump circuit. 
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        :return: the bias current.
+            This function accounts for the W/L ratio of BAB bias FET.
+        """           
+        w_bab=3 # the Ib FET in BAB has W/L ratio of 3 compared the W/L ratio of the bias circuit. Its bias current will be larger than the returned bias current by approximately this ratio
+        Ib_bab = w_bab*self.set_bias(\
+            pyplane.Coach.BiasAddress.BAB_VB_N, \
+            pyplane.Coach.BiasType.N, \
+            coarse_current=coarse_current_bab, fine_value=fine_current_bab)
+        return Ib_bab
 
 # NOTE n-type transamp (NTA)
 
@@ -575,7 +585,7 @@ class Coach():
         
         log.debug('setup NTA')
 
-    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value:int):
         """Sets the bias current of the NTA.
 
         :param bias_coarse: A coarse value of current.
@@ -583,6 +593,7 @@ class Coach():
             See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
+        :return: the bias current.
         """           
         self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.NTA_VB_N,\
@@ -649,6 +660,7 @@ class Coach():
             See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
         :param fine_value: 0-255 int fine value. 
             0 should not really be used since the current is badly defined.
+        :return: the bias current.
         """           
         self.check_open()
         ib=self.set_bias(pyplane.Coach.BiasAddress.PTA_VB_N,\
