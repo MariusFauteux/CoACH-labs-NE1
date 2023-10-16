@@ -301,8 +301,78 @@ class Coach():
         self.check_open()
         i = self.plane.read_current(pyplane.AdcChannel.GO20_N)
         return i
+    
+    ########################################################## NOTE NFET and PFET arrays (NFA and PFA)
 
-    # NOTE PFET
+    NFA_LENGTHS_UNIT_UM=0.18 # the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
+
+    def setup_nfa(self):
+        """Sets up the NFET array.  
+        
+        Set the common gate voltages with `set_nfa_vg()` and read
+        the drain currents with `measure_c2f_freqs()`. 
+        
+        The 16 C2F channels are the 16 FETs.
+        
+        The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
+        """
+        self.check_open()
+        self.setup_c2f()
+        import pyplane
+
+        # configure nfet array C2Fs
+        # they are on C2F select line 0
+        # the gate voltage input is on Select 2
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine0, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine2, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+
+    def set_nfa_vg(self,vgn):
+        """Sets the NFET array gate voltage
+
+        :param vgn: the gate voltage
+        :return: the quantized voltage
+        """
+        self.check_open()
+        return self.plane.set_voltage(pyplane.DacChannel.AIN1, vgn)
+
+
+    def setup_pfa(self):
+        """Sets up the PFET array.  
+        
+        Set the common gate voltages with `set_nfa_vg()` and read
+        the drain currents with `measure_c2f_freqs()`. 
+        
+        The 16 C2F channels are the 16 FETs.
+        
+        The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
+        """
+        self.check_open()
+        self.setup_c2f()
+        import pyplane
+
+        # configure pfet array C2Fs
+        # they are on C2F select line 1 (Table 8 of https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing)
+        # the gate voltage input is on Select 1 (Table 3 of chip_architecture.pdf https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=sharing)
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+            pyplane.Coach.CurrentOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+            pyplane.Coach.VoltageInputSelect.SelectLine1, \
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)]) # TODO not checked yet
+
+    def set_pfa_vg(self,vgp):
+        """Sets the PFET array gate voltage
+
+        :param vgp: the gate voltage
+        :return: the quantized voltage
+        """
+        self.check_open()
+        return self.plane.set_voltage(pyplane.DacChannel.AIN2, vgp)  # TODO not checked 
+
+
+    ################################################################# NOTE PFET
 
     def setup_pfet(self):
         """ setup the PFET for measurement"""
