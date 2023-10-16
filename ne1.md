@@ -1,85 +1,84 @@
 # Table of Contents
 
-* [..ne1](#..ne1)
-  * [CustomFormatter](#..ne1.CustomFormatter)
-    * [grey](#..ne1.CustomFormatter.grey)
-    * [cyan](#..ne1.CustomFormatter.cyan)
-    * [green](#..ne1.CustomFormatter.green)
-    * [red](#..ne1.CustomFormatter.red)
-  * [get\_logger](#..ne1.get_logger)
-  * [Coach](#..ne1.Coach)
-    * [DEFAULT\_USB\_PORT](#..ne1.Coach.DEFAULT_USB_PORT)
-    * [\_\_init\_\_](#..ne1.Coach.__init__)
-    * [\_\_del\_\_](#..ne1.Coach.__del__)
-    * [open](#..ne1.Coach.open)
-    * [find\_coach](#..ne1.Coach.find_coach)
-    * [is\_open](#..ne1.Coach.is_open)
-    * [close](#..ne1.Coach.close)
-    * [check\_open](#..ne1.Coach.check_open)
-    * [get\_firmware\_version](#..ne1.Coach.get_firmware_version)
-    * [get\_pyplane](#..ne1.Coach.get_pyplane)
-    * [read\_events](#..ne1.Coach.read_events)
-    * [reset\_soft](#..ne1.Coach.reset_soft)
-    * [reset\_hard](#..ne1.Coach.reset_hard)
-    * [setup\_nfet](#..ne1.Coach.setup_nfet)
-    * [set\_nfet\_vg](#..ne1.Coach.set_nfet_vg)
-    * [set\_nfet\_vb](#..ne1.Coach.set_nfet_vb)
-    * [set\_nfet\_vs](#..ne1.Coach.set_nfet_vs)
-    * [set\_nfet\_vd](#..ne1.Coach.set_nfet_vd)
-    * [measure\_nfet\_id](#..ne1.Coach.measure_nfet_id)
-    * [measure\_nfet\_is](#..ne1.Coach.measure_nfet_is)
-    * [NFA\_LENGTHS\_UNIT\_UM](#..ne1.Coach.NFA_LENGTHS_UNIT_UM)
-    * [setup\_nfa](#..ne1.Coach.setup_nfa)
-    * [set\_nfa\_vg](#..ne1.Coach.set_nfa_vg)
-    * [setup\_pfa](#..ne1.Coach.setup_pfa)
-    * [set\_pfa\_vg](#..ne1.Coach.set_pfa_vg)
-    * [setup\_pfet](#..ne1.Coach.setup_pfet)
-    * [set\_pfet\_vg](#..ne1.Coach.set_pfet_vg)
-    * [set\_pfet\_vb](#..ne1.Coach.set_pfet_vb)
-    * [set\_pfet\_vs](#..ne1.Coach.set_pfet_vs)
-    * [set\_pfet\_vd](#..ne1.Coach.set_pfet_vd)
-    * [measure\_pfet\_id](#..ne1.Coach.measure_pfet_id)
-    * [measure\_pfet\_is](#..ne1.Coach.measure_pfet_is)
-    * [setup\_diffpair\_n](#..ne1.Coach.setup_diffpair_n)
-    * [set\_diffpair\_n\_v1](#..ne1.Coach.set_diffpair_n_v1)
-    * [set\_diffpair\_n\_v2](#..ne1.Coach.set_diffpair_n_v2)
-    * [set\_diffpair\_n\_ib](#..ne1.Coach.set_diffpair_n_ib)
-    * [setup\_dpn](#..ne1.Coach.setup_dpn)
-    * [set\_dpn\_v1](#..ne1.Coach.set_dpn_v1)
-    * [set\_dpn\_v2](#..ne1.Coach.set_dpn_v2)
-    * [set\_dpn\_ib](#..ne1.Coach.set_dpn_ib)
-    * [set\_bab\_ib](#..ne1.Coach.set_bab_ib)
-    * [NTA\_I1\_C2F\_CHANNEL](#..ne1.Coach.NTA_I1_C2F_CHANNEL)
-    * [NTA\_I2\_C2F\_CHANNEL](#..ne1.Coach.NTA_I2_C2F_CHANNEL)
-    * [NTA\_VOUT\_ADC\_CHANNEL](#..ne1.Coach.NTA_VOUT_ADC_CHANNEL)
-    * [setup\_nta](#..ne1.Coach.setup_nta)
-    * [set\_nta\_ib](#..ne1.Coach.set_nta_ib)
-    * [set\_nta\_v1](#..ne1.Coach.set_nta_v1)
-    * [set\_nta\_v2](#..ne1.Coach.set_nta_v2)
-    * [PTA\_I1\_C2F\_CHANNEL](#..ne1.Coach.PTA_I1_C2F_CHANNEL)
-    * [PTA\_I2\_C2F\_CHANNEL](#..ne1.Coach.PTA_I2_C2F_CHANNEL)
-    * [PTA\_VOUT\_ADC\_CHANNEL](#..ne1.Coach.PTA_VOUT_ADC_CHANNEL)
-    * [setup\_pta](#..ne1.Coach.setup_pta)
-    * [set\_pta\_ib](#..ne1.Coach.set_pta_ib)
-    * [set\_pta\_v1](#..ne1.Coach.set_pta_v1)
-    * [set\_pta\_v2](#..ne1.Coach.set_pta_v2)
-    * [WRT\_VOUT\_ADC\_CHANNEL](#..ne1.Coach.WRT_VOUT_ADC_CHANNEL)
-    * [setup\_wrt](#..ne1.Coach.setup_wrt)
-    * [set\_wrt\_ib](#..ne1.Coach.set_wrt_ib)
-    * [set\_wrt\_v1](#..ne1.Coach.set_wrt_v1)
-    * [set\_wrt\_v2](#..ne1.Coach.set_wrt_v2)
-    * [measure\_wrt\_vout](#..ne1.Coach.measure_wrt_vout)
-    * [measure\_c2f\_freqs](#..ne1.Coach.measure_c2f_freqs)
-    * [set\_bias](#..ne1.Coach.set_bias)
-  * [input\_with\_timeout](#..ne1.input_with_timeout)
-  * [yes\_or\_no\_or\_always](#..ne1.yes_or_no_or_always)
-* [..ne1\_test](#..ne1_test)
+* [ne1](#ne1)
+  * [CustomFormatter](#ne1.CustomFormatter)
+    * [grey](#ne1.CustomFormatter.grey)
+    * [cyan](#ne1.CustomFormatter.cyan)
+    * [green](#ne1.CustomFormatter.green)
+    * [red](#ne1.CustomFormatter.red)
+  * [get\_logger](#ne1.get_logger)
+  * [Coach](#ne1.Coach)
+    * [DEFAULT\_USB\_PORT](#ne1.Coach.DEFAULT_USB_PORT)
+    * [\_\_init\_\_](#ne1.Coach.__init__)
+    * [\_\_del\_\_](#ne1.Coach.__del__)
+    * [open](#ne1.Coach.open)
+    * [find\_coach](#ne1.Coach.find_coach)
+    * [is\_open](#ne1.Coach.is_open)
+    * [close](#ne1.Coach.close)
+    * [check\_open](#ne1.Coach.check_open)
+    * [get\_firmware\_version](#ne1.Coach.get_firmware_version)
+    * [get\_pyplane](#ne1.Coach.get_pyplane)
+    * [read\_events](#ne1.Coach.read_events)
+    * [reset\_soft](#ne1.Coach.reset_soft)
+    * [reset\_hard](#ne1.Coach.reset_hard)
+    * [setup\_nfet](#ne1.Coach.setup_nfet)
+    * [set\_nfet\_vg](#ne1.Coach.set_nfet_vg)
+    * [set\_nfet\_vb](#ne1.Coach.set_nfet_vb)
+    * [set\_nfet\_vs](#ne1.Coach.set_nfet_vs)
+    * [set\_nfet\_vd](#ne1.Coach.set_nfet_vd)
+    * [measure\_nfet\_id](#ne1.Coach.measure_nfet_id)
+    * [measure\_nfet\_is](#ne1.Coach.measure_nfet_is)
+    * [NFA\_LENGTHS\_UNIT\_UM](#ne1.Coach.NFA_LENGTHS_UNIT_UM)
+    * [setup\_nfa](#ne1.Coach.setup_nfa)
+    * [set\_nfa\_vg](#ne1.Coach.set_nfa_vg)
+    * [setup\_pfa](#ne1.Coach.setup_pfa)
+    * [set\_pfa\_vg](#ne1.Coach.set_pfa_vg)
+    * [setup\_pfet](#ne1.Coach.setup_pfet)
+    * [set\_pfet\_vg](#ne1.Coach.set_pfet_vg)
+    * [set\_pfet\_vb](#ne1.Coach.set_pfet_vb)
+    * [set\_pfet\_vs](#ne1.Coach.set_pfet_vs)
+    * [set\_pfet\_vd](#ne1.Coach.set_pfet_vd)
+    * [measure\_pfet\_id](#ne1.Coach.measure_pfet_id)
+    * [measure\_pfet\_is](#ne1.Coach.measure_pfet_is)
+    * [setup\_diffpair\_n](#ne1.Coach.setup_diffpair_n)
+    * [set\_diffpair\_n\_v1](#ne1.Coach.set_diffpair_n_v1)
+    * [set\_diffpair\_n\_v2](#ne1.Coach.set_diffpair_n_v2)
+    * [set\_diffpair\_n\_ib](#ne1.Coach.set_diffpair_n_ib)
+    * [setup\_dpn](#ne1.Coach.setup_dpn)
+    * [set\_dpn\_v1](#ne1.Coach.set_dpn_v1)
+    * [set\_dpn\_v2](#ne1.Coach.set_dpn_v2)
+    * [set\_dpn\_ib](#ne1.Coach.set_dpn_ib)
+    * [set\_bab\_ib](#ne1.Coach.set_bab_ib)
+    * [NTA\_I1\_C2F\_CHANNEL](#ne1.Coach.NTA_I1_C2F_CHANNEL)
+    * [NTA\_I2\_C2F\_CHANNEL](#ne1.Coach.NTA_I2_C2F_CHANNEL)
+    * [NTA\_VOUT\_ADC\_CHANNEL](#ne1.Coach.NTA_VOUT_ADC_CHANNEL)
+    * [setup\_nta](#ne1.Coach.setup_nta)
+    * [set\_nta\_ib](#ne1.Coach.set_nta_ib)
+    * [set\_nta\_v1](#ne1.Coach.set_nta_v1)
+    * [set\_nta\_v2](#ne1.Coach.set_nta_v2)
+    * [PTA\_I1\_C2F\_CHANNEL](#ne1.Coach.PTA_I1_C2F_CHANNEL)
+    * [PTA\_I2\_C2F\_CHANNEL](#ne1.Coach.PTA_I2_C2F_CHANNEL)
+    * [PTA\_VOUT\_ADC\_CHANNEL](#ne1.Coach.PTA_VOUT_ADC_CHANNEL)
+    * [setup\_pta](#ne1.Coach.setup_pta)
+    * [set\_pta\_ib](#ne1.Coach.set_pta_ib)
+    * [set\_pta\_v1](#ne1.Coach.set_pta_v1)
+    * [set\_pta\_v2](#ne1.Coach.set_pta_v2)
+    * [WRT\_VOUT\_ADC\_CHANNEL](#ne1.Coach.WRT_VOUT_ADC_CHANNEL)
+    * [setup\_wrt](#ne1.Coach.setup_wrt)
+    * [set\_wrt\_ib](#ne1.Coach.set_wrt_ib)
+    * [set\_wrt\_v1](#ne1.Coach.set_wrt_v1)
+    * [set\_wrt\_v2](#ne1.Coach.set_wrt_v2)
+    * [measure\_wrt\_vout](#ne1.Coach.measure_wrt_vout)
+    * [measure\_c2f\_freqs](#ne1.Coach.measure_c2f_freqs)
+    * [set\_bias](#ne1.Coach.set_bias)
+  * [input\_with\_timeout](#ne1.input_with_timeout)
+  * [yes\_or\_no\_or\_always](#ne1.yes_or_no_or_always)
 
-<a id="..ne1"></a>
+<a id="ne1"></a>
 
-# ..ne1
+# ne1
 
-<a id="..ne1.CustomFormatter"></a>
+<a id="ne1.CustomFormatter"></a>
 
 ## CustomFormatter Objects
 
@@ -89,31 +88,31 @@ class CustomFormatter(logging.Formatter)
 
 Logging Formatter to add colors and count warning / errors
 
-<a id="..ne1.CustomFormatter.grey"></a>
+<a id="ne1.CustomFormatter.grey"></a>
 
 #### grey
 
 2 faint, 37 gray
 
-<a id="..ne1.CustomFormatter.cyan"></a>
+<a id="ne1.CustomFormatter.cyan"></a>
 
 #### cyan
 
 0 normal 36 cyan
 
-<a id="..ne1.CustomFormatter.green"></a>
+<a id="ne1.CustomFormatter.green"></a>
 
 #### green
 
 dark green
 
-<a id="..ne1.CustomFormatter.red"></a>
+<a id="ne1.CustomFormatter.red"></a>
 
 #### red
 
 bold red
 
-<a id="..ne1.get_logger"></a>
+<a id="ne1.get_logger"></a>
 
 #### get\_logger
 
@@ -127,7 +126,7 @@ Use get_logger to define a logger with useful color output and info and warning 
 
 the logger.
 
-<a id="..ne1.Coach"></a>
+<a id="ne1.Coach"></a>
 
 ## Coach Objects
 
@@ -141,13 +140,13 @@ The main methods are open(), close(), and setup_XXX() methods. These setup exper
 
 There are also methods for setting up measuring the C2F output frequencies and for setting biases.
 
-<a id="..ne1.Coach.DEFAULT_USB_PORT"></a>
+<a id="ne1.Coach.DEFAULT_USB_PORT"></a>
 
 #### DEFAULT\_USB\_PORT
 
 the default USB port that Teensy appears on https://rfc1149.net/blog/2013/03/05/what-is-the-difference-between-devttyusbx-and-devttyacmx/
 
-<a id="..ne1.Coach.__init__"></a>
+<a id="ne1.Coach.__init__"></a>
 
 #### \_\_init\_\_
 
@@ -165,7 +164,7 @@ The main methods are open(), close(), and setup_XXX() methods. These setup exper
 
 - `logging_level`: set the logging level, e.g. logging.DEBUG. Default is logging.INFO
 
-<a id="..ne1.Coach.__del__"></a>
+<a id="ne1.Coach.__del__"></a>
 
 #### \_\_del\_\_
 
@@ -175,7 +174,7 @@ def __del__()
 
 We override the default destructor to make sure the Pyplane object is deleted
 
-<a id="..ne1.Coach.open"></a>
+<a id="ne1.Coach.open"></a>
 
 #### open
 
@@ -189,7 +188,7 @@ Opens the CoACH Plane PCB
 
 - `usbport`: the name of the Teensy USB port, if None, then try to scan for Teensyduino
 
-<a id="..ne1.Coach.find_coach"></a>
+<a id="ne1.Coach.find_coach"></a>
 
 #### find\_coach
 
@@ -203,7 +202,7 @@ Finds the CoACH board USB device if it is there.
 
 the device name, e.g. /dev/ttyACM0, or None if it is not found
 
-<a id="..ne1.Coach.is_open"></a>
+<a id="ne1.Coach.is_open"></a>
 
 #### is\_open
 
@@ -217,7 +216,7 @@ check if board is open
 
 True if open and firmware version is not error timeout value
 
-<a id="..ne1.Coach.close"></a>
+<a id="ne1.Coach.close"></a>
 
 #### close
 
@@ -227,7 +226,7 @@ def close()
 
 Closes the board. Deletes the pyplane.Plane() object.
 
-<a id="..ne1.Coach.check_open"></a>
+<a id="ne1.Coach.check_open"></a>
 
 #### check\_open
 
@@ -237,7 +236,7 @@ def check_open()
 
 Checks if open and opens if not.
 
-<a id="..ne1.Coach.get_firmware_version"></a>
+<a id="ne1.Coach.get_firmware_version"></a>
 
 #### get\_firmware\_version
 
@@ -251,7 +250,7 @@ returns the firmware version
 
 a 3-tuple, e.g. (1,24,12)
 
-<a id="..ne1.Coach.get_pyplane"></a>
+<a id="ne1.Coach.get_pyplane"></a>
 
 #### get\_pyplane
 
@@ -261,7 +260,7 @@ def get_pyplane()
 
 Returns the low level pyplane object
 
-<a id="..ne1.Coach.read_events"></a>
+<a id="ne1.Coach.read_events"></a>
 
 #### read\_events
 
@@ -275,7 +274,7 @@ read any events sitting on CoACH output buffer
 
 a list of events
 
-<a id="..ne1.Coach.reset_soft"></a>
+<a id="ne1.Coach.reset_soft"></a>
 
 #### reset\_soft
 
@@ -285,7 +284,7 @@ def reset_soft()
 
 do a soft reset
 
-<a id="..ne1.Coach.reset_hard"></a>
+<a id="ne1.Coach.reset_hard"></a>
 
 #### reset\_hard
 
@@ -295,7 +294,7 @@ def reset_hard()
 
 do a hard reset
 
-<a id="..ne1.Coach.setup_nfet"></a>
+<a id="ne1.Coach.setup_nfet"></a>
 
 #### setup\_nfet
 
@@ -305,7 +304,7 @@ def setup_nfet()
 
 Setup the nfet for measurement
 
-<a id="..ne1.Coach.set_nfet_vg"></a>
+<a id="ne1.Coach.set_nfet_vg"></a>
 
 #### set\_nfet\_vg
 
@@ -319,7 +318,7 @@ set the nfet gate voltage
 
 the actual voltage set after DAC quantization
 
-<a id="..ne1.Coach.set_nfet_vb"></a>
+<a id="ne1.Coach.set_nfet_vb"></a>
 
 #### set\_nfet\_vb
 
@@ -329,7 +328,7 @@ def set_nfet_vb(v)
 
 does nothing, since nfet bulk is always zero
 
-<a id="..ne1.Coach.set_nfet_vs"></a>
+<a id="ne1.Coach.set_nfet_vs"></a>
 
 #### set\_nfet\_vs
 
@@ -339,7 +338,7 @@ def set_nfet_vs(v)
 
 set the nfet source voltage
 
-<a id="..ne1.Coach.set_nfet_vd"></a>
+<a id="ne1.Coach.set_nfet_vd"></a>
 
 #### set\_nfet\_vd
 
@@ -349,7 +348,7 @@ def set_nfet_vd(v)
 
 set the nfet drain voltage
 
-<a id="..ne1.Coach.measure_nfet_id"></a>
+<a id="ne1.Coach.measure_nfet_id"></a>
 
 #### measure\_nfet\_id
 
@@ -363,7 +362,7 @@ measure the nfet drain current and return it
 
 the current in amps
 
-<a id="..ne1.Coach.measure_nfet_is"></a>
+<a id="ne1.Coach.measure_nfet_is"></a>
 
 #### measure\_nfet\_is
 
@@ -377,13 +376,13 @@ measure the nfet source current and return it
 
 the current in amps
 
-<a id="..ne1.Coach.NFA_LENGTHS_UNIT_UM"></a>
+<a id="ne1.Coach.NFA_LENGTHS_UNIT_UM"></a>
 
 #### NFA\_LENGTHS\_UNIT\_UM
 
 the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
 
-<a id="..ne1.Coach.setup_nfa"></a>
+<a id="ne1.Coach.setup_nfa"></a>
 
 #### setup\_nfa
 
@@ -400,7 +399,7 @@ The 16 C2F channels are the 16 FETs.
 
 The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
 
-<a id="..ne1.Coach.set_nfa_vg"></a>
+<a id="ne1.Coach.set_nfa_vg"></a>
 
 #### set\_nfa\_vg
 
@@ -418,7 +417,7 @@ Sets the NFET array gate voltage
 
 the quantized voltage
 
-<a id="..ne1.Coach.setup_pfa"></a>
+<a id="ne1.Coach.setup_pfa"></a>
 
 #### setup\_pfa
 
@@ -435,7 +434,7 @@ The 16 C2F channels are the 16 FETs.
 
 The FET lengths are  in `(N+1)*NFA_LENGTHS_UNIT_UM` where `N` is the C2F channel number.
 
-<a id="..ne1.Coach.set_pfa_vg"></a>
+<a id="ne1.Coach.set_pfa_vg"></a>
 
 #### set\_pfa\_vg
 
@@ -453,7 +452,7 @@ Sets the PFET array gate voltage
 
 the quantized voltage
 
-<a id="..ne1.Coach.setup_pfet"></a>
+<a id="ne1.Coach.setup_pfet"></a>
 
 #### setup\_pfet
 
@@ -463,7 +462,7 @@ def setup_pfet()
 
 setup the PFET for measurement
 
-<a id="..ne1.Coach.set_pfet_vg"></a>
+<a id="ne1.Coach.set_pfet_vg"></a>
 
 #### set\_pfet\_vg
 
@@ -477,7 +476,7 @@ set the pfet gate voltage
 
 the actual voltage set after DAC quantization
 
-<a id="..ne1.Coach.set_pfet_vb"></a>
+<a id="ne1.Coach.set_pfet_vb"></a>
 
 #### set\_pfet\_vb
 
@@ -487,7 +486,7 @@ def set_pfet_vb(v)
 
 set the pfet bulk voltage
 
-<a id="..ne1.Coach.set_pfet_vs"></a>
+<a id="ne1.Coach.set_pfet_vs"></a>
 
 #### set\_pfet\_vs
 
@@ -497,7 +496,7 @@ def set_pfet_vs(v)
 
 set the pfet source voltage
 
-<a id="..ne1.Coach.set_pfet_vd"></a>
+<a id="ne1.Coach.set_pfet_vd"></a>
 
 #### set\_pfet\_vd
 
@@ -507,7 +506,7 @@ def set_pfet_vd(v)
 
 set the pfet drain voltage
 
-<a id="..ne1.Coach.measure_pfet_id"></a>
+<a id="ne1.Coach.measure_pfet_id"></a>
 
 #### measure\_pfet\_id
 
@@ -521,7 +520,7 @@ measure the pfet source current and return it
 
 the current in amps
 
-<a id="..ne1.Coach.measure_pfet_is"></a>
+<a id="ne1.Coach.measure_pfet_is"></a>
 
 #### measure\_pfet\_is
 
@@ -535,7 +534,7 @@ measure the pfet source current and return it
 
 the current in amps
 
-<a id="..ne1.Coach.setup_diffpair_n"></a>
+<a id="ne1.Coach.setup_diffpair_n"></a>
 
 #### setup\_diffpair\_n
 
@@ -546,7 +545,7 @@ def setup_diffpair_n()
 
 Sets up n-type diff pair
 
-<a id="..ne1.Coach.set_diffpair_n_v1"></a>
+<a id="ne1.Coach.set_diffpair_n_v1"></a>
 
 #### set\_diffpair\_n\_v1
 
@@ -565,7 +564,7 @@ Sets NDP V1
 
 its quantized value
 
-<a id="..ne1.Coach.set_diffpair_n_v2"></a>
+<a id="ne1.Coach.set_diffpair_n_v2"></a>
 
 #### set\_diffpair\_n\_v2
 
@@ -584,7 +583,7 @@ Sets NDP V2
 
 its quantized value
 
-<a id="..ne1.Coach.set_diffpair_n_ib"></a>
+<a id="ne1.Coach.set_diffpair_n_ib"></a>
 
 #### set\_diffpair\_n\_ib
 
@@ -596,7 +595,7 @@ def set_diffpair_n_ib(bias_coarse: pyplane.Coach.BiasGenMasterCurrent,
 
 Sets the bias current of the NDP (n type diff pair).
 
-<a id="..ne1.Coach.setup_dpn"></a>
+<a id="ne1.Coach.setup_dpn"></a>
 
 #### setup\_dpn
 
@@ -606,7 +605,7 @@ def setup_dpn()
 
 Sets up n-type diff pair.
 
-<a id="..ne1.Coach.set_dpn_v1"></a>
+<a id="ne1.Coach.set_dpn_v1"></a>
 
 #### set\_dpn\_v1
 
@@ -624,7 +623,7 @@ Sets NDP V1
 
 its quantized value
 
-<a id="..ne1.Coach.set_dpn_v2"></a>
+<a id="ne1.Coach.set_dpn_v2"></a>
 
 #### set\_dpn\_v2
 
@@ -642,7 +641,7 @@ Sets NDP V2
 
 its quantized value
 
-<a id="..ne1.Coach.set_dpn_ib"></a>
+<a id="ne1.Coach.set_dpn_ib"></a>
 
 #### set\_dpn\_ib
 
@@ -660,7 +659,7 @@ See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master
 - `fine_value`: 0-255 int fine value. 
 0 should not really be used since the current is badly defined.
 
-<a id="..ne1.Coach.set_bab_ib"></a>
+<a id="ne1.Coach.set_bab_ib"></a>
 
 #### set\_bab\_ib
 
@@ -684,25 +683,25 @@ See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master
 the bias current.
 This function accounts for the W/L ratio of BAB bias FET.
 
-<a id="..ne1.Coach.NTA_I1_C2F_CHANNEL"></a>
+<a id="ne1.Coach.NTA_I1_C2F_CHANNEL"></a>
 
 #### NTA\_I1\_C2F\_CHANNEL
 
 Iplus channel for NTA with output clamped to 1V
 
-<a id="..ne1.Coach.NTA_I2_C2F_CHANNEL"></a>
+<a id="ne1.Coach.NTA_I2_C2F_CHANNEL"></a>
 
 #### NTA\_I2\_C2F\_CHANNEL
 
 Iminus channel for NTA with output clamped to 1V
 
-<a id="..ne1.Coach.NTA_VOUT_ADC_CHANNEL"></a>
+<a id="ne1.Coach.NTA_VOUT_ADC_CHANNEL"></a>
 
 #### NTA\_VOUT\_ADC\_CHANNEL
 
 the Vout ADC channel for the 3d NTA that is open-circuited
 
-<a id="..ne1.Coach.setup_nta"></a>
+<a id="ne1.Coach.setup_nta"></a>
 
 #### setup\_nta
 
@@ -712,7 +711,7 @@ def setup_nta()
 
 Sets up the NTA (n-type 5-T transamp).
 
-<a id="..ne1.Coach.set_nta_ib"></a>
+<a id="ne1.Coach.set_nta_ib"></a>
 
 #### set\_nta\_ib
 
@@ -735,7 +734,7 @@ See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master
 
 the bias current.
 
-<a id="..ne1.Coach.set_nta_v1"></a>
+<a id="ne1.Coach.set_nta_v1"></a>
 
 #### set\_nta\_v1
 
@@ -749,7 +748,7 @@ Sets NTA V1 input
 
 - `v1`: volts
 
-<a id="..ne1.Coach.set_nta_v2"></a>
+<a id="ne1.Coach.set_nta_v2"></a>
 
 #### set\_nta\_v2
 
@@ -763,25 +762,25 @@ Sets NTA V2 input
 
 - `v2`: volts
 
-<a id="..ne1.Coach.PTA_I1_C2F_CHANNEL"></a>
+<a id="ne1.Coach.PTA_I1_C2F_CHANNEL"></a>
 
 #### PTA\_I1\_C2F\_CHANNEL
 
 Iplus channel for PTA with output clamped to 1V
 
-<a id="..ne1.Coach.PTA_I2_C2F_CHANNEL"></a>
+<a id="ne1.Coach.PTA_I2_C2F_CHANNEL"></a>
 
 #### PTA\_I2\_C2F\_CHANNEL
 
 Iminus channel for PTA with output clamped to 1V
 
-<a id="..ne1.Coach.PTA_VOUT_ADC_CHANNEL"></a>
+<a id="ne1.Coach.PTA_VOUT_ADC_CHANNEL"></a>
 
 #### PTA\_VOUT\_ADC\_CHANNEL
 
 the Vout ADC channel for the 3d PTA that is open-circuited
 
-<a id="..ne1.Coach.setup_pta"></a>
+<a id="ne1.Coach.setup_pta"></a>
 
 #### setup\_pta
 
@@ -791,7 +790,7 @@ def setup_pta()
 
 Sets up the PTA (p-type 5-T transamp).
 
-<a id="..ne1.Coach.set_pta_ib"></a>
+<a id="ne1.Coach.set_pta_ib"></a>
 
 #### set\_pta\_ib
 
@@ -813,7 +812,7 @@ See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master
 
 the bias current.
 
-<a id="..ne1.Coach.set_pta_v1"></a>
+<a id="ne1.Coach.set_pta_v1"></a>
 
 #### set\_pta\_v1
 
@@ -827,7 +826,7 @@ Sets PTA V1 input
 
 - `v1`: volts
 
-<a id="..ne1.Coach.set_pta_v2"></a>
+<a id="ne1.Coach.set_pta_v2"></a>
 
 #### set\_pta\_v2
 
@@ -841,13 +840,13 @@ Sets PTA V2 input
 
 - `v2`: volts
 
-<a id="..ne1.Coach.WRT_VOUT_ADC_CHANNEL"></a>
+<a id="ne1.Coach.WRT_VOUT_ADC_CHANNEL"></a>
 
 #### WRT\_VOUT\_ADC\_CHANNEL
 
 the Vout ADC channel for the 3d PTA that is open-circuited
 
-<a id="..ne1.Coach.setup_wrt"></a>
+<a id="ne1.Coach.setup_wrt"></a>
 
 #### setup\_wrt
 
@@ -857,7 +856,7 @@ def setup_wrt()
 
 Sets up the WRT (wide output range transamp). Note only the Vout node can be measured in open loop.
 
-<a id="..ne1.Coach.set_wrt_ib"></a>
+<a id="ne1.Coach.set_wrt_ib"></a>
 
 #### set\_wrt\_ib
 
@@ -875,7 +874,7 @@ See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master
 - `fine_value`: 0-255 int fine value. 
 0 should not really be used since the current is badly defined.
 
-<a id="..ne1.Coach.set_wrt_v1"></a>
+<a id="ne1.Coach.set_wrt_v1"></a>
 
 #### set\_wrt\_v1
 
@@ -889,7 +888,7 @@ Sets PTA V1 input
 
 - `v1`: volts
 
-<a id="..ne1.Coach.set_wrt_v2"></a>
+<a id="ne1.Coach.set_wrt_v2"></a>
 
 #### set\_wrt\_v2
 
@@ -903,7 +902,7 @@ Sets PTA V2 input
 
 - `v2`: volts
 
-<a id="..ne1.Coach.measure_wrt_vout"></a>
+<a id="ne1.Coach.measure_wrt_vout"></a>
 
 #### measure\_wrt\_vout
 
@@ -913,7 +912,7 @@ def measure_wrt_vout()
 
 Returns the WRT output voltage.
 
-<a id="..ne1.Coach.measure_c2f_freqs"></a>
+<a id="ne1.Coach.measure_c2f_freqs"></a>
 
 #### measure\_c2f\_freqs
 
@@ -931,7 +930,7 @@ Measures all the C2F frequencies and returns the array of measurements.
 
 16 C2F frequencies in Hz
 
-<a id="..ne1.Coach.set_bias"></a>
+<a id="ne1.Coach.set_bias"></a>
 
 #### set\_bias
 
@@ -972,7 +971,7 @@ See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master
 
 the computed actual current in Amps as COARSE_CURRENTS[coarse_current]*fine_current/255
 
-<a id="..ne1.input_with_timeout"></a>
+<a id="ne1.input_with_timeout"></a>
 
 #### input\_with\_timeout
 
@@ -995,7 +994,7 @@ get input with timeout
 
 the input
 
-<a id="..ne1.yes_or_no_or_always"></a>
+<a id="ne1.yes_or_no_or_always"></a>
 
 #### yes\_or\_no\_or\_always
 
@@ -1014,8 +1013,4 @@ Get Yes/No/Always answer with default choice and optional timeout
 **Returns**:
 
 'yes' or 'no' or 'always'
-
-<a id="..ne1_test"></a>
-
-# ..ne1\_test
 
