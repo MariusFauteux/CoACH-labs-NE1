@@ -6,7 +6,7 @@
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [Python install into a conda enviroment](#Python-install-into-a-conda-enviroment)
+  - [Python install into a conda enviroment](#python-install-into-a-conda-enviroment)
   - [pyplane library](#pyplane-library)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
@@ -21,7 +21,7 @@
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
     - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
-  - [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-Python-library-and-the-coach-Python-class)
+  - [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
     - [ne1 and Coach() doc API](#ne1-and-coach-doc-api)
@@ -34,7 +34,7 @@
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-Python-library-and-the-coach-Python-class).
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class).
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
