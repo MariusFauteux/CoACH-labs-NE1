@@ -3,6 +3,7 @@
 - [Using git to pull the latest updated exercises](#using-git-to-pull-the-latest-updated-exercises)
 - [Starting notebook](#starting-notebook)
   - [Using vscode (Visual Studio Code)](#using-vscode-visual-studio-code)
+  - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
   - [python install into a conda enviroment](#python-install-into-a-conda-enviroment)
@@ -57,7 +58,12 @@ git pull
 **Before you start the exercise, make a copy of the .ipynb notebook and work on that copy.**
 
 # Starting notebook
+## Using vscode (Visual Studio Code)
+(**Recommended, gives much better coding support than using web notebook**).
 
+_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+
+## Using jupyter note from web browser
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
 
 ```bash
@@ -66,8 +72,7 @@ jupyter <notebook_name>.ipynb`
 
 A web interface should open to the jupyter kernel so you can run the exercise.
 
-## Using vscode (Visual Studio Code)
-_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+
 
 
 # Exercises Software setup
