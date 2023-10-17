@@ -368,14 +368,14 @@ the voltage drop across a series resistor with an [INA2331 instrumentation ampli
 twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
 currents that are sunk or sourced to the CoACH chip.)
 
-The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
+The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has R=33kΩ and the small value is R=330Ω.
 
-The INA2331 voltage gain is _G = 5 + (5R2/R1)_ where _R2_=190k and _R1_=10k. Therefore its gain is _G=5+5*(19)=100_ V/V. That way, a 1uA current across the 33kOhm resistor multiplies the 33mV voltage to 33mV*100=3.3V, which is the power supply of the INA2331. That is why the limit of current in high gain configuration is 1uA.
+The INA2331 voltage gain is _G = 5 + (5R2/R1)_ where _R2_=190kΩ and _R1_=10kΩ. Therefore its gain is _G=5+5*(19)=100_ V/V. That way, a 1μA current across the 33kΩ resistor multiplies the 33mV voltage to 33mV*100=3.3V, which is the power supply of the INA2331. That is why the limit of current in high gain configuration is 1μA.
 
 The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/usb_packets.h).
 * For the NFET/PFET ADC, 
-  * **Low gain,high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100uA.
-  * **High gain/low range:**: (Switch is away from Teensy.) The resolution is 0.244nA in The maximum current is 1uA.
+  * **Low gain, high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100μA.
+  * **High gain, low range:**: (Switch is away from Teensy.) The resolution is 0.244nA in The maximum current is 1μA.
 
 **In practice the smallest currents we have been able to measure from the FETs is about 10nA, which is about 50 times the expected resolution. There is a leakage path that is not yet understood.**
 
@@ -389,22 +389,22 @@ The switch settings are easy to remember. Holding the board upright,
  * Putting them DOWN sets up for LOW current measurements.
 
 #### High gain, small current meaasurements
-To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1uA.**
+To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1μA.**
 
 ![High gain low current switch settings](figs/coach-switches-high-gain-low-current.png)
 
 #### Low gain, high current measurements
-To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100uA:
+To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100μA:
 
 ![Low gain high current switch settings](figs/coach-switches-low-gain-high-current.png)
 
 ## How other currents are measured using C2F circuits
 
-To measure very small current (in our case from 1 pA to 10 nA), a very widely used method is called current-to-frequency conversion. The output frequency $f$ can be expressed as a function of input current $I$:
-\begin{equation}
+To measure very small current (in our case from 1 pA to 10 nA), a very widely used method is called current-to-frequency conversion. The output frequency *f* can be expressed as a function of input current *I*:
+```math
 f = \frac{I}{C \Delta U}
-\end{equation}
-where $C$ is a capacitance that is charged by the input current, and $\Delta U$ is difference of the reference voltages where the circuit resets. For more details please the C2F paper linked above.
+```
+where *C* is a capacitance that is charged by the input current, and *ΔU* is the difference of the reference voltages where the circuit resets. For more details please the C2F paper linked above.
 
 The C2F circuit is unidirectional for input current and expects a n-type current sink at its input. 
 
