@@ -77,7 +77,7 @@ A web interface should open to the jupyter kernel so you can run the exercise.
 
 # Exercises Software setup
 
-The CoACH interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
+The CoACH interface requires Ubuntu 18.04 or later, or some other Linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
 
 Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB serial port through to this VM.
 
@@ -111,7 +111,7 @@ If pyplane install failed, read this section. Otherwise you can skip this sectio
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
 
-If you have Ubuntu 20.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
+If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
 
 `pip install pyplane`
 
