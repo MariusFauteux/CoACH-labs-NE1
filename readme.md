@@ -48,11 +48,13 @@ If your TA has given you a group number then use it for the XX.
 # Using git to pull the latest updated exercises
 Each week, before starting the exercise, update your local clone with latest updated verson of the exercise.
 
-From a terminal, assuming you have git installed
+**Pull changes from CoACH-labs to your working copy.** From a terminal, assuming you have git installed
 ```
 cd CoACH-labs
 git pull
 ```
+
+**Before you start the exercise, make a copy of the .ipynb notebook and work on that copy.**
 
 # Starting notebook
 
@@ -252,33 +254,34 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 # CoACH chip
 
 ## Troubleshooting your CoACH chip setup
-If you cannot open the CoACH board
-* Does the board appear when you plug it in? Use _lsusb_ to check:
-   ```console
-   ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
-    Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
-    Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
-    Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
-    ne1@ne1-VirtualBox:~/CoACH-labs$ 
-   ```
-* You can also use _dmesg_ to see the system hardware log:
-```console
-    dmesg
-    [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
-    [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
-    [59719.912491] usb 1-2: Product: USB Serial
-    [59719.912492] usb 1-2: Manufacturer: Teensyduino
-    [59719.912493] usb 1-2: SerialNumber: 10131950
-    [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
-```
-* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assigns a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
-* Is the USB cable bad? Try another cable.
-* Is the USB cable plugged in correctly? If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
+* **If you cannot open the CoACH board**
+  * Does the board appear when you plug it in? Use _lsusb_ to check:
+     ```console
+     ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
+      Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
+      Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
+      Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+      ne1@ne1-VirtualBox:~/CoACH-labs$ 
+     ```
+  * You can also use _dmesg_ to see the system hardware log:
+  ```console
+      dmesg
+      [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
+      [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+      [59719.912491] usb 1-2: Product: USB Serial
+      [59719.912492] usb 1-2: Manufacturer: Teensyduino
+      [59719.912493] usb 1-2: SerialNumber: 10131950
+      [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
+  ```
+* **Are you getting `RuntimeError: write: Bad file descriptor`?**  If so, maybe you need to reboot your VM because the system seems to get confused when it assigns a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
+* **Is the USB cable bad?** Try another cable.
+* **Is the USB cable plugged in correctly?** If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
 * Did you try a different CoACH board?
 * You might need to reboot your virtual machine
-* Is the VM setup to use USB 1.1?
+* **Is your Ubuntu 20 VirtualBox VM setup to use USB 1.1?** It only works in this mode.
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
-* Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
+* **Did you push the Teensy board reset button?**  This puts the board into firmware download mode; it does not reset it. Replug the board.
+* **Are you running the labs directly from the CoACH-labs folder?**  You need to do this so f`rom ne1 import Coach` can find the _Coach_ class.
 
 ### WSL2 USB troubleshooting
 If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
