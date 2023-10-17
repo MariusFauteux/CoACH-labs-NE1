@@ -47,7 +47,7 @@ If your TA has given you a group number then use it for the XX.
 ---
 
 # Using git to pull the latest updated exercises
-Each week, before starting the exercise, update your local clone with latest updated verson of the exercise.
+Each week, before starting the exercise, update your local clone with latest updated version of the exercise.
 
 **Pull changes from CoACH-labs to your working copy.** From a terminal, assuming you have git installed
 ```
@@ -67,7 +67,7 @@ _vscode_ users (https://code.visualstudio.com/download) can nicely run the pytho
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
 
 ```bash
-jupyter <notebook_name>.ipynb`
+jupyter <notebook_name>.ipynb
 ```
 
 A web interface should open to the jupyter kernel so you can run the exercise.
@@ -82,7 +82,7 @@ The CoACH interface requires to use Ubuntu 20.04 later, or some other linux wher
 Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB serial port through to this VM.
 
 ## Clone the exercises
-You can download invididual exercises, but its probably best to just clone the entire CoACH-labs repo:
+You can download individual exercises, but its probably best to just clone the entire CoACH-labs repo:
 ````bash
 sudo apt install git # if you don't have git already
 git clone https://code.ini.uzh.ch/CoACH/CoACH-labs
@@ -106,7 +106,7 @@ pip install -r requirements.txt # install all the libs you need for exercises
 
 ## pyplane library
 
-If pyplane install failed, read this section. Otherwise you can skip this section
+If pyplane install failed, read this section. Otherwise you can skip this section.
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
@@ -119,9 +119,9 @@ If you get the error that there is no supported version, then it is likely you a
 Check your Python version with `python --version`.
 
 Users with Python 3.10 or later can either install and use an earlier version of Python,
-or take the same approach as Mac users with ARM processor as described above.
+or take the same approach as Mac users with ARM processors as described above.
 
-For the students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a preinstalled [vscode](https://code.visualstudio.com/) that is great for working with python jupyter notebooks.
+For students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a pre-installed [vscode](https://code.visualstudio.com/) that is great for working with Python jupyter notebooks.
 
 ---
 
@@ -216,7 +216,7 @@ make -j
 ### Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
 
-Note this is not recommended for Apple Silicon Macs (ARM M1 processors), because the x86 virtual machine will need to be emulated and run very slowly.
+Note this is not recommended for Apple Silicon Macs (ARM M1 processors), because the x86 virtual machine will need to be emulated and will run very slowly.
 
 #### Step 1. Download VirtualBox
 
@@ -240,7 +240,7 @@ Save the .ova somewhere. It is a big file >7GB.
 1. Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
 2. In the menu at the top select File > Import Appliance 
 3. On the Import Virtual Appliance wizard, click the browse icon button to choose the VM file you have downloaded in Step 2.
-4. hen choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
+4. Then choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
 5. Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
 6. Select the NE1 machine and press Start. 
 7. Once the virtual machine is running, you can log in with the following Username and Password.
@@ -282,11 +282,11 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 * **Is the USB cable bad?** Try another cable.
 * **Is the USB cable plugged in correctly?** If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
 * Did you try a different CoACH board?
-* You might need to reboot your virtual machine
+* You might need to reboot your virtual machine.
 * **Is your Ubuntu 20 VirtualBox VM setup to use USB 1.1?** It only works in this mode.
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * **Did you push the Teensy board reset button?**  This puts the board into firmware download mode; it does not reset it. Replug the board.
-* **Are you running the labs directly from the CoACH-labs folder?**  You need to do this so f`rom ne1 import Coach` can find the _Coach_ class.
+* **Are you running the labs directly from the CoACH-labs folder?**  You need to do this so `from ne1 import Coach` can find the _Coach_ class.
 
 ### WSL2 USB troubleshooting
 If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
@@ -388,7 +388,7 @@ The switch settings are easy to remember. Holding the board upright,
 #### High gain, small current meaasurements
 To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1uA.**
 
-![High gain low current switche settings](figs/coach-switches-high-gain-low-current.png)
+![High gain low current switch settings](figs/coach-switches-high-gain-low-current.png)
 
 #### Low gain, high current measurements
 To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100uA:
@@ -406,9 +406,8 @@ where $C$ is a capacitance that is charged by the input current, and $\Delta U$ 
 The C2F circuit is unidirectional for input current and expects a n-type current sink at its input. 
 
 To measure both signs (e.g. in the case of the transconductance amplifiers) we use two copies of the same circuit, one of them mirrored into the C2F.
-The current outputs are read out using C2F circuits that are arranged in a large bank of C2F circuits. The mon-
-itors are essentially neurons, and spike at a frequency that correlates with the input
-current. 
+The current outputs are read out using C2F circuits that are arranged in a large bank of C2F circuits.
+The monitors are essentially neurons, and spike at a frequency that correlates with the input current. 
 
 The current-monitor bank comprises 16 cells, with a 7-way select current-multiplexer
 to output the 98 current output signals (the bulk of current outputs come from the array
@@ -420,7 +419,7 @@ For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) a
 
 ## How voltages are supplied to CoACH by the DACs
 
-Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI varient of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
+Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI variant of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
 
 
 
