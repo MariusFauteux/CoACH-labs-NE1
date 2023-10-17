@@ -98,7 +98,7 @@ Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it.
 and to install all the Python libraries (in requirements.txt) to this env:
 
 ```bash
-conda create -n 'ne1' python=3.8 --yes # make the env with this specific python version installed to it, along with pip etc
+conda create -n 'ne1' python=3.9 --yes # make the env with this specific Python version installed to it, along with pip etc
 conda activate ne1 # activate it; now everything points to this Python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
@@ -209,6 +209,9 @@ cmake ../src
 make -j
 
 ```  
+
+Note that you should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+
 #### Troubleshooting
 1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
 2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
