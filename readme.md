@@ -79,7 +79,7 @@ A web interface should open to the jupyter kernel so you can run the exercise.
 
 The CoACH interface requires Ubuntu 18.04 or later, or some other Linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
 
-Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB serial port through to this VM.
+Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB device through to this VM.
 
 ## Clone the exercises
 You can download individual exercises, but its probably best to just clone the entire CoACH-labs repo:
