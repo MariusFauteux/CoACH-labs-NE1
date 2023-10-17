@@ -131,8 +131,9 @@ For students that have Windows on their laptop, we have set-up an Ubuntu-based v
 
 It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-us/windows/wsl/) (Windows Subsystem for Linux, version 2) and access the CoACH chip from it. Here are some tips:
 1. **WSL2:** Update windows and install Windows Subsystem for Linux: https://learn.microsoft.com/en-us/windows/wsl/install
-2. **Ubuntu:** Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises
+2. **Ubuntu:** Install an Ubuntu VM, we recommend Ubuntu 20.04 for NE1 exercises. **We recommend that you do not make a user, just run as root user.** That will save a lot of hassle with USB permissions.
 3. **vscode:** Windows users who want to can use vscode to access the notebooks "remotely" running inside WSL2. See https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+
 #### USB on WSL2
 
  4. **USB:** Map the CoACH board USB interface to the Teensy microcontroller with _usbipd-win_ : https://learn.microsoft.com/en-us/windows/wsl/connect-usb. 
@@ -140,6 +141,7 @@ It is possible to make an Ubuntu VM using [WSL2](https://learn.microsoft.com/en-
     - you might need to `sudo apt update` in WSL2 before installing the packages.
     - From a windows PowerShell (not inside the Ubuntu VM), run `usbipd wsl list` and look for the CoACH board; it has VID:PID _0403:6014_ and is listed as _USB Serial Converter_.
     - A (sometimes) useful GUI wrapper is https://gitlab.com/alelec/wsl-usb-gui; it gives you a GUI view of attached USB devices and allows you to permanently map them to WSL2, but it has problems with multiple WSL2 distributions installed at the same time.
+    - For vscode users, there is a very handy extension [USBIP Connect](https://marketplace.visualstudio.com/items?itemName=thecreativedodo.usbip-connect) that gives you *Attach* and *Detach* buttons at the bottom of your vscode window.
 
 You can attach the device to your WSL2 Ubuntu VM from a PowerShell command line, e.g. like this:
 ```powershell
@@ -180,13 +182,6 @@ If everything is setup, then running `lsusb` in your Ubuntu terminal should show
 ...
 Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino Serial
 ```
-
-* There is a handy vscode extension Name: USBIP Connect
-Id: thecreativedodo.usbip-connect
-Description: Simple way to attached USB device to WSL using usbipd
-Version: 0.2.0
-Publisher: thecreativedodo
-VS Marketplace Link: https://marketplace.visualstudio.com/items?itemName=thecreativedodo.usbip-connect
 
 **This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
 
