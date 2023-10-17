@@ -6,7 +6,7 @@
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [python install into a conda enviroment](#python-install-into-a-conda-enviroment)
+  - [Python install into a conda enviroment](#Python-install-into-a-conda-enviroment)
   - [pyplane library](#pyplane-library)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
@@ -21,7 +21,7 @@
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
     - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
-  - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
+  - [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-Python-library-and-the-coach-Python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
     - [ne1 and Coach() doc API](#ne1-and-coach-doc-api)
@@ -34,7 +34,7 @@
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class).
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-Python-library-and-the-coach-Python-class).
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
@@ -61,7 +61,7 @@ git pull
 ## Using vscode (Visual Studio Code)
 (**Recommended, gives much better coding support than using web notebook**).
 
-_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+_vscode_ users (https://code.visualstudio.com/download) can nicely run the Python notebooks from within vscode.
 
 ## Using jupyter note from web browser
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
@@ -90,16 +90,16 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## python install into a conda enviroment
+## Python install into a conda enviroment
 
-If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
+If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected enviroment. You do not want to pollute your system Python with particular libaries.  Conda is your friend here.
 
 Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
-and to install all the python libraries (in requirements.txt) to this env:
+and to install all the Python libraries (in requirements.txt) to this env:
 
 ```bash
 conda create -n 'ne1' python=3.8 --yes # make the env with this specific python version installed to it, along with pip etc
-conda activate ne1 # activate it; now everything points to this python and its own library path
+conda activate ne1 # activate it; now everything points to this Python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
  ```
@@ -192,13 +192,13 @@ VS Marketplace Link: https://marketplace.visualstudio.com/items?itemName=thecrea
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
-To use the CoACH chip directly from your python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
+To use the CoACH chip directly from your Python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
 Here are the steps:
 1. Clone the CoACH interface project to a local folder
 ```bash
 git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
 conda activate ne1 # if you have already made a conda env
-pip install pybind11 # you need this to build the bindings from python to native code
+pip install pybind11 # you need this to build the bindings from Python to native code
 brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
 ```
 2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
@@ -315,7 +315,7 @@ usbipd: info: Device with busid '13-1' was already shared.
 
 >usbipd wsl attach --busid 13-1 # suceeded here
 ```
-## The _ne1_ python library and the _CoACH_ python class
+## The _ne1_ Python library and the _CoACH_ Python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
 ### Coach code example
