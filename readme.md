@@ -3,9 +3,10 @@
 - [Using git to pull the latest updated exercises](#using-git-to-pull-the-latest-updated-exercises)
 - [Starting notebook](#starting-notebook)
   - [Using vscode (Visual Studio Code)](#using-vscode-visual-studio-code)
+  - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [python install into a conda enviroment](#python-install-into-a-conda-enviroment)
+  - [Python install into a conda enviroment](#python-install-into-a-conda-enviroment)
   - [pyplane library](#pyplane-library)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
@@ -20,7 +21,7 @@
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
     - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
-  - [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class)
+  - [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
     - [ne1 and Coach() doc API](#ne1-and-coach-doc-api)
@@ -33,7 +34,7 @@
 
 During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ python library and the _CoACH_ python class](#the-ne1-python-library-and-the-coach-python-class).
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class).
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
@@ -46,36 +47,42 @@ If your TA has given you a group number then use it for the XX.
 ---
 
 # Using git to pull the latest updated exercises
-Each week, before starting the exercise, update your local clone with latest updated verson of the exercise.
+Each week, before starting the exercise, update your local clone with latest updated version of the exercise.
 
-From a terminal, assuming you have git installed
+**Pull changes from CoACH-labs to your working copy.** From a terminal, assuming you have git installed
 ```
 cd CoACH-labs
 git pull
 ```
 
-# Starting notebook
+**Before you start the exercise, make a copy of the .ipynb notebook and work on that copy.**
 
+# Starting notebook
+## Using vscode (Visual Studio Code)
+(**Recommended, gives much better coding support than using web notebook**).
+
+_vscode_ users (https://code.visualstudio.com/download) can nicely run the Python notebooks from within vscode.
+
+## Using jupyter note from web browser
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
 
 ```bash
-jupyter <notebook_name>.ipynb`
+jupyter <notebook_name>.ipynb
 ```
 
 A web interface should open to the jupyter kernel so you can run the exercise.
 
-## Using vscode (Visual Studio Code)
-_vscode_ users (https://code.visualstudio.com/download) can nicely run the python notebooks from within vscode.
+
 
 
 # Exercises Software setup
 
-The CoACH interface requires to use Ubuntu 20.04 later, or some other linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
+The CoACH interface requires Ubuntu 18.04 or later, or some other Linux where the Python extension module, pyplane <https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface>, can be built.
 
-Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB serial port through to this VM.
+Windows 11 users can use WSL2 Ubuntu 20 virtual machine (VM) and map the USB device through to this VM.
 
 ## Clone the exercises
-You can download invididual exercises, but its probably best to just clone the entire CoACH-labs repo:
+You can download individual exercises, but its probably best to just clone the entire CoACH-labs repo:
 ````bash
 sudo apt install git # if you don't have git already
 git clone https://code.ini.uzh.ch/CoACH/CoACH-labs
@@ -83,28 +90,28 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## python install into a conda enviroment
+## Python install into a conda enviroment
 
-If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of python in its own protected enviroment. You do not want to pollute your system python with particular libaries.  Conda is your friend here.
+If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected enviroment. You do not want to pollute your system Python with particular libaries.  Conda is your friend here.
 
 Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
-and to install all the python libraries (in requirements.txt) to this env:
+and to install all the Python libraries (in requirements.txt) to this env:
 
 ```bash
-conda create -n 'ne1' python=3.8 --yes # make the env with this specific python version installed to it, along with pip etc
-conda activate ne1 # activate it; now everything points to this python and its own library path
+conda create -n 'ne1' python=3.9 --yes # make the env with this specific Python version installed to it, along with pip etc
+conda activate ne1 # activate it; now everything points to this Python and its own library path
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
  ```
 
 ## pyplane library
 
-If pyplane install failed, read this section. Otherwise you can skip this section
+If pyplane install failed, read this section. Otherwise you can skip this section.
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
 Refer to the readme.md file there.
 
-If you have Ubuntu 20.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
+If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
 
 `pip install pyplane`
 
@@ -112,9 +119,9 @@ If you get the error that there is no supported version, then it is likely you a
 Check your Python version with `python --version`.
 
 Users with Python 3.10 or later can either install and use an earlier version of Python,
-or take the same approach as Mac users with ARM processor as described above.
+or take the same approach as Mac users with ARM processors as described above.
 
-For the students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a preinstalled [vscode](https://code.visualstudio.com/) that is great for working with python jupyter notebooks.
+For students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a pre-installed [vscode](https://code.visualstudio.com/) that is great for working with Python jupyter notebooks.
 
 ---
 
@@ -185,13 +192,13 @@ VS Marketplace Link: https://marketplace.visualstudio.com/items?itemName=thecrea
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
-To use the CoACH chip directly from your python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
+To use the CoACH chip directly from your Python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
 Here are the steps:
 1. Clone the CoACH interface project to a local folder
 ```bash
 git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
 conda activate ne1 # if you have already made a conda env
-pip install pybind11 # you need this to build the bindings from python to native code
+pip install pybind11 # you need this to build the bindings from Python to native code
 brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
 ```
 2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
@@ -202,6 +209,9 @@ cmake ../src
 make -j
 
 ```  
+
+Note that you should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+
 #### Troubleshooting
 1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
 2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
@@ -209,7 +219,7 @@ make -j
 ### Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
 
-Note this is not recommended for Apple Silicon Macs (ARM M1 processors), because the x86 virtual machine will need to be emulated and run very slowly.
+Note this is not recommended for Apple Silicon Macs (ARM M1 processors), because the x86 virtual machine will need to be emulated and will run very slowly.
 
 #### Step 1. Download VirtualBox
 
@@ -233,7 +243,7 @@ Save the .ova somewhere. It is a big file >7GB.
 1. Once you launch VirtualBox, the window Oracle VM VirtualBox Manager should appear on your screen. 
 2. In the menu at the top select File > Import Appliance 
 3. On the Import Virtual Appliance wizard, click the browse icon button to choose the VM file you have downloaded in Step 2.
-4. hen choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
+4. Then choose the hard disk location where you want the Virtual Machine to be saved and run, and then select Import.
 5. Once the import is complete, you should see a new Virtual Machine named "Ubuntu 20 NE1 coach chip labs" in the VirtualBox Manager window.
 6. Select the NE1 machine and press Start. 
 7. Once the virtual machine is running, you can log in with the following Username and Password.
@@ -252,33 +262,34 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 # CoACH chip
 
 ## Troubleshooting your CoACH chip setup
-If you cannot open the CoACH board
-* Does the board appear when you plug it in? Use _lsusb_ to check:
-   ```console
-   ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
-    Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
-    Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
-    Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
-    ne1@ne1-VirtualBox:~/CoACH-labs$ 
-   ```
-* You can also use _dmesg_ to see the system hardware log:
-```console
-    dmesg
-    [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
-    [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
-    [59719.912491] usb 1-2: Product: USB Serial
-    [59719.912492] usb 1-2: Manufacturer: Teensyduino
-    [59719.912493] usb 1-2: SerialNumber: 10131950
-    [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
-```
-* Are you getting `RuntimeError: write: Bad file descriptor`?  If so, maybe you need to reboot your VM because the system seems to get confused when it assigns a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
-* Is the USB cable bad? Try another cable.
-* Is the USB cable plugged in correctly? If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
+* **If you cannot open the CoACH board**
+  * Does the board appear when you plug it in? Use _lsusb_ to check:
+     ```console
+     ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
+      Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
+      Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
+      Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+      ne1@ne1-VirtualBox:~/CoACH-labs$ 
+     ```
+  * You can also use _dmesg_ to see the system hardware log:
+  ```console
+      dmesg
+      [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
+      [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+      [59719.912491] usb 1-2: Product: USB Serial
+      [59719.912492] usb 1-2: Manufacturer: Teensyduino
+      [59719.912493] usb 1-2: SerialNumber: 10131950
+      [59719.920028] cdc_acm 1-2:1.0: ttyACM1: USB ACM device
+  ```
+* **Are you getting `RuntimeError: write: Bad file descriptor`?**  If so, maybe you need to reboot your VM because the system seems to get confused when it assigns a new device descriptor, e.g. _/dev/ttyACM1_ after you replug the board too fast.
+* **Is the USB cable bad?** Try another cable.
+* **Is the USB cable plugged in correctly?** If not,the board LEDs will not light up. The USB socket is quite tight on the Teensy boards.
 * Did you try a different CoACH board?
-* You might need to reboot your virtual machine
-* Is the VM setup to use USB 1.1?
+* You might need to reboot your virtual machine.
+* **Is your Ubuntu 20 VirtualBox VM setup to use USB 1.1?** It only works in this mode.
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
-* Did you push the Teensy board reset button?  This puts the board into firmware download mode; it does not reset it. Replug the board.
+* **Did you push the Teensy board reset button?**  This puts the board into firmware download mode; it does not reset it. Replug the board.
+* **Are you running the labs directly from the CoACH-labs folder?**  You need to do this so `from ne1 import Coach` can find the _Coach_ class.
 
 ### WSL2 USB troubleshooting
 If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
@@ -307,7 +318,7 @@ usbipd: info: Device with busid '13-1' was already shared.
 
 >usbipd wsl attach --busid 13-1 # suceeded here
 ```
-## The _ne1_ python library and the _CoACH_ python class
+## The _ne1_ Python library and the _CoACH_ Python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
 ### Coach code example
@@ -336,10 +347,11 @@ p.close()
 ### ne1 and Coach() doc API
 The [ne1 API doc](./ne1.md) shows the _ Coach()_ class methods and other useful methods available in [ne1.py](./ne1.py). 
 
-(This file is automatically generated by installing [pydoc](https://niklasrosenstein.github.io/pydoc-markdown/usage/cli-and-api/) and running the command)
+(This file is automatically generated by installing [pydoc-markdown](https://niklasrosenstein.github.io/pydoc-markdown/usage/cli-and-api/) and running the command)
 ```bash
 pip install pydoc-markdown
-pydoc-markdown  -p . --render-toc >ne1.md
+cd CoACH-labs
+pydoc-markdown -p ne1 --render-toc >ne1.md
 ```
     
 ## How FET currents are measured
@@ -354,14 +366,16 @@ the voltage drop across a series resistor with an [INA2331 instrumentation ampli
 
 (Previous boards used a [INA219 current monitor chip](https://www.ti.com/lit/ds/symlink/ina219.pdf). The INA219 converts this measured voltage to a
 twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
-currents that are sunk or sourced to the classchip.)
+currents that are sunk or sourced to the CoACH chip.)
 
-The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
+The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has R=33kΩ and the small value is R=330Ω.
+
+The INA2331 voltage gain is _G = 5 + (5R2/R1)_ where _R2_=190kΩ and _R1_=10kΩ. Therefore its gain is _G=5+5*(19)=100_ V/V. That way, a 1μA current across the 33kΩ resistor multiplies the 33mV voltage to 33mV*100=3.3V, which is the power supply of the INA2331. That is why the limit of current in high gain configuration is 1μA.
 
 The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/usb_packets.h).
 * For the NFET/PFET ADC, 
-  * **Low gain,high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100uA.
-  * **High gain/low range:**: (Switch is away from Teensy.) The resolution is 0.244nA in The maximum current is 1uA.
+  * **Low gain, high range:**: (Switch is toward Teensy.) The resolution is 2.44nA. The maximum current is 100μA.
+  * **High gain, low range:**: (Switch is away from Teensy.) The resolution is 0.244nA in The maximum current is 1μA.
 
 **In practice the smallest currents we have been able to measure from the FETs is about 10nA, which is about 50 times the expected resolution. There is a leakage path that is not yet understood.**
 
@@ -375,29 +389,28 @@ The switch settings are easy to remember. Holding the board upright,
  * Putting them DOWN sets up for LOW current measurements.
 
 #### High gain, small current meaasurements
-To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1uA.**
+To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1μA.**
 
-![High gain low current switche settings](figs/coach-switches-high-gain-low-current.png)
+![High gain low current switch settings](figs/coach-switches-high-gain-low-current.png)
 
 #### Low gain, high current measurements
-To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100uA:
+To set the current ADCs to lower gain (e.g. for superthreshold measurements), use this switch setting. The measurement saturates at 100μA:
 
 ![Low gain high current switch settings](figs/coach-switches-low-gain-high-current.png)
 
 ## How other currents are measured using C2F circuits
 
-To measure very small current (in our case from 1 pA to 10 nA), a very widely used method is called current-to-frequency conversion. The output frequency $f$ can be expressed as a function of input current $I$:
-\begin{equation}
+To measure very small current (in our case from 1 pA to 10 nA), a very widely used method is called current-to-frequency conversion. The output frequency *f* can be expressed as a function of input current *I*:
+```math
 f = \frac{I}{C \Delta U}
-\end{equation}
-where $C$ is a capacitance that is charged by the input current, and $\Delta U$ is difference of the reference voltages where the circuit resets. For more details please the C2F paper linked above.
+```
+where *C* is a capacitance that is charged by the input current, and *ΔU* is the difference of the reference voltages where the circuit resets. For more details please the C2F paper linked above.
 
 The C2F circuit is unidirectional for input current and expects a n-type current sink at its input. 
 
 To measure both signs (e.g. in the case of the transconductance amplifiers) we use two copies of the same circuit, one of them mirrored into the C2F.
-The current outputs are read out using C2F circuits that are arranged in a large bank of C2F circuits. The mon-
-itors are essentially neurons, and spike at a frequency that correlates with the input
-current. 
+The current outputs are read out using C2F circuits that are arranged in a large bank of C2F circuits.
+The monitors are essentially neurons, and spike at a frequency that correlates with the input current. 
 
 The current-monitor bank comprises 16 cells, with a 7-way select current-multiplexer
 to output the 98 current output signals (the bulk of current outputs come from the array
@@ -409,7 +422,7 @@ For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) a
 
 ## How voltages are supplied to CoACH by the DACs
 
-Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI varient of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
+Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI variant of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
 
 
 
