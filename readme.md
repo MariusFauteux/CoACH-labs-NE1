@@ -366,7 +366,7 @@ the voltage drop across a series resistor with an [INA2331 instrumentation ampli
 
 (Previous boards used a [INA219 current monitor chip](https://www.ti.com/lit/ds/symlink/ina219.pdf). The INA219 converts this measured voltage to a
 twelve bit digital value and sends it to the Teensy using I2C. The INA219 is bidirectional, so it can measure
-currents that are sunk or sourced to the classchip.)
+currents that are sunk or sourced to the CoACH chip.)
 
 The shunt resistor for the current measurement is set by the red switches on the PCB. The large resistor has $R=33k\Omega$ and the small value is $R=330\Omega$. 
 
