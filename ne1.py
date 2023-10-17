@@ -111,6 +111,7 @@ class Coach():
     def __del__(self):
         """We override the default destructor to make sure the Pyplane object is deleted"""
         if self.is_open():
+            log.info(f'board was open, closing plane before deleting it')
             self.close()
 
 # NOTE open/close/find
@@ -472,7 +473,7 @@ class Coach():
         """Sets the bias current of the NDP (n type diff pair). """           
         return self.set_dpn_ib(bias_coarse,fine_value)
     
-################################################################ NOTE synonyms for NDP
+################################################################ NOTE synonyms for DPN
     def setup_dpn(self):
         """ Sets up n-type diff pair. """
         self.check_open()
@@ -663,7 +664,7 @@ class Coach():
         :return: the bias current.
         """           
         self.check_open()
-        ib=self.set_bias(pyplane.Coach.BiasAddress.PTA_VB_N,\
+        ib=self.set_bias(pyplane.Coach.BiasAddress.PTA_VB_P,\
                          pyplane.Coach.BiasType.P,\
                             bias_coarse,int(fine_value))
         return ib
