@@ -3,6 +3,7 @@
 - [Using git to pull the latest updated exercises](#using-git-to-pull-the-latest-updated-exercises)
 - [Starting notebook](#starting-notebook)
   - [Using vscode (Visual Studio Code)](#using-vscode-visual-studio-code)
+    - [vscode tips](#vscode-tips)
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
@@ -32,9 +33,11 @@
   - [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
   - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
 
-During the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip. See the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
+In the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip on its _Plane_ PCB:
 
-A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communnication with the CoACH chip through Python scripts or Python Jupyter Notebooks on your own laptop. We have wrapped pyplane with the _Coach()_ class in [ne1.py](ne1.py) to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class).
+![CoACH-chip and Plane PCB](figs/CoACH-chip-Plane-PCB.gif)
+
+A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communication with the CoACH chip through Python. The _Coach()_ class in [ne1.py](ne1.py) wraps pyplane to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class) and the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
 Each week you will have to complete the pre-lab, lab, and post-lab contained in a single notebook. **Note that you must complete the pre-lab before you come to the exercise.**
 
@@ -62,6 +65,21 @@ git pull
 (**Recommended, gives much better coding support than using web notebook**).
 
 _vscode_ users (https://code.visualstudio.com/download) can nicely run the Python notebooks from within vscode.
+### vscode tips
+1. For working in the exercises, it is handy to install a keyboard shortcut to wrap any variable in the f-string to format the number in engineering notation. Each exercise has the import `from engineering_notation import EngNumber as ef`. Then the string can be formatted as in this f-string `f'Ids={ef(ids)}A'`. Put this snippet in your vscode keybindings.json, then the keyboard shortcut `alt+shift+e` will wrap the selected text in the formatter:
+```
+// Place your key bindings in this file to override the defaults
+[
+    {
+        "key": "alt+shift+e",
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "{ef(${TM_SELECTED_TEXT})}"
+        }
+    }
+]
+```
 
 ## Using jupyter note from web browser
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
@@ -202,8 +220,16 @@ cd CoACH_Teensy_interface # change to where you cloned
 mkdir build && cd build
 cmake ../src
 make -j
+```
 
-```  
+Now you can locate the pyplane _.so_ file and put it in your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this. From a Python session:
+```
+>>> import sys
+>>> sys.path
+['', '/root/miniconda3/envs/ne1/lib/python38.zip', '/root/miniconda3/envs/ne1/lib/python3.8', '/root/miniconda3/envs/ne1/lib/python3.8/lib-dynload', '/root/miniconda3/envs/ne1/lib/python3.8/site-packages']
+>>> 
+```
+Since the current folder `` is on  the path you should be able to import pyplane.
 
 Note that you should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
 
@@ -374,9 +400,9 @@ The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](
 
 **In practice the smallest currents we have been able to measure from the FETs is about 10nA, which is about 50 times the expected resolution. There is a leakage path that is not yet understood.**
 
-A sketch shows an outline of how it works (roughly):
+A sketch shows an outline of how it works, in the case of measuring the NFET drain current Id, which is here 0.5uA. The end result is that that the converted value is 527, which is returned by `coach.measure_nfet_id()` as 0.5uA:
 
-![Current sensing sketch](figs/current-sensing-sketch-vga.png)
+![Current sensing sketch](figs/current-sensing-sketch.jpg)
 
 ### Current measurement range/gain setting
 The switch settings are easy to remember. Holding the board upright, 
