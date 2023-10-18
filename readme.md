@@ -3,6 +3,7 @@
 - [Using git to pull the latest updated exercises](#using-git-to-pull-the-latest-updated-exercises)
 - [Starting notebook](#starting-notebook)
   - [Using vscode (Visual Studio Code)](#using-vscode-visual-studio-code)
+    - [vscode tips](#vscode-tips)
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
@@ -64,6 +65,21 @@ git pull
 (**Recommended, gives much better coding support than using web notebook**).
 
 _vscode_ users (https://code.visualstudio.com/download) can nicely run the Python notebooks from within vscode.
+### vscode tips
+1. For working in the exercises, it is handy to install a keyboard shortcut to wrap any variable in the f-string to format the number in engineering notation. Each exercise has the import `from engineering_notation import EngNumber as ef`. Then the string can be formatted as in this f-string `f'Ids={ef(ids)}A'`. Put this snippet in your vscode keybindings.json, then the keyboard shortcut `alt+shift+e` will wrap the selected text in the formatter:
+```
+// Place your key bindings in this file to override the defaults
+[
+    {
+        "key": "alt+shift+e",
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "{ef(${TM_SELECTED_TEXT})}"
+        }
+    }
+]
+```
 
 ## Using jupyter note from web browser
 From a terminal after you cd to the CoACH-labs directory, you should be able to start an exercise notebook with
