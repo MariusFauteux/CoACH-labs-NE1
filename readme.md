@@ -220,8 +220,16 @@ cd CoACH_Teensy_interface # change to where you cloned
 mkdir build && cd build
 cmake ../src
 make -j
+```
 
-```  
+Now you can locate the pyplane _.so_ file and put it in your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this. From a Python session:
+```
+>>> import sys
+>>> sys.path
+['', '/root/miniconda3/envs/ne1/lib/python38.zip', '/root/miniconda3/envs/ne1/lib/python3.8', '/root/miniconda3/envs/ne1/lib/python3.8/lib-dynload', '/root/miniconda3/envs/ne1/lib/python3.8/site-packages']
+>>> 
+```
+Since the current folder `` is on  the path you should be able to import pyplane.
 
 Note that you should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
 
