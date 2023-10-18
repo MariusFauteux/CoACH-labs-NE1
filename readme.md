@@ -392,9 +392,9 @@ The current ADC resolution (LSB) is (in principle) documented in [usb_packet.h](
 
 **In practice the smallest currents we have been able to measure from the FETs is about 10nA, which is about 50 times the expected resolution. There is a leakage path that is not yet understood.**
 
-A sketch shows an outline of how it works (roughly):
+A sketch shows an outline of how it works, in the case of measuring the NFET drain current Id, which is here 0.5uA. The end result is that that the converted value is 527, which is returned by `coach.measure_nfet_id()` as 0.5uA:
 
-![Current sensing sketch](figs/current-sensing-sketch-vga.png)
+![Current sensing sketch](figs/current-sensing-sketch.jpg)
 
 ### Current measurement range/gain setting
 The switch settings are easy to remember. Holding the board upright, 
