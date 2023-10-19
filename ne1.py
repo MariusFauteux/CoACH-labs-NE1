@@ -996,7 +996,7 @@ class Coach():
         # pyplane.Coach.BiasType.N, \
         # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
 
-    def trans_response(self, DAC, ADC, time_interval: float, V_step: float):
+    def transient_response(self, DAC, ADC, time_interval: float, V_step: float):
         """ Acquire the transient response to a step function
 
         :param DAC: DAC channel to apply step function to
