@@ -140,7 +140,7 @@ class Coach():
                 log.error(f'******** Board firmware version {fw_version} is not the latest firmware {self._FIRMWARE_VERSION_LATEST}; \n *** Please update firmware or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
             if fw_version == (255, 255, 255):
                 raise TimeoutError(
-                    f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                    f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n Ask your TA for help; see https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
             else:
                 log.info(
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
@@ -770,10 +770,26 @@ class Coach():
 ################################ NOTE DVS pixel
 
     def setup_dvs(self):
-        pass
+        self.check_open()
+        self.setup_dvs_biases()
+        log.info('setup DVS pixel')
 
     def setup_dvs_biases(self):
-        pass
+        # photoreceptor and soure follower
+        self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 63) # bias PR strongly
+        self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA, 63) # lowpass filter output with source follower
+        
+        # Cascode
+        self.set_bias( pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.N, pyplane.Coach.BiasGenMasterCurrent.I240nA, 63) # bias cascode hard to make sure it is working
+        
+        # change amplifier, ON and OFF thresholds
+        self.set_bias( pyplane.Coach.BiasAddress.DVS_DIFF_N, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)
+        self.set_bias( pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 200)
+        self.set_bias( pyplane.Coach.BiasAddress.DVS_OFF_N, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 10)
+        
+        # refractory period
+        self.set_bias( pyplane.Coach.BiasAddress.DVS_REFR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I3_8nA, 20)
+
 
 # NOTE C2F
 
