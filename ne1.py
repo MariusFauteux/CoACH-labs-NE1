@@ -756,6 +756,38 @@ class Coach():
         v=self.plane.read_voltage(self.WRT_VOUT_ADC_CHANNEL)
         return v
 
+# NOTE follower-integrator (FOI)
+
+    def setup_foi(self):
+        """Sets up the FOI (follower-integrator)."""
+        self.check_open()
+        # self.setup_c2f()
+
+        self.plane.set_bit_depth(pyplane.BitDepth(10))
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+            pyplane.Coach.CurrentOutputSelect.SelectLine0,
+            pyplane.Coach.VoltageOutputSelect.SelectLine1,
+            pyplane.Coach.VoltageInputSelect.SelectLine2,
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+
+        log.debug('setup NTA')
+
+
+    def set_foi_vin(self, v1):
+        """Sets FOI input Vin
+
+        :param v1: volts 
+        """
+        self.check_open()
+        v = self.plane.set_voltage(pyplane.DacChannel.AIN9, v1)
+        return v
+
+    
+    def measure_foi_vout(self):
+        self.check_open()
+        v = self.plane.read_voltage(pyplane.AdcChannel.AOUT10)
+        return v
+
 # NOTE C2F
 
     def setup_c2f(self):
