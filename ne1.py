@@ -788,6 +788,26 @@ class Coach():
         v = self.plane.read_voltage(pyplane.AdcChannel.AOUT10)
         return v
 
+    def set_foi_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value: int):
+        """Sets the bias current of the NTA.
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value. 
+            0 should not really be used since the current is badly defined.
+        :return: the bias current.
+        """           
+        self.check_open()
+
+        ib = self.set_bias(                                 \
+               pyplane.Coach.BiasAddress.FOI_VB_N,          \
+               pyplane.Coach.BiasType.N,                    \
+               bias_coarse,                                 \
+               int(fine_value))
+
+        return ib
+
 # NOTE C2F
 
     def setup_c2f(self):
