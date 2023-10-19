@@ -524,6 +524,7 @@ class Coach():
     BAB_IOUT_C2F_CHANNEL = 7
 
     def setup_bab(self):
+        """ Setup the Bump Anti Bump (BAB) circuit."""
         self.check_open()
         self.setup_c2f()
 
@@ -534,10 +535,20 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
     def set_bab_v1(self, v1):
+        """Sets the V1 input of the BAB
+
+        :param v1: the voltage
+        :return: the actual quantized voltage
+        """
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
 
     def set_bab_v2(self, v2):
+        """Sets the V2 input of the BAB
+        
+        :param v2: the voltage
+        :return: the actual quantized voltage
+        """
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
     
