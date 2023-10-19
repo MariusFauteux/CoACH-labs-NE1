@@ -205,7 +205,9 @@ Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino S
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
-To use the CoACH chip directly from your Python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
+To use the CoACH chip directly from your Python environment (or better still an isolated conda environment), you can build the pyplane extension yourself without too much trouble.
+See [issue 134](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/issues/134) for possible updates to this necessity.
+
 Here are the steps:
 1. Clone the CoACH interface project to a local folder
 ```bash
