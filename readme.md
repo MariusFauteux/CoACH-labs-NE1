@@ -32,6 +32,7 @@
       - [Low gain, high current measurements](#low-gain-high-current-measurements)
   - [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
   - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
+  - [Getting a firmware out of date error? (Updating firmware using Teensy loader GUI)](#getting-a-firmware-out-of-date-error-updating-firmware-using-teensy-loader-gui)
 
 In the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip on its _Plane_ PCB:
 
@@ -313,6 +314,7 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * **Did you push the Teensy board reset button?**  This puts the board into firmware download mode; it does not reset it. Replug the board.
 * **Are you running the labs directly from the CoACH-labs folder?**  You need to do this so `from ne1 import Coach` can find the _Coach_ class.
+* **Getting a firmware out of date error?**  See [updating firmware](#getting-a-firmware-out-of-date-error-updating-firmware-using-teensy-loader-gui).
 
 ### WSL2 USB troubleshooting
 If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
@@ -447,7 +449,33 @@ For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) a
 
 Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI variant of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
 
+## Getting a firmware out of date error? (Updating firmware using Teensy loader GUI)
 
+Getting a error from [Coach()](#the-ne1-python-library-and-the-coach-python-class) that the firmware is out of date?
+
+1. Download [teensy loader](https://www.pjrc.com/teensy/loader.html), and then (on linux) untar _teensy_linux64.tar.gz_ with `tar xzf _teensy_linux64.tar.gz`. It will untar to a single executable, e.g. _teensy_ on linux.
+2. Run `teensy`. If you are on linux you must be root, so `sudo ./teensy`.
+3. That will pop up the loader 
+
+![Teensy loader](figs/teensy-loader.png)
+
+1. Use the menu File/Open HEX File to load the teensy firmware .hex file. As of 2023, the latest version is [main-1.12.5.hex](https://drive.google.com/file/d/1z-leSQmILYjHY7ZDP-p6TaGMWlrGOcpy/view?usp=sharing). Download it to a local folder.
+2. Hit the Teensy reset button next to the orange LED. (It actually puts the board in firmware download mode.) The small red LED next to the USB cable should light up, and the orange one should turn off. The teensy GUI application will also ungrey the _Program_ button.
+3. Hit the green right/down **Program** arrow. It should download the firmware to the board.
+4. Unplug the USB and plug it in again. Your board should now be updated. You can check it with the following lines of code using the [Coach()](https://code.ini.uzh.ch/CoACH/CoACH-labs#the-ne1-python-library-and-the-coach-python-class)  class.
+  
+```python
+from ne1 import Coach # import Coach() class
+import logging
+p=Coach()
+p.open()
+p.close()
+```
+You should see something like this:
+```
+[INFO]: 2023-10-19 14:46:01,755 - NE1 - Opened CoACH at /dev/ttyACM0 with firmware version (1, 12, 5) (File "/home/tobi/Dropbox/GitLab/CoACH-labs/ne1.py", line 145, in open)
+[INFO]: 2023-10-19 14:46:01,757 - NE1 - closing device (deleting pyplane.Plane() object (File "/home/tobi/Dropbox/GitLab/CoACH-labs/ne1.py", line 208, in close)
+```
 
 
 
