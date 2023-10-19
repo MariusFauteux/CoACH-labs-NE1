@@ -996,7 +996,20 @@ class Coach():
         # pyplane.Coach.BiasType.N, \
         # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
 
+    def trans_response(self, DAC, ADC, time_interval: float, V_step: float):
+        """ Acquire the transient response to a step function
 
+        :param DAC: DAC channel to apply step function to
+        :param ADC: ADC channel to read transient reponse from
+        :param time_interval: Amount of time recorded after stimulation
+        :param V_step: Voltage applied at the DAC
+
+        NB the method just sets the provided voltage V(t=0+) and starts to measure
+        immediatly. V(t=0-) is whatever is already present on the DAC.
+        """
+
+        res = self.plane.acquire_transient_response(DAC, ADC, time_interval, V_step)
+        return res
 
 
 ############################################# NOTE input utilities
