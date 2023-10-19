@@ -759,7 +759,20 @@ class Coach():
 # NOTE C2F
 
     def setup_c2f(self):
-                # setup C2F
+        """ Sets up the C2F biases. 
+                NOTE: the correct C2F channels must be selected for any measurements to make sense.
+                @see 
+                For example
+                ```
+                    # configure wide-range TransAmp
+                    self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
+                        pyplane.Coach.CurrentOutputSelect.SelectLine5, \
+                        pyplane.Coach.VoltageOutputSelect.SelectLine1, \
+                        pyplane.Coach.VoltageInputSelect.SelectLine2, \
+                        pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+
+                ```
+        """
         self.check_open()
         self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
             pyplane.Coach.BiasAddress.C2F_HYS_P,
