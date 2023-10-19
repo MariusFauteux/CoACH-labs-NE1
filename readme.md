@@ -7,7 +7,7 @@
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [Python install into a conda enviroment](#python-install-into-a-conda-enviroment)
+  - [Python install into a conda environment](#python-install-into-a-conda-environment)
   - [pyplane library](#pyplane-library)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
@@ -28,7 +28,7 @@
     - [ne1 and Coach() doc API](#ne1-and-coach-doc-api)
   - [How FET currents are measured](#how-fet-currents-are-measured)
     - [Current measurement range/gain setting](#current-measurement-rangegain-setting)
-      - [High gain, small current meaasurements](#high-gain-small-current-meaasurements)
+      - [High gain, small current measurements](#high-gain-small-current-measurements)
       - [Low gain, high current measurements](#low-gain-high-current-measurements)
   - [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
   - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
@@ -109,11 +109,11 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## Python install into a conda enviroment
+## Python install into a conda environment
 
-If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected enviroment. You do not want to pollute your system Python with particular libaries.  Conda is your friend here.
+If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected environment. You do not want to pollute your system Python with particular libraries.  Conda is your friend here.
 
-Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
+Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda environment (env) for NE1
 and to install all the Python libraries (in requirements.txt) to this env:
 
 ```bash
@@ -413,7 +413,7 @@ The switch settings are easy to remember. Holding the board upright,
  * Putting the switches UP sets up the board for HIGH current measurements. 
  * Putting them DOWN sets up for LOW current measurements.
 
-#### High gain, small current meaasurements
+#### High gain, small current measurements
 To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1μA.**
 
 ![High gain low current switch settings](figs/coach-switches-high-gain-low-current.png)
