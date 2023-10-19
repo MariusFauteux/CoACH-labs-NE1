@@ -140,7 +140,7 @@ class Coach():
                 log.error(f'******** Board firmware version {fw_version} is not the latest firmware {self._FIRMWARE_VERSION_LATEST}; \n *** Please update firmware or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
             if fw_version == (255, 255, 255):
                 raise TimeoutError(
-                    f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface'')
+                    f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
             else:
                 log.info(
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
