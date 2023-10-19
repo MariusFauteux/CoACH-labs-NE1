@@ -1,3 +1,9 @@
 .ipynb_checkpoints
 __pycache__
 *.pyc
+*solution.ipynb
+.gitignore
+*.dill
+data/
+*solution.pdf
+*solution.html
