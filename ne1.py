@@ -8,8 +8,6 @@ import signal
 import pyplane
 from  engineering_notation import EngNumber as ef # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
 from deprecated import deprecated
-
-
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
 # to use it, just call log=get_logger() at the top of your python file
@@ -137,11 +135,15 @@ class Coach():
             self.plane.open(dev)  # open the serial port
             fw_version = self.get_firmware_version()
             if fw_version!=self._FIRMWARE_VERSION_LATEST:
-                log.error(f'******** Board firmware version {fw_version} is not the latest firmware {self._FIRMWARE_VERSION_LATEST}; \n *** Please update firmware or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
-            if fw_version == (255, 255, 255):
-                raise TimeoutError(
-                    f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n Ask your TA for help; see https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                if fw_version == (255, 255, 255):
+                    raise TimeoutError(
+                        f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n Ask your TA for help; see https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                if sum(fw_version)<sum(self._FIRMWARE_VERSION_LATEST):
+                    log.error(f'******** Board firmware version {fw_version} is not the latest firmware version {self._FIRMWARE_VERSION_LATEST}; \n *** Please update firmware or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                elif sum(fw_version)>sum(self._FIRMWARE_VERSION_LATEST):
+                    log.error(f'******** Your board firmware version {fw_version} is NEWER than the supposed latest firmware version {self._FIRMWARE_VERSION_LATEST}; \n *** Please ask your TAs to update _FIRMWARE_VERSION')
             else:
+                log.debug(f'The board firmware version {fw_version} is the same as the latest firmware version {self._FIRMWARE_VERSION_LATEST}')
                 log.info(
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
                 self.open_flag = True
