@@ -823,6 +823,25 @@ class Coach():
 
         return ib
 
+    def measure_foi_waveform(self, interval: float):
+        """ Measure waveform response from follower integrator
+
+        :param interval: Interval of measurement
+
+        Input waveform must first be set using set_voltage_waveform()
+
+        """
+        vout = self.plane.acquire_waveform(
+                pyplane.DacChannel.AIN9,
+                pyplane.AdcChannel.AOUT10,
+                interval)
+
+        return vout
+
+    def set_waveform(self, wf):
+        self.plane.set_voltage_waveform(wf)
+
+
 # NOTE C2F
 
     def setup_c2f(self):
