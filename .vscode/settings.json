@@ -1,6 +1,7 @@
 {
     "cSpell.words": [
         "antibump",
+        "Cascode",
         "devs",
         "NFET",
         "PFET",
@@ -9,5 +10,11 @@
         "Teensyduino",
         "transconductance",
         "Vout"
+    ],
+    "python.autoComplete.extraPaths": [
+        "~/miniconda3/envs/ne1/lib/python3.8/site-packages/pyplane"
+    ],
+    "python.analysis.extraPaths": [
+        "~/miniconda3/envs/ne1/lib/python3.8/site-packages/pyplane"
     ]
 }
