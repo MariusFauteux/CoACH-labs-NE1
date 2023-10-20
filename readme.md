@@ -225,7 +225,7 @@ cmake ../src
 make -j
 ```
 
-Now you can locate the pyplane _.so_ file and put it in your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this. From a Python session:
+Now you can locate the pyplane _.so_ file in _build/pc/pyplane/pyplane.cpython-38-x86_64-linux-gnu.so_ and copy it to your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this. From a Python session:
 ```
 >>> import sys
 >>> sys.path
