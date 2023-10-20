@@ -774,6 +774,7 @@ class Coach():
         self.setup_dvs_biases()
         log.info('setup DVS pixel')
 
+
     def setup_dvs_biases(self):
         # photoreceptor and source follower
         self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 63) # bias PR strongly
