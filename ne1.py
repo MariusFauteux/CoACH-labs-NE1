@@ -788,6 +788,21 @@ class Coach():
         v = self.plane.read_voltage(pyplane.AdcChannel.AOUT10)
         return v
 
+    def foi_compensate_vin(self, v):
+        """ Computes the offset compensated input voltage for the FOI
+
+        :param v: Input voltage to calculate compensation of
+
+        :return: The offset compensated input voltage for the FOI
+        """
+        _ = self.set_foi_vin(v)
+        time.sleep(0.5)
+        Vo = self.measure_foi_vout()
+        Voff = Vo - v
+        Vcorr = v - Voff
+
+        return Vcorr
+
     def set_foi_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value: int):
         """Sets the bias current of the NTA.
 
