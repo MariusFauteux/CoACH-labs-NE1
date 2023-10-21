@@ -9,6 +9,10 @@ import logging
 import pyplane
 from deprecated import deprecated
 import pytest
+import time
+from matplotlib import pyplot as plt
+import numpy as np
+from tqdm import tqdm
 
 @pytest.mark.serial  #https://github.com/pytest-dev/pytest-xdist/issues/84
 def test_open_close():
@@ -17,7 +21,7 @@ def test_open_close():
     p.close()
 
 @pytest.mark.serial
-def test_current_adc():
+def test_dac_and_current_adc():
     c=Coach(logging_level=logging.DEBUG)
     # c.find_coach()
     c.open()
@@ -60,12 +64,65 @@ def test_dvs():
     p=Coach(logging_level=logging.DEBUG)
     try:
         p.open()
+        p.reset_soft()
         p.setup_dvs()
-        e=p.get_events(5) # max is 64 (64k ms)
+        e=p.capture_events(2) # max is 64 (64k ms)
         print(f'events returned: {e}')
         assert len(e)>0, 'DVS did not return any events'
     finally:
         p.close()
+
+@pytest.mark.serial
+def test_ahn(): # axon hillock test
+    ### NOTE you must be running a DISPLAY (e.g. Xserver) for the pyplot window to show
+
+    p=Coach(logging_level=logging.DEBUG)
+    try:
+        p.open()
+        p.reset_soft()
+        p.disable_all_aer_event_sources()
+        p.setup_ahn()
+        t=5
+        dt=.01
+        # e=p.capture_events(5) # max is 64 (64k ms) # should make about 2-3 spikes
+        p.request_events(t)
+        ts=np.arange(0,t,dt)
+        vms=[]
+        for t in tqdm(ts):
+            vms.append(p.read_ahn_vout())
+            time.sleep(dt)
+        vms=np.array(vms)
+        es=p.read_events()
+        print(f'Number of events returned: {es}')
+        print('Timestamp\t\tAddress')
+        timestamps=[]
+        addresses=[]
+        for e in es:
+            print(f'{e.timestamp}\t\t{e.address}')
+            timestamps.append(e.timestamp)
+            addresses.append(e.address)
+        plt.subplot(2,1,1)
+        plt.plot(ts,vms)
+        plt.xlabel('time (s)')
+        plt.ylabel('Vmem (V)')
+        plt.subplot(2,1,2)
+        plt.plot(timestamps,addresses,'x')
+        plt.xlabel('time (s)')
+        plt.ylabel('address')
+        plt.show()
+        assert len(es)>0, 'AHN (axon hillock) did not return any events'
+    finally:
+        p.close()
+
+def test_plt():
+    ### NOTE you must be running a DISPLAY (e.g. Xserver) for the pyplot window to show
+    # and you must close the plot for test to continue
+    from matplotlib import pyplot as plt
+    import numpy as np
+    x=np.linspace(0,1,100)
+    y=x
+    plt.plot(x,y)
+    plt.show()    
 
 if __name__=='__main__':
     test_open_close()

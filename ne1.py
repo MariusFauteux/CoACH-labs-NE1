@@ -115,7 +115,7 @@ class Coach():
 
 # NOTE open/close/find
 
-    def open(self, usbport: str = None):
+    def open(self, usbport: str = None)->None:
         """ Opens the CoACH Plane PCB
 
         :param usbport: the name of the Teensy USB port, if None, then try to scan for Teensyduino
@@ -151,7 +151,7 @@ class Coach():
         except (RuntimeError, TimeoutError) as e:
             log.warning(f'{dev} did not open; got {e}.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
 
-    def find_coach(self):
+    def find_coach(self)->str:
         """ Finds the CoACH board USB device if it is there.
 
         :return: the device name, e.g. /dev/ttyACM0, or None if it is not found
@@ -194,7 +194,7 @@ class Coach():
                 f'could not find the Coach board among the {device_count} USB devices')
         return None
 
-    def is_open(self):
+    def is_open(self)-> bool:
         """ check if board is open
 
         :return: True if open and firmware version is not error timeout value
@@ -205,19 +205,19 @@ class Coach():
             return False
         return True
 
-    def close(self):
+    def close(self)->None:
         """Closes the board. Deletes the pyplane.Plane() object. """        
         if not self.plane is None:
             log.info('closing device (deleting pyplane.Plane() object')
             del self.plane
         self.plane=None
 
-    def check_open(self):
+    def check_open(self)->None:
         """ Checks if open and opens if not. """
         if not self.is_open():
             self.open()
 
-    def get_firmware_version(self):
+    def get_firmware_version(self)-> tuple:
         """ returns the firmware version
 
         :return: a 3-tuple, e.g. (1,24,12)
@@ -227,31 +227,35 @@ class Coach():
             return
         return self.plane.get_firmware_version()
 
-    def get_pyplane(self):
+    def get_pyplane(self)->pyplane.Plane:
         """ Returns the low level pyplane object"""
         return self.plane
 
-    def read_events(self):
-        """ read any events sitting on CoACH output buffer
+    def reset_soft(self)->None:
+        """Do a soft reset. This 
+        1. turns off AER output, LEDs, DAC outputs
+        2. sets analog read resolution to 12 bits 
+        3. Sets read averaging to 4
 
-        :return: a list of events
         """
-        self.check_open()
-        return self.plane.read_events()
-
-    def reset_soft(self):
-        """do a soft reset"""
         self.check_open()
         self.plane.reset(pyplane.ResetType.Soft)
 
-    def reset_hard(self):
-        """do a hard reset"""
+    def reset_hard(self)->None:
+        """Do a hard reset.
+        This 
+        1. Disconnects board from host
+        2. Does a hard reset of the board.
+
+        This call will block the Coach board from being accessed for at least 5 seconds
+        """
         self.check_open()
+        log.warning('Doing a HARD reset. Board will be disconnected from host.')
         self.plane.reset(pyplane.ResetType.Hard)
 
     # NOTE NFET
 
-    def setup_nfet(self):
+    def setup_nfet(self)->None:
         """ Setup the nfet for measurement"""
         self.check_open()
         self.check_open()
@@ -265,7 +269,7 @@ class Coach():
         self.plane.send_coach_events(events)
         log.debug('setup NFET measurement')
 
-    def set_nfet_vg(self, v):
+    def set_nfet_vg(self, v) ->float:
         """ set the nfet gate voltage
 
         :return: the actual voltage set after DAC quantization
@@ -274,26 +278,26 @@ class Coach():
         self.plane.set_voltage(pyplane.DacChannel.AIN0, v)
         return self.plane.get_set_voltage(pyplane.DacChannel.AIN0)
 
-    def set_nfet_vb(self, v):
+    def set_nfet_vb(self, v) ->int:
         """ does nothing, since nfet bulk is always zero"""
         if v!=0:
             log.warning(f'The NFET bulk is ground by definition; you cannot set it to {v}V')
         pass  # does nothing, the bulk is always ground for nfets
         return 0
 
-    def set_nfet_vs(self, v):
+    def set_nfet_vs(self, v) ->float:
         """ set the nfet source voltage"""
         self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO20, v)
         return v
 
-    def set_nfet_vd(self, v):
+    def set_nfet_vd(self, v) ->float:
         """ set the nfet drain voltage"""
         self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO22, v)
         return v
 
-    def measure_nfet_id(self):
+    def measure_nfet_id(self) ->float:
         """ measure the nfet drain current and return it
 
         :return: the current in amps
@@ -302,7 +306,7 @@ class Coach():
         i = self.plane.read_current(pyplane.AdcChannel.GO22)
         return i
 
-    def measure_nfet_is(self):
+    def measure_nfet_is(self) ->float:
         """ measure the nfet source current and return it
 
         :return: the current in amps
@@ -315,7 +319,7 @@ class Coach():
 
     NFA_LENGTHS_UNIT_UM=0.18 # the length in um of the NFETs in the NFA are (N+1)*NFA_LENGTHS_UNIT_UM where N is the C2F channel number
 
-    def setup_nfa(self):
+    def setup_nfa(self) ->None:
         """Sets up the NFET array.  
         
         Set the common gate voltages with `set_nfa_vg()` and read
@@ -338,7 +342,7 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2, \
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_nfa_vg(self,vgn):
+    def set_nfa_vg(self,vgn) ->float:
         """Sets the NFET array gate voltage
 
         :param vgn: the gate voltage
@@ -348,7 +352,7 @@ class Coach():
         return self.plane.set_voltage(pyplane.DacChannel.AIN1, vgn)
 
 
-    def setup_pfa(self):
+    def setup_pfa(self)->None:
         """Sets up the PFET array.  
         
         Set the common gate voltages with `set_nfa_vg()` and read
@@ -371,7 +375,7 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine1, \
             pyplane.Coach.SynapseSelect.NoneSelected, 0)]) # TODO not checked yet
 
-    def set_pfa_vg(self,vgp):
+    def set_pfa_vg(self,vgp) ->float:
         """Sets the PFET array gate voltage
 
         :param vgp: the gate voltage
@@ -383,7 +387,7 @@ class Coach():
 
 ################################################################# NOTE PFET
 
-    def setup_pfet(self):
+    def setup_pfet(self)->None:
         """ setup the PFET for measurement"""
         self.check_open()
         # configure muxes to measure PFET
@@ -396,7 +400,7 @@ class Coach():
         self.plane.send_coach_events(events)
         log.debug('setup PFET measurement')
 
-    def set_pfet_vg(self, v):
+    def set_pfet_vg(self, v) ->float:
         """ set the pfet gate voltage
 
         :return: the actual voltage set after DAC quantization
@@ -405,25 +409,25 @@ class Coach():
         v=self.plane.set_voltage(pyplane.DacChannel.AIN0, v)
         return v
 
-    def set_pfet_vb(self, v):
+    def set_pfet_vb(self, v) ->float:
         """ set the pfet bulk voltage"""
         self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.AIN1, v)
         return v
 
-    def set_pfet_vs(self, v):
+    def set_pfet_vs(self, v) ->float:
         """ set the pfet source voltage"""
         self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO23, v)
         return v
 
-    def set_pfet_vd(self, v):
+    def set_pfet_vd(self, v) ->float:
         """ set the pfet drain voltage"""
         self.check_open()
         v = self.plane.set_voltage(pyplane.DacChannel.GO21, v)
         return v
 
-    def measure_pfet_id(self):
+    def measure_pfet_id(self) ->float:
         """ measure the pfet source current and return it
 
         :return: the current in amps
@@ -433,7 +437,7 @@ class Coach():
             pyplane.AdcChannel.GO23)  # note here we measure the PFET current at its drain
         return i
 
-    def measure_pfet_is(self):
+    def measure_pfet_is(self) ->float:
         """ measure the pfet source current and return it
 
         :return: the current in amps
@@ -477,7 +481,7 @@ class Coach():
         return self.set_dpn_ib(bias_coarse,fine_value)
     
 ################################################################ NOTE synonyms for DPN
-    def setup_dpn(self):
+    def setup_dpn(self) ->None:
         """ Sets up n-type diff pair. """
         self.check_open()
         self.setup_c2f()
@@ -488,7 +492,7 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_dpn_v1(self, v1):
+    def set_dpn_v1(self, v1) ->float:
         """ Sets NDP V1
 
         :param v1: the voltage
@@ -497,7 +501,7 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
-    def set_dpn_v2(self, v2):
+    def set_dpn_v2(self, v2) ->float:
         """ Sets NDP V2
 
         :param v2: the voltage
@@ -506,7 +510,7 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
     
-    def set_dpn_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+    def set_dpn_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value)-> float:
         """Sets the bias current of the NDP (n type diff pair).
 
         :param bias_coarse: A coarse value of current.
@@ -526,7 +530,7 @@ class Coach():
     BAB_I2_C2F_CHANNEL = 6
     BAB_IOUT_C2F_CHANNEL = 7
 
-    def setup_bab(self):
+    def setup_bab(self) ->None:
         """ Setup the Bump Anti Bump (BAB) circuit."""
         self.check_open()
         self.setup_c2f()
@@ -537,7 +541,7 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_bab_v1(self, v1):
+    def set_bab_v1(self, v1) ->float:
         """Sets the V1 input of the BAB
 
         :param v1: the voltage
@@ -546,7 +550,7 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN12, v1)
 
-    def set_bab_v2(self, v2):
+    def set_bab_v2(self, v2) ->float:
         """Sets the V2 input of the BAB
         
         :param v2: the voltage
@@ -555,7 +559,7 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN13, v2)
     
-    def set_bab_ib(self,coarse_current_bab:pyplane.Coach.BiasGenMasterCurrent, fine_current_bab):
+    def set_bab_ib(self,coarse_current_bab:pyplane.Coach.BiasGenMasterCurrent, fine_current_bab) ->float:
         """Sets the bias current of the BAB bump-antibump circuit. 
 
         :param bias_coarse: A coarse value of current.
@@ -572,6 +576,15 @@ class Coach():
             pyplane.Coach.BiasType.N, \
             coarse_current=coarse_current_bab, fine_value=fine_current_bab)
         return Ib_bab
+    
+    def setup_r2r_buffer(self):
+        # setup output rail-to-rail buffer
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.RR_BIAS_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
+        log.debug('setup rail to rail (RR) output analog voltage buffer')
+
 
 # NOTE n-type transamp (NTA)
 
@@ -580,16 +593,13 @@ class Coach():
     
     NTA_VOUT_ADC_CHANNEL = pyplane.AdcChannel.AOUT13 # the Vout ADC channel for the 3d NTA that is open-circuited
 
-    def setup_nta(self):
+    def setup_nta(self)->None:
         """Sets up the NTA (n-type 5-T transamp)."""
         self.check_open()
         self.setup_c2f()
 
         # setup output p-type rail-to-rail buffer
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
-            pyplane.Coach.BiasAddress.RR_BIAS_P,
-            pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+        self.setup_r2r_buffer()
 
         # configure N type TransAmp
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
@@ -600,7 +610,7 @@ class Coach():
         
         log.debug('setup NTA')
 
-    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value:int):
+    def set_nta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value:int) ->float:
         """Sets the bias current of the NTA.
 
         :param bias_coarse: A coarse value of current.
@@ -617,7 +627,7 @@ class Coach():
         return ib
 
 
-    def set_nta_v1(self, v1):
+    def set_nta_v1(self, v1) ->float:
         """Sets NTA V1 input
 
         :param v1: volts 
@@ -626,7 +636,7 @@ class Coach():
         v= self.plane.set_voltage(pyplane.DacChannel.AIN3, v1)
         return v
 
-    def set_nta_v2(self, v2):
+    def set_nta_v2(self, v2) ->float:
         """ Sets NTA V2 input
 
         :param v2: volts
@@ -635,7 +645,7 @@ class Coach():
         v=self.plane.set_voltage(pyplane.DacChannel.AIN4, v2)
         return v
 
-    def measure_nta_vout(self):
+    def measure_nta_vout(self) ->float:
         self.check_open()
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
         return v
@@ -647,16 +657,13 @@ class Coach():
     
     PTA_VOUT_ADC_CHANNEL = pyplane.AdcChannel.AOUT12 # the Vout ADC channel for the 3d PTA that is open-circuited
 
-    def setup_pta(self):
+    def setup_pta(self)->None:
         """Sets up the PTA (p-type 5-T transamp)."""
         self.check_open()
         self.setup_c2f()
 
         # setup output p-type rail-to-rail buffer
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
-            pyplane.Coach.BiasAddress.RR_BIAS_P,
-            pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+        self.setup_r2r_buffer()
 
         # configure P type TransAmp
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
@@ -667,7 +674,7 @@ class Coach():
 
         log.debug('setup PTA')
 
-    def set_pta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value):
+    def set_pta_ib(self, bias_coarse:pyplane.Coach.BiasGenMasterCurrent, fine_value) ->float:
         """Sets the bias current of the PTA.
 
         :param bias_coarse: A coarse value of current.
@@ -683,7 +690,7 @@ class Coach():
                             bias_coarse,int(fine_value))
         return ib
 
-    def set_pta_v1(self, v1):
+    def set_pta_v1(self, v1) ->float:
         """Sets PTA V1 input
 
         :param v1: volts 
@@ -692,7 +699,7 @@ class Coach():
         v= self.plane.set_voltage(pyplane.DacChannel.AIN7, v1)
         return v
 
-    def set_pta_v2(self, v2):
+    def set_pta_v2(self, v2) ->float:
         """ Sets PTA V2 input
 
         :param v2: volts
@@ -701,7 +708,7 @@ class Coach():
         v=self.plane.set_voltage(pyplane.DacChannel.AIN8, v2)
         return v
 
-    def measure_pta_vout(self):
+    def measure_pta_vout(self) ->float:
         self.check_open()
         v=self.plane.read_voltage(pyplane.AdcChannel.AOUT13)
         return v
@@ -711,16 +718,13 @@ class Coach():
     WRT_VOUT_ADC_CHANNEL = pyplane.AdcChannel.AOUT11 # the Vout ADC channel for the 3d PTA that is open-circuited
 
 
-    def setup_wrt(self):
+    def setup_wrt(self) -> None:
         """Sets up the WRT (wide output range transamp). Note only the Vout node can be measured in open loop."""
         self.check_open()
         self.setup_c2f()
 
         # setup output rail-to-rail buffer
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
-            pyplane.Coach.BiasAddress.RR_BIAS_P,
-            pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+        self.setup_r2r_buffer()
 
         # configure wide-range TransAmp
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event( \
@@ -770,15 +774,160 @@ class Coach():
         v=self.plane.read_voltage(self.WRT_VOUT_ADC_CHANNEL)
         return v
     
+################################ NOTE disable all AER sources (neurons, DVS pixel)
+    def disable_all_aer_event_sources(self) -> None:
+        # disable synapses
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.LDS_VTAU_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DPI_VTAU_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DDI_VTAU_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+        
+        # disable axon-hillock neuron
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.AHN_VPW_N, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)    
+
+        # disable thresholded neuron
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ATN_VLEAK_N, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ATN_VDC_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ATN_VGAIN_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ATN_VSPKTHR_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        # disable sigma-delta neuron
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ASN_VLEAK_N, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ASN_VDC_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ASN_VGAIN_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        # disable exp neuron
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ACN_VLEAK_N, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ACN_VGAIN_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ACN_VDC_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.ACN_VREFR_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
+
+        # disable hodgekin-huxley neuron
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.HHN_VBUF_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.HHN_VCABUF_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.HHN_VDC_P, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.HHN_VELEAK_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        # disable DVS pixels
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_DIFF_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_CAS_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_ON_N, \
+            pyplane.Coach.BiasType.P, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_OFF_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_SF_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_PR_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.DVS_REFR_P, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
+        
+        log.debug('disabled all AER neuron and DVS sources by biasing them off')
+
+
 ################################ NOTE DVS pixel
 
-    def setup_dvs(self):
+    def setup_dvs(self) -> None:
+        """ Sets up the DVS pixel."""
         self.check_open()
+        self.disable_all_aer_event_sources()
         self.setup_dvs_biases()
         log.info('setup DVS pixel')
 
 
-    def setup_dvs_biases(self):
+    def setup_dvs_biases(self) -> None:
+        """Sets all the DVS biases to default values."""
         # photoreceptor and source follower
         self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 63) # bias PR strongly
         self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA, 63) # lowpass filter output with source follower
@@ -794,26 +943,86 @@ class Coach():
         # refractory period
         self.set_bias( pyplane.Coach.BiasAddress.DVS_REFR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 20)
 
+    def set_led_intensity(self, intensity: int) -> None:
+        """
+        Set the intensity of the stimulus LED to a value in the range 0 to 255.
+        """
+        self.check_open()
+        self.plane.set_led_intensity(intensity)
+
+################################ NOTE DVS pixel
+
+    def setup_ahn(self) -> None:
+        self.check_open()
+        self.disable_all_aer_event_sources()
+        # select lines and neuron latches
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+            pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.VoltageOutputSelect.SelectLine2,
+            pyplane.Coach.VoltageInputSelect.NoneSelected,
+            pyplane.Coach.SynapseSelect.NoneSelected,320)])
+        # enable axon-hillock neuron
+        # can't set AHN reset too high or it will prevent spiking, since it will be larger than fixed input current
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.AHN_VPW_N, \
+            pyplane.Coach.BiasType.N, \
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 5) # set a small current but large enough that it makes finite width spikes
+        self.setup_r2r_buffer()
+        log.info('setup AHN (axon hillock neuron)')
+
+    def set_ahn_vpw_ib(self, coarse_current:pyplane.Coach.BiasGenMasterCurrent, fine_value:int)->float:
+        self.set_bias(\
+            pyplane.Coach.BiasAddress.AHN_VPW_N,\
+            pyplane.Coach.BiasType.N,\
+            coarse_current,fine_value)
+    
+    def read_ahn_vout(self)->float:
+        return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
+
 # NOTE events
-    def get_events(self,t:float):
+    def request_events(self,t:float)->None:
+        """
+        Starts collecting events; Enable events to be read using `read_events()`.
+        Events are received for the duration specified in seconds by the argument.
+        The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
+
+        :param t: the time in seconds, max 64
+
+        :return: list of CoachOutputEvent
+        """
+        self.plane.request_events(t)
+    
+    def read_events(self)->list[pyplane.CoachOutputEvent]:
+        """
+        Return CoachOutputEvents read from a queue which is filled in the background once request_events() has been called.
+
+        :return: list of `pyplane.CoachOutputEvent` events. 
+            Each event is an (int,int) tuple of (address,timestamp).
+                The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
+        """
+        events=self.plane.read_events()
+        return events
+
+        
+    def capture_events(self,t:float)-> list[pyplane.CoachOutputEvent]:
         """ Reads AER events from Coach.
         
         :param t: how long to wait for events
         :return: the event array
+            Each event is an (int,int) tuple of (address,timestamp).
+                The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
         """
         assert t>0 and t<64, 't must be greater than >0 and <=64 seconds'
         self.check_open()
         log.debug(f'Starting  a request to collect events for {t}s, will block for this time')
-        self.plane.request_events(t)
+        self.request_events(t)
         time.sleep(t)
-        events=self.plane.read_events()
-        log.debug(f'got {len(events)} events in {t}s')
-        return events
+        return self.read_events()
 
 
 # NOTE C2F
 
-    def setup_c2f(self):
+    def setup_c2f(self)->None:
         """ Sets up the C2F biases. 
                 NOTE: the correct C2F channels must be selected for any measurements to make sense.
                 @see 
@@ -829,32 +1038,32 @@ class Coach():
                 ```
         """
         self.check_open()
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+        self.set_bias(
             pyplane.Coach.BiasAddress.C2F_HYS_P,
             pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I60pA, 100)])
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 100)
 
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+        self.set_bias(
             pyplane.Coach.BiasAddress.C2F_BIAS_P,
             pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
 
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+        self.set_bias(
             pyplane.Coach.BiasAddress.C2F_PWLK_P,
             pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)])
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
 
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+        self.set_bias(
             pyplane.Coach.BiasAddress.C2F_REF_L,
             pyplane.Coach.BiasType.N,
-            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)
 
-        self.plane.send_coach_events([pyplane.Coach.generate_biasgen_event(
+        self.set_bias(
             pyplane.Coach.BiasAddress.C2F_REF_H,
             pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)])
+            pyplane.Coach.BiasGenMasterCurrent.I30nA, 255)
 
-    def measure_c2f_freqs(self, duration=0.1):
+    def measure_c2f_freqs(self, duration=0.1)-> list:
         """ Measures all the C2F frequencies and returns the array of measurements.
 
         :param duration: how long to measure event rate for in seconds
@@ -983,7 +1192,10 @@ class Coach():
     #     WTA_VINH_N=pyplane.Coach.BiasAddress.WTA_VINH_N
     #     WTA_VGAIN_P=pyplane.Coach.BiasAddress.WTA_VGAIN_P
 
-    def set_bias(self, bias_address: pyplane.Coach.BiasAddress, bias_type: pyplane.Coach.BiasType, coarse_current: pyplane.Coach.BiasGenMasterCurrent, fine_value: int):
+    def set_bias(self, bias_address: pyplane.Coach.BiasAddress, \
+                 bias_type: pyplane.Coach.BiasType, \
+                    coarse_current: pyplane.Coach.BiasGenMasterCurrent, \
+                        fine_value: int) -> float:
         """ Set a particular bias. To use this class, import the pyplane class to access its constants. E.g.
         ```
                 import pyplane

@@ -1,6 +1,7 @@
 {
     "cSpell.words": [
         "antibump",
+        "biasgen",
         "Cascode",
         "devs",
         "NFET",
@@ -9,12 +10,16 @@
         "REFR",
         "Teeeny",
         "Teensyduino",
+        "tqdm",
+        "transamp",
         "transconductance",
-        "Vout"
+        "Vout",
+        "xlabel",
+        "ylabel"
     ],
     // "python.analysis.logLevel": "Trace",
     "python.testing.pytestArgs": [
-        "test","-s"
+        "test","--capture=no"
     ],
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,

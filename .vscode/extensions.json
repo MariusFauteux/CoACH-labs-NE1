@@ -1,6 +1,12 @@
 {
     "recommendations": [
         "thecreativedodo.usbip-connect",
-        "alefragnani.bookmarks"
+        "alefragnani.bookmarks",
+        "chris-towles.markdown-paste-image",
+        "ms-toolsai.jupyter",
+        "ms-toolsai.vscode-jupyter-cell-tags",
+        "yzhang.markdown-all-in-one",
+        "jacoob.markdown-helper",
+        "tobias-faller.vt100-syntax-highlighting"
     ]
 }
