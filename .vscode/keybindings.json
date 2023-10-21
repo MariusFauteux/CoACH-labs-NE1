@@ -1,0 +1,43 @@
+// This file has handy shortcuts for lab authors and students.
+//
+// NOTE this file will not activate any keybindings if it is located in CoACH-labs/.vscode folder. 
+// It is only as a source for you to copy to your user keybindings.json if you want.
+//
+// To find your keybindings file, do ctl-shift-p, start typing keyboard shortcuts, 
+//  then select Prefernces: Open Keyboard Shortcuts (JSON). 
+// 
+// You can paste the contents of this file to that file and save
+// shortcuts:
+// alt-shift-e - surround text with engineering format
+// alt-shift-q - make text blue question color
+// alt-shift-b - surround markdown with box (for explanations of concepts)
+[
+    { 
+        // for printing numbers with engineering format:
+        // surrounds the selected text with engineering_format EngNumber ef(), e.g. select text t, then you will get {ef(t)}
+        "key": "alt+shift+e", 
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "{ef(${TM_SELECTED_TEXT})}" 
+        }
+    },
+    {
+        // wraps the selected text with a box (for lab authors)
+        "key": "alt+shift+b",
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<div markdown=\"1\" style=\" border: 1px solid green; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+        }
+    },
+    {
+        // wraps the selected question (task for student) text with a color blue for task (for lab authors)
+        "key": "alt+shift+q",
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<font color=#108ee9 markdown=\"1\">\n\n* ${TM_SELECTED_TEXT}\n</font>"
+        }
+    }
+]
