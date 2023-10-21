@@ -1019,8 +1019,13 @@ class Plane:
         """
     def request_events(self, arg0: float) -> None:
         """
-        Enable events to be read using read_events().
+        Starts collecting events; Enable events to be read using read_events().
         Events are received for the duration specified in seconds by the argument.
+        The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
+
+        :param arg0: the time in seconds, max 64
+        
+        :return: list of CoachOutputEvent
         """
     def reset(self, arg0: ResetType) -> TeensyStatus:
         """
