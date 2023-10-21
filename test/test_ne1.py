@@ -1,15 +1,22 @@
 # intended for either running from command line or testing with pytest
 # pip install pytest
+# Either
 # from root of CoACH-labs, do "pytest"
+# or use vscode testing facility to show you all these tests that you can run one by one
 
 from ne1 import Coach # import Coach() class
 import logging
+import pyplane
+from deprecated import deprecated
+import pytest
 
+@pytest.mark.serial  #https://github.com/pytest-dev/pytest-xdist/issues/84
 def test_open_close():
     p=Coach(logging_level=logging.DEBUG) # NOTE change to INFO to reduce clutter - create a Coach object called p; you will use it to talk to class chip, change to logging.DEBUG for troubleshooting
     p.open()
     p.close()
 
+@pytest.mark.serial
 def test_current_adc():
     c=Coach(logging_level=logging.DEBUG)
     # c.find_coach()
@@ -29,6 +36,7 @@ def test_current_adc():
         print(f'vgn={ef(vgn_set)}V: idn={ef(idn)}A isn={ef(isn)}A')
     c.close() # release hooks, probably not needed
 
+@pytest.mark.serial
 def test_nta():
     from ne1 import Coach
     import pyplane
@@ -47,6 +55,13 @@ def test_nta():
     c.set_nta_v2(.8)
     c.measure_nta_vout()
 
+@pytest.mark.serial
+def test_dvs():
+    c=Coach(logging_level=logging.DEBUG)
+    # c.find_coach()
+    # c.open()
+    c.setup_dvs()
+
 
 if __name__=='__main__':
-    test_coach()
+    test_open_close()

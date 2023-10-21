@@ -8,8 +8,6 @@ import signal
 import pyplane
 from  engineering_notation import EngNumber as ef # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
 from deprecated import deprecated
-
-
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
 # to use it, just call log=get_logger() at the top of your python file
@@ -107,6 +105,7 @@ class Coach():
         self.plane = None  # we only make the pyplane object to use it to talk to CoACH chip when we open it
         self.open_flag = False
         log.setLevel(logging_level)
+        
     
     def __del__(self):
         """We override the default destructor to make sure the Pyplane object is deleted"""
@@ -137,11 +136,15 @@ class Coach():
             self.plane.open(dev)  # open the serial port
             fw_version = self.get_firmware_version()
             if fw_version!=self._FIRMWARE_VERSION_LATEST:
-                log.error(f'******** Board firmware version {fw_version} is not the latest firmware {self._FIRMWARE_VERSION_LATEST}; \n *** Please update firmware or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
-            if fw_version == (255, 255, 255):
-                raise TimeoutError(
-                    f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n Ask your TA for help; see https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                if fw_version == (255, 255, 255):
+                    raise TimeoutError(
+                        f'TimeoutError: {dev} firmware version is (255,255,255) which means it timed out; \n *** Please check if your firmware is out of date or you will experience timeout problems! *****\n Ask your TA for help; see https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                if sum(fw_version)<sum(self._FIRMWARE_VERSION_LATEST):
+                    log.error(f'******** Board firmware version {fw_version} is not the latest firmware version {self._FIRMWARE_VERSION_LATEST}; \n *** Please update firmware or you will experience timeout problems! *****\n See https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface')
+                elif sum(fw_version)>sum(self._FIRMWARE_VERSION_LATEST):
+                    log.error(f'******** Your board firmware version {fw_version} is NEWER than the supposed latest firmware version {self._FIRMWARE_VERSION_LATEST}; \n *** Please ask your TAs to update _FIRMWARE_VERSION')
             else:
+                log.debug(f'The board firmware version {fw_version} is the same as the latest firmware version {self._FIRMWARE_VERSION_LATEST}')
                 log.info(
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
                 self.open_flag = True
@@ -790,6 +793,21 @@ class Coach():
         
         # refractory period
         self.set_bias( pyplane.Coach.BiasAddress.DVS_REFR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I3_8nA, 20)
+
+# NOTE events
+    def get_events(self,t:float):
+        """ Reads AER events from Coach.
+        
+        :param t: how long to wait for events
+        :return: the event array
+        """
+        assert t>0 and t<64, 't must be greater than >0 and <=64 seconds'
+        self.check_open()
+        self.plane.request_events(t)
+        time.sleep(t)
+        events=self.plane.read_events()
+        log.debug(f'got {len(events)} events in {t}s')
+        return events
 
 
 # NOTE C2F
