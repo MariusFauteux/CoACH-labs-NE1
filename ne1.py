@@ -5,6 +5,7 @@
 import os
 import time
 import signal
+import numpy as np
 import pyplane
 # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
 from engineering_notation import EngNumber as ef
@@ -78,6 +79,23 @@ log = get_logger()
 #         locals = frame.f_locals
 #     finally:
 #         del frame
+
+
+def coachevents_to_timestamps_addresses(es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray]:
+    """ Converts list of CoachOutputEvent to tuple (timestamp, addresses).
+    The timestamps are in seconds.
+    """
+    print(f'Number of events returned: {len(es)}')
+    # print('Timestamp\t\tAddress')
+    timestamps=[]
+    addresses=[]
+    for e in es:
+        # print(f'{e.timestamp}\t\t{e.address}')
+        timestamps.append(e.timestamp/1024.) # convert the int timestamp (in 1.024ms units) to seconds
+        addresses.append(e.address)
+    timestamps=np.array(timestamps)
+    addresses=np.array(addresses)
+    return timestamps,addresses
 
 
 class Coach():
@@ -803,7 +821,7 @@ class Coach():
             pyplane.Coach.BiasType.N,
             pyplane.Coach.BiasGenMasterCurrent.I60pA, 0)
 
-        # disable axon-hillock neuron
+        # disable axon-hillock neuron, set reset to max to prevent input from making spikes
         self.set_bias(
             pyplane.Coach.BiasAddress.AHN_VPW_N,
             pyplane.Coach.BiasType.P,
@@ -929,37 +947,65 @@ class Coach():
 
 # NOTE DVS pixel
 
-
+    DVS_ON_ADDRESS=5
+    DVS_OFF_ADDRESS=6
+    
     def setup_dvs(self) -> None:
-        """ Sets up the DVS pixel."""
+        """ Sets up the DVS pixel. 
+        
+        Events:
+        101=5 DVS ON event, 
+        110=6 DVS OFF event. 
+        
+        See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28
+        """
         self.check_open()
+        self.reset_soft()
         self.disable_all_aer_event_sources()
         self.setup_dvs_biases()
+        # select lines and neuron latches
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+            pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.VoltageOutputSelect.SelectLine2,
+            pyplane.Coach.VoltageInputSelect.NoneSelected,
+            pyplane.Coach.SynapseSelect.NoneSelected, 320)])
+
         log.info('setup DVS pixel')
 
     def setup_dvs_biases(self) -> None:
         """Sets all the DVS biases to default values."""
         # photoreceptor and source follower
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
+        ipr=self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
                       pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)  # bias PR strongly
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I60pA, 63)  # lowpass filter output with source follower
+        isf=self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
+                      pyplane.Coach.BiasGenMasterCurrent.I460pA, 255)  # lowpass filter output with source follower
 
         # Cascode
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.N,
+        icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.N,
                       pyplane.Coach.BiasGenMasterCurrent.I240nA, 63)  # bias cascode hard to make sure it is working
 
         # change amplifier, ON and OFF thresholds
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I30nA, 200)
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 10)
+        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,
+                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 50)
+        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P,
+                      pyplane.Coach.BiasGenMasterCurrent.I30nA, 100)
+        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,
+                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 25)
 
         # refractory period
-        self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 20)
+        irefr=self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
+                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I460pA, 127)
+        
+        print('bias\t\t\tcurrent(A)')
+        def printi(a,b):
+            print(f'{a}\t\t\t{ef(b)}')
+        printi('pr',ipr)
+        printi('sf',isf)
+        printi('cas',icas)
+        printi('idiff',idiff)
+        printi('ion',ion)
+        printi('ioff',ioff)
+        printi('irefr',irefr)
 
     def set_led_intensity(self, intensity: int) -> None:
         """
@@ -968,7 +1014,7 @@ class Coach():
         self.check_open()
         self.plane.set_led_intensity(intensity)
 
-# NOTE DVS pixel
+# NOTE AHN (axon hillock circuit)
 
     def setup_ahn(self) -> None:
         self.check_open()
@@ -1248,9 +1294,10 @@ class Coach():
         assert (fine_value >= 0) and (fine_value <=
                                       255), f'The fine value "{fine_value}" should be from 0-255'
 
-        if fine_value == 0:
-            log.warning(
-                f'fine_value={fine_value} turns off bias current with undefined outcome')
+        # (Tobi) actually it does seem to turn it off with this biagen
+        # if fine_value == 0:
+        #     log.warning(
+        #         f'fine_value={fine_value} turns off bias current with undefined outcome')
         if isinstance(fine_value, float) and not fine_value.is_integer():
             old_fine_val = fine_value
             fine_value = int(fine_value)
