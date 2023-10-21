@@ -792,7 +792,7 @@ class Coach():
         self.set_bias( pyplane.Coach.BiasAddress.DVS_OFF_N, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 10)
         
         # refractory period
-        self.set_bias( pyplane.Coach.BiasAddress.DVS_REFR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I3_8nA, 20)
+        self.set_bias( pyplane.Coach.BiasAddress.DVS_REFR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 20)
 
 # NOTE events
     def get_events(self,t:float):
@@ -803,6 +803,7 @@ class Coach():
         """
         assert t>0 and t<64, 't must be greater than >0 and <=64 seconds'
         self.check_open()
+        log.debug(f'Starting  a request to collect events for {t}s, will block for this time')
         self.plane.request_events(t)
         time.sleep(t)
         events=self.plane.read_events()

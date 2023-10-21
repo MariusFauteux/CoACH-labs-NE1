@@ -57,11 +57,15 @@ def test_nta():
 
 @pytest.mark.serial
 def test_dvs():
-    c=Coach(logging_level=logging.DEBUG)
-    # c.find_coach()
-    # c.open()
-    c.setup_dvs()
-
+    p=Coach(logging_level=logging.DEBUG)
+    try:
+        p.open()
+        p.setup_dvs()
+        e=p.get_events(5) # max is 64 (64k ms)
+        print(f'events returned: {e}')
+        assert len(e)>0, 'DVS did not return any events'
+    finally:
+        p.close()
 
 if __name__=='__main__':
     test_open_close()
