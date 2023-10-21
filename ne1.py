@@ -105,6 +105,7 @@ class Coach():
         self.plane = None  # we only make the pyplane object to use it to talk to CoACH chip when we open it
         self.open_flag = False
         log.setLevel(logging_level)
+        
     
     def __del__(self):
         """We override the default destructor to make sure the Pyplane object is deleted"""
@@ -791,6 +792,21 @@ class Coach():
         
         # refractory period
         self.set_bias( pyplane.Coach.BiasAddress.DVS_REFR_P, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I3_8nA, 20)
+
+# NOTE events
+    def get_events(self,t:float):
+        """ Reads AER events from Coach.
+        
+        :param t: how long to wait for events
+        :return: the event array
+        """
+        assert t>0 and t<64, 't must be greater than >0 and <=64 seconds'
+        self.check_open()
+        self.plane.request_events(t)
+        time.sleep(t)
+        events=self.plane.read_events()
+        log.debug(f'got {len(events)} events in {t}s')
+        return events
 
 
 # NOTE C2F
