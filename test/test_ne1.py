@@ -61,7 +61,7 @@ def test_nta():
     coach.measure_nta_vout()
 
 @pytest.mark.serial
-def test_dvs_turn_off_pr():
+def test_dvs_turn_off_pr_use_sf_input():
     """ Modulates the SF bias to generate events, biases DVS to really hold its output constant"""
     coach=Coach(logging_level=logging.DEBUG)
     try:

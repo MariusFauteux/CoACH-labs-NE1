@@ -936,8 +936,10 @@ class Coach():
     DVS_ON_ADDRESS=5
     DVS_OFF_ADDRESS=6
     
-    def setup_dvs(self) -> None:
+    def setup_dvs(self, on_off_ratio=2) -> None:
         """ Sets up the DVS pixel. 
+
+        :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
         
         Events:
         101=5 DVS ON event, 
@@ -948,7 +950,7 @@ class Coach():
         self.check_open()
         self.reset_soft()
         self.disable_all_aer_event_sources()
-        self.setup_dvs_biases()
+        self.setup_dvs_biases(on_off_ratio=on_off_ratio)
         # select lines and neuron latches
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
             pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
@@ -960,8 +962,10 @@ class Coach():
         time.sleep(5)
         log.info('setup DVS pixel')
 
-    def setup_dvs_biases(self) -> None:
-        """Sets all the DVS biases to default values."""
+    def setup_dvs_biases(self, on_off_ratio=2) -> None:
+        """Sets all the DVS biases to default values.
+        :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
+        """
         # photoreceptor and source follower
         ipr=self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
                       pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)  # bias PR strongly
@@ -970,12 +974,16 @@ class Coach():
 
         # Cascode
         icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.N,
-                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 128)  # bias cascode hard to make sure it is working
+                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)  # bias cascode hard to make sure it is working
 
         # change amplifier, ON and OFF thresholds
-        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 64)
-        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 110)
-        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 40)
+        diff_cb=pyplane.Coach.BiasGenMasterCurrent.I30nA
+        diff_fine_val=15
+        on_val=int(diff_fine_val*on_off_ratio)
+        off_val=int(diff_fine_val/on_off_ratio)
+        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
+        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, diff_cb, on_val)
+        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, diff_cb, off_val)
 
         # refractory period
         irefr=self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
@@ -991,6 +999,7 @@ class Coach():
         printi('ion',ion)
         printi('ioff',ioff)
         printi('irefr',irefr)
+        print(f'ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}')
 
     def set_led_intensity(self, intensity: int) -> None:
         """
