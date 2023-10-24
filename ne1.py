@@ -956,7 +956,7 @@ class Coach():
             pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
             pyplane.Coach.VoltageOutputSelect.SelectLine2,
             pyplane.Coach.VoltageInputSelect.NoneSelected,
-            pyplane.Coach.SynapseSelect.NoneSelected, 320)])
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
         log.info('sleeping 5 seconds for DVS to settle')
         time.sleep(5)
@@ -973,12 +973,12 @@ class Coach():
                       pyplane.Coach.BiasGenMasterCurrent.I30nA, 64)  # lowpass filter output with source follower
 
         # Cascode
-        icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.N,
-                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)  # bias cascode hard to make sure it is working
+        icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.P,
+                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 0)  # bias cascode hard to make sure it is working
 
         # change amplifier, ON and OFF thresholds
-        diff_cb=pyplane.Coach.BiasGenMasterCurrent.I30nA
-        diff_fine_val=15
+        diff_cb=pyplane.Coach.BiasGenMasterCurrent.I240nA
+        diff_fine_val=16
         on_val=int(diff_fine_val*on_off_ratio)
         off_val=int(diff_fine_val/on_off_ratio)
         idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
