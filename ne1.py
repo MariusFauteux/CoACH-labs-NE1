@@ -941,36 +941,39 @@ class Coach():
     def setup_dvs(self, on_off_ratio=2) -> None:
         """ Sets up the DVS pixel. 
 
-        :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
+        :param on_off_ratio: the desired ratio of Ion/Id and Id/Ioff
         
-        Events:
-        101=5 DVS ON event, 
-        110=6 DVS OFF event. 
+        See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
         
-        See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28
+        :return: ipr,isf,icas,idiff,ion,ioff,irefr
+            The actual programmed bias currents in Amps
+
         """
         self.check_open()
         # self.reset_soft()
         self.disable_all_aer_event_sources()
-        self.setup_dvs_biases(on_off_ratio=on_off_ratio)
-        # select lines and neuron latches
-        # self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
-        #     pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
-        #     pyplane.Coach.VoltageOutputSelect.SelectLine2,
-        #     pyplane.Coach.VoltageInputSelect.NoneSelected,
-        #     pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+        ipr,isf,icas,idiff,ion,ioff,irefr=self.setup_dvs_biases(on_off_ratio=on_off_ratio)
+        # select lines and neuron latches - set mysterious misc flag to 0, TODO not clear what is the effect
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+            pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.VoltageOutputSelect.SelectLine2,
+            pyplane.Coach.VoltageInputSelect.NoneSelected,
+            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-        log.info('sleeping 2 seconds for DVS to settle')
-        time.sleep(2)
+        log.info('sleeping 1 second for DVS to settle')
+        time.sleep(1)
         log.info('setup DVS pixel')
+        return ipr,isf,icas,idiff,ion,ioff,irefr
 
     def setup_dvs_biases(self, on_off_ratio=2) -> None:
         """Sets all the DVS biases to default values.
         :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
+        :return: ipr,isf,icas,idiff,ion,ioff,irefr
+            The actual programmed bias currents in Amps
         """
         # change bias buffer bias 
-        ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
-                              pyplane.Coach.BiasGenMasterCurrent.I240nA,16)
+        # ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
+        #                       pyplane.Coach.BiasGenMasterCurrent.I240nA,16)
         # photoreceptor and source follower
         ipr=self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
                       pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)  # bias PR strongly
@@ -983,7 +986,15 @@ class Coach():
 
         # change amplifier, ON and OFF thresholds
         diff_cb=pyplane.Coach.BiasGenMasterCurrent.I240nA
-        diff_fine_val=32
+        # choose fine value to maximize range f of on/diff and diff/off ratios
+        # diff*f<=255 and diff/f>=1
+        # f<=255/diff and f<=diff
+        # diff=255/diff
+        # diff^2=255
+        # diff=sqrt(255)=15.9=16
+        diff_fine_val=16
+        if on_off_ratio*diff_fine_val>255 or diff_fine_val/on_off_ratio<1:
+            raise ValueError(f'The on_off_ratio is too large or too small; the limit is about 16')
         on_val=int(diff_fine_val*on_off_ratio)
         off_val=int(diff_fine_val/on_off_ratio)
         idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
@@ -1006,6 +1017,35 @@ class Coach():
         s+=printi('irefr',irefr)
         s+=f'ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}\n'
         log.info(s)
+        return ipr,isf,icas,idiff,ion,ioff,irefr
+
+    def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
+        """ After a call to `request_events(t)`, `read_dvs_events` returns the timestamps of ON and OFF events.
+        
+        :param coach_events_list: the list of CoachOutputEvent returned by `read_events()`
+
+        If you want signed ON and OFF events to plot with timestamps, you can do
+        ```            
+            on_ts,off_ts=p.filter_dvs_events(coach_events)
+            on_vals=+1*np.ones_like(on_ts)
+            off_vals=-1*np.ones_like(off_ts)
+        ```
+        :return (on_timestamps, off_timestamps)
+            Each of them is a 1d float numpy array of event timestamps in seconds.
+
+        NOTE that addresses that are not DVS addresses are filtered out! 
+        There could be other neuron circuits that generate events, and if these dominate the output,
+        then there could be problems with overruns.
+
+        See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
+        """
+        timestamps,addresses=self.coach_events_to_timestamps_addresses(coach_events_list)
+        on_timestamps=timestamps[addresses==Coach.DVS_ON_ADDRESS]
+        off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
+        if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
+            log.warning(f' #on ({n_on}) + # off ({n_off}) != n_tot ({n_tot}) - filtered out events')
+        return on_timestamps,off_timestamps
+
 
     def set_led_intensity(self, intensity: int) -> None:
         """
@@ -1013,25 +1053,6 @@ class Coach():
         """
         self.check_open()
         self.plane.set_led_intensity(intensity)
-
-    def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
-        """ After a call to `request_events(t)`, `read_dvs_events` returns the timestamps of ON and OFF events.
-        
-        :param coach_events_list: the list of CoachOutputEvent returned by `read_events()`
-        :return (on_timestamps, off_timestamps)
-            Each of them is a 1d float numpy array of event timestamps in seconds.
-
-        NOTE that addresses that are not DVS addresses are filtered out! 
-        There could be other neuron circuits that generate events, and if these dominate the output,
-        then there could be problems with overruns.
-        
-        """
-        timestamps,addresses=self.coachevents_to_timestamps_addresses(coach_events_list)
-        on_timestamps=timestamps[addresses==Coach.DVS_ON_ADDRESS]
-        off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
-        if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
-            log.warning(f' #on ({n_on}) + # off ({n_off}) != n_tot ({n_tot}) - filtered out events')
-        return on_timestamps,off_timestamps
 
 # NOTE AHN (axon hillock circuit)
 
@@ -1063,21 +1084,25 @@ class Coach():
         return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
 
 # NOTE events
-    def request_events(self, t: float) -> None:
+    def request_coach_output_events(self, t: float) -> None:
         """
         Starts collecting events; Enable events to be read using `read_events()`.
         Events are received for the duration specified in seconds by the argument.
         The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
 
         :param t: the time in seconds, max 64
+        :type t: float
 
-        :return: list of CoachOutputEvent
+        :return:  list of CoachOutputEvent
+        :rtype: list[pyplane.CoachOutputEvent]
         """
         self.plane.request_events(t)
 
-    def read_events(self) -> list[pyplane.CoachOutputEvent]:
+    def read_coach_output_events(self) -> list[pyplane.CoachOutputEvent]:
         """
-        Return CoachOutputEvents read from a queue which is filled in the background once request_events() has been called.
+        Return CoachOutputEvents read from a queue which is filled in the background once request_events() has been called. 
+                See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
+
 
         :return: list of `pyplane.CoachOutputEvent` events. 
             Each event is an (int,int) tuple of (address,timestamp).
@@ -1087,23 +1112,25 @@ class Coach():
         log.debug(f'read_events() got {len(events)} events')
         return events
 
-    def capture_events(self, t: float) -> list[pyplane.CoachOutputEvent]:
+    def capture_coach_output_events(self, t: float) -> list[pyplane.CoachOutputEvent]:
         """ Reads AER events from Coach.
 
-        :param t: how long to wait for events
-        :return: the event array
-            Each event is an (int,int) tuple of (address,timestamp).
+        :param t: how long to wait for events in seconds
+        :return: the event list
+            Each event is an (int,int) tuple of (address,timestamp) but in native CoachOutputEvent form (C++ pybind object).
+                    See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
                 The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
         """
         assert t > 0 and t < 64, 't must be greater than >0 and <=64 seconds'
+        t_eps=.01 # extra time to wait to read the events
         self.check_open()
         log.debug(
             f'Starting  a request to collect events for {t}s, will block for this time')
-        self.request_events(t)
-        time.sleep(t)
-        return self.read_events()
+        self.request_coach_output_events(t)
+        time.sleep(t+t_eps)
+        return self.read_coach_output_events()
     
-    def coachevents_to_timestamps_addresses(self, es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray,np.ndarray]:
+    def coach_events_to_timestamps_addresses(self, es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray,np.ndarray]:
         """ Converts list of CoachOutputEvent to tuple (`timestamp`, `addresses`).
         :param es: list of CoachOutputEvent
         :return: (timestamps,addresses)

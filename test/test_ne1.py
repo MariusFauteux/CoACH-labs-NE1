@@ -75,26 +75,28 @@ def test_repeat_request_read_event():
     """ Tests multiple calls to get events"""
     n_max=1000
     ratio=1.35
-    ratio_decrease_factor=.9
+    ratio_decrease_factor=.95
     t_capture_total_s=1 # total capture time
     t_capture_split_number=100 # how many times we capture and append
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
+    # c.get_pyplane().debug=True
     n_captured=0
 
     ratios=[]
     num_events_captured=[]
     while n_captured<n_max:
         print(f'setting up DVS with on/off threshold ratio {ratio:.2f}')
-        c.setup_dvs(on_off_ratio=ratio)
+        ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
         n_captured=0
         for i in tqdm(range(t_capture_split_number),mininterval=1):
-            ev=c.capture_events(float(t_capture_total_s)/t_capture_split_number)
+            ev=c.capture_coach_output_events(float(t_capture_total_s)/t_capture_split_number)
             n_captured+=len(ev)
         print(f'ratio {ratio:.2f}: captured {n_captured:,} events')
-        ratios.append(ratio)
+        ratios.append(ion/idiff)
         num_events_captured.append(n_captured)
         ratio=np.power(ratio,ratio_decrease_factor)
+    print(f'****** ended run after capturing {n_captured:,} events which is larger than n_max={n_max:,} limit')
     print('done')
     plt.semilogy(ratios,num_events_captured,'o-')
     plt.xlabel('ratio')
@@ -130,18 +132,18 @@ def test_dvs_turn_off_pr_use_sf_input():
         # coach.request_events(1) # flush events
         # time.sleep(1)
         # es=coach.read_events(1) # finish flushing events, stop collecting events
-        coach.request_events(t) # now start AER again and collect for t seconds
+        coach.request_coach_output_events(t) # now start AER again and collect for t seconds
         for fine_value in tqdm(fine_values,mininterval=5):
             coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
             time.sleep(dt)
-        es=coach.read_events() # read collected events
+        es=coach.read_coach_output_events() # read collected events
         # assert len(es)>0, 'Coach did not return any events'
         if (n:=len(es))==0: 
             print('Coach did not return any events')
             return
         
         print(f'Coach returned {n} events')
-        timestamps,addresses=coach.coachevents_to_timestamps_addresses(es)
+        timestamps,addresses=coach.coach_events_to_timestamps_addresses(es)
         
         on_ts,off_ts=coach.filter_dvs_events(es)
         on_vals=+1*np.ones_like(on_ts)
@@ -185,14 +187,14 @@ def test_dvs_no_bias_wiggle():
         # es=p.capture_events(t) # max is 64 (64k ms)
         # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
         # time.sleep(1)
-        coach.request_events(t)
+        coach.request_coach_output_events(t)
         for fine_value in tqdm(fine_values,mininterval=5):
             # don't move bias
             # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
             time.sleep(dt)
-        es=coach.read_events()
+        es=coach.read_coach_output_events()
         assert len(es)>0, 'Coach did not return any events'
-        timestamps,addresses=coach.coachevents_to_timestamps_addresses(es)
+        timestamps,addresses=coach.coach_events_to_timestamps_addresses(es)
         
         on_ts,off_ts=coach.filter_dvs_events(es)
         on_vals=+1*np.ones_like(on_ts)
@@ -232,15 +234,15 @@ def test_dvs_bias_loading_but_no_change():
         log.info(f'Isf contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
         fine_values=prb_dc+prb_ac*np.sin(cycles*2*np.pi*ts/t)
         # es=p.capture_events(t) # max is 64 (64k ms)
-        coach.request_events(t)
+        coach.request_coach_output_events(t)
         coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
         time.sleep(1)
         for fine_value in tqdm(fine_values,mininterval=5):
             coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
             time.sleep(dt)
-        es=coach.read_events()
+        es=coach.read_coach_output_events()
         assert len(es)>0, 'Coach did not return any events'
-        timestamps,addresses=coach.coachevents_to_timestamps_addresses(es)
+        timestamps,addresses=coach.coach_events_to_timestamps_addresses(es)
         
         on_ts,off_ts=coach.filter_dvs_events(es)
         on_vals=+1*np.ones_like(on_ts)
@@ -282,15 +284,15 @@ def test_ahn(): # axon hillock test
         t=5
         dt=.01
         # es=p.capture_events(5) # max is 64 (64k ms) # should make about 2-3 spikes
-        coach.request_events(t)
+        coach.request_coach_output_events(t)
         ts=np.arange(0,t,dt)
         vms=[]
         for t in tqdm(ts):
             vms.append(coach.read_ahn_vout())
             time.sleep(dt)
         vms=np.array(vms)
-        es=coach.read_events()
-        timestamps, addresses = coach.coachevents_to_timestamps_addresses(es)
+        es=coach.read_coach_output_events()
+        timestamps, addresses = coach.coach_events_to_timestamps_addresses(es)
         plt.subplot(2,1,1)
         plt.plot(ts,vms)
         plt.xlabel('time (s)')
