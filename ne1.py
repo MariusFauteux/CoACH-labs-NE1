@@ -81,11 +81,13 @@ log = get_logger()
 #         del frame
 
 
-
-
+# https://stackoverflow.com/questions/6760685/creating-a-singleton-in-python
+from functools import lru_cache
+@lru_cache(maxsize=None)
 class Coach():
     """
-    A wrapper for pyplane to make it easier to use in python notebooks.
+    A wrapper for pyplane to make it easier to use in python notebooks. 
+    NOTE Coach() is a singleton - you can only create one instance of it in a python run.
 
     The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
 
@@ -99,7 +101,7 @@ class Coach():
     _FIRMWARE_VERSION_LATEST = (1, 12, 5)
 
     def __init__(self, logging_level=_LOGGING_LEVEL):
-        """ Make a new CoACH device. Coach() is a wrapper for pyplane to make it easier to use in python notebooks.
+        """ Make or return existing CoACH device. Coach() is a wrapper for pyplane to make it easier to use in python notebooks.
 
             The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
 
@@ -109,7 +111,7 @@ class Coach():
         """
         # create a Plane object
         # we only make the pyplane object to use it to talk to CoACH chip when we open it
-        self.plane = None
+        self.plane = None # destory perhaps existing plane object, which should close any serial interface to it
         self.open_flag = False
         log.setLevel(logging_level)
 
@@ -136,7 +138,7 @@ class Coach():
         dev = self.find_coach() if usbport is None else usbport
         if dev is None:
             raise RuntimeError(
-                f'no CoACH found on USB bus or usbport is specified and it cannot be opened.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
+                f'no CoACH found on USB bus or usbport is specified and it cannot be opened. Did you forget to attach it? \nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
         try:
             log.debug(f'Trying to open {dev}')
             self.plane.open(dev)  # open the serial port
@@ -948,37 +950,40 @@ class Coach():
         See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28
         """
         self.check_open()
-        self.reset_soft()
+        # self.reset_soft()
         self.disable_all_aer_event_sources()
         self.setup_dvs_biases(on_off_ratio=on_off_ratio)
         # select lines and neuron latches
-        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
-            pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
-            pyplane.Coach.VoltageOutputSelect.SelectLine2,
-            pyplane.Coach.VoltageInputSelect.NoneSelected,
-            pyplane.Coach.SynapseSelect.NoneSelected, 0)])
+        # self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+        #     pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
+        #     pyplane.Coach.VoltageOutputSelect.SelectLine2,
+        #     pyplane.Coach.VoltageInputSelect.NoneSelected,
+        #     pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-        log.info('sleeping 5 seconds for DVS to settle')
-        time.sleep(5)
+        log.info('sleeping 2 seconds for DVS to settle')
+        time.sleep(2)
         log.info('setup DVS pixel')
 
     def setup_dvs_biases(self, on_off_ratio=2) -> None:
         """Sets all the DVS biases to default values.
         :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
         """
+        # change bias buffer bias 
+        ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
+                              pyplane.Coach.BiasGenMasterCurrent.I240nA,16)
         # photoreceptor and source follower
         ipr=self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
                       pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)  # bias PR strongly
         isf=self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I30nA, 64)  # lowpass filter output with source follower
+                      pyplane.Coach.BiasGenMasterCurrent.I3_8nA, 2)  # lowpass filter output with source follower
 
         # Cascode
         icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 0)  # bias cascode hard to make sure it is working
+                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 25)  # bias cascode hard to make sure it is working
 
         # change amplifier, ON and OFF thresholds
         diff_cb=pyplane.Coach.BiasGenMasterCurrent.I240nA
-        diff_fine_val=16
+        diff_fine_val=32
         on_val=int(diff_fine_val*on_off_ratio)
         off_val=int(diff_fine_val/on_off_ratio)
         idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
@@ -987,19 +992,20 @@ class Coach():
 
         # refractory period
         irefr=self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA, 5)
+                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA, 16)
         
-        print('bias\t\t\tcurrent(A)')
+        s='\nbias\t\t\tcurrent(A)\n'
         def printi(a,b):
-            print(f'{a}\t\t\t{ef(b)}')
-        printi('pr',ipr)
-        printi('sf',isf)
-        printi('cas',icas)
-        printi('idiff',idiff)
-        printi('ion',ion)
-        printi('ioff',ioff)
-        printi('irefr',irefr)
-        print(f'ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}')
+            return f'{a}\t\t\t{ef(b)}\n'
+        s+=printi('pr',ipr)
+        s+=printi('sf',isf)
+        s+=printi('cas',icas)
+        s+=printi('idiff',idiff)
+        s+=printi('ion',ion)
+        s+=printi('ioff',ioff)
+        s+=printi('irefr',irefr)
+        s+=f'ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}\n'
+        log.info(s)
 
     def set_led_intensity(self, intensity: int) -> None:
         """
@@ -1105,7 +1111,7 @@ class Coach():
             `timesamps` and `addresses` are np.ndarray 1d arrays.
 
         """
-        print(f'Number of events returned: {len(es)}')
+        log.info(f'Number of events returned: {len(es):,}')
         # print('Timestamp\t\tAddress')
         timestamps=[]
         addresses=[]

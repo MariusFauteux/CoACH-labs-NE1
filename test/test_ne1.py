@@ -14,6 +14,16 @@ from matplotlib import pyplot as plt
 import numpy as np
 from tqdm import tqdm
 
+@pytest.mark.serial  #https://github.com/pytest-dev/pytest-xdist/issues/84
+def test_coach_singleton():
+    """ Tests to make sure Coach() is really a singleton"""
+    coach=Coach(logging_level=logging.DEBUG) 
+    coach.open()
+    coach=Coach(logging_level=logging.DEBUG) 
+    coach.open()
+    coach.close()
+
+
 
 @pytest.mark.serial  #https://github.com/pytest-dev/pytest-xdist/issues/84
 def test_open_close():
@@ -59,6 +69,39 @@ def test_nta():
     coach.set_nta_v1(.8)
     coach.set_nta_v2(.8)
     coach.measure_nta_vout()
+
+@pytest.mark.serial
+def test_repeat_request_read_event():
+    """ Tests multiple calls to get events"""
+    n_max=1000
+    ratio=1.35
+    ratio_decrease_factor=.9
+    t_capture_total_s=1 # total capture time
+    t_capture_split_number=100 # how many times we capture and append
+    print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
+    c=Coach(logging_level=logging.INFO)
+    n_captured=0
+
+    ratios=[]
+    num_events_captured=[]
+    while n_captured<n_max:
+        print(f'setting up DVS with on/off threshold ratio {ratio:.2f}')
+        c.setup_dvs(on_off_ratio=ratio)
+        n_captured=0
+        for i in tqdm(range(t_capture_split_number),mininterval=1):
+            ev=c.capture_events(float(t_capture_total_s)/t_capture_split_number)
+            n_captured+=len(ev)
+        print(f'ratio {ratio:.2f}: captured {n_captured:,} events')
+        ratios.append(ratio)
+        num_events_captured.append(n_captured)
+        ratio=np.power(ratio,ratio_decrease_factor)
+    print('done')
+    plt.semilogy(ratios,num_events_captured,'o-')
+    plt.xlabel('ratio')
+    plt.ylabel('# events captured')
+    plt.title('close plot to continue')
+    plt.show()
+
 
 @pytest.mark.serial
 def test_dvs_turn_off_pr_use_sf_input():
@@ -219,6 +262,12 @@ def test_dvs_bias_loading_but_no_change():
 
     finally:
         coach.close()
+
+@pytest.mark.serial
+def test_setup_dvs():
+    coach=Coach()
+    coach.setup_dvs()
+    coach.close()
 
 @pytest.mark.serial
 def test_ahn(): # axon hillock test
