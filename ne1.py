@@ -984,22 +984,7 @@ class Coach():
         icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.P,
                       pyplane.Coach.BiasGenMasterCurrent.I240nA, 25)  # bias cascode hard to make sure it is working
 
-        # change amplifier, ON and OFF thresholds
-        diff_cb=pyplane.Coach.BiasGenMasterCurrent.I240nA
-        # choose fine value to maximize range f of on/diff and diff/off ratios
-        # diff*f<=255 and diff/f>=1
-        # f<=255/diff and f<=diff
-        # diff=255/diff
-        # diff^2=255
-        # diff=sqrt(255)=15.9=16
-        diff_fine_val=16
-        if on_off_ratio*diff_fine_val>255 or diff_fine_val/on_off_ratio<1:
-            raise ValueError(f'The on_off_ratio is too large or too small; the limit is about 16')
-        on_val=int(diff_fine_val*on_off_ratio)
-        off_val=int(diff_fine_val/on_off_ratio)
-        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
-        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, diff_cb, on_val)
-        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, diff_cb, off_val)
+        idiff,ion,ioff=self.set_dvs_threshold_biases(on_off_ratio)
 
         # refractory period
         irefr=self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
@@ -1019,6 +1004,32 @@ class Coach():
         log.info(s)
         return ipr,isf,icas,idiff,ion,ioff,irefr
 
+    def set_dvs_threshold_biases(self,on_off_ratio:float)-> (float,float,float):
+        """
+        Sets just the DVS threshold biases for the change detector and comparators
+        
+        :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
+        :return: idiff,ion,ioff
+        """
+        # change amplifier, ON and OFF thresholds
+        diff_cb=pyplane.Coach.BiasGenMasterCurrent.I240nA
+        # choose fine value to maximize range f of on/diff and diff/off ratios
+        # diff*f<=255 and diff/f>=1
+        # f<=255/diff and f<=diff
+        # diff=255/diff
+        # diff^2=255
+        # diff=sqrt(255)=15.9=16
+        diff_fine_val=16
+        if on_off_ratio*diff_fine_val>255 or diff_fine_val/on_off_ratio<1:
+            raise ValueError(f'The on_off_ratio is too large or too small; the limit is about 16')
+        on_val=int(diff_fine_val*on_off_ratio)
+        off_val=int(diff_fine_val/on_off_ratio)
+        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
+        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, diff_cb, on_val)
+        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, diff_cb, off_val)
+
+        return idiff,ion,ioff
+    
     def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
         """ After a call to `request_events(t)`, `read_dvs_events` returns the timestamps of ON and OFF events.
         
