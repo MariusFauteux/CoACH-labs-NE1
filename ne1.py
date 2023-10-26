@@ -5,6 +5,7 @@
 import logging
 import os
 import signal
+import time
 import numpy as np
 import pyplane
 # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
@@ -1011,16 +1012,13 @@ class Coach():
     DVS_DIFF_ON_OFF_RATIO=2
     """ Nominal value of DVS change detector current ratios """
     DVS_DEFAULT_BIASES={
-        'pr': (pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA, 63), 
-        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I460pA, 63),
-        'cas': (pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 25),
-        'diff': (pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL),
-        'on': (pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL*DVS_DIFF_ON_OFF_RATIO),
-        'off': (pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL/DVS_DIFF_ON_OFF_RATIO),
-        'refr': (pyplane.Coach.BiasAddress.DVS_REFR_P,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA, 16)
+        'pr': (pyplane.Coach.BiasAddress.DVS_PR_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA,     63), 
+        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA,     31),
+        'cas': (pyplane.Coach.BiasAddress.DVS_CAS_N,    pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I240nA,    25),
+        'diff': (pyplane.Coach.BiasAddress.DVS_DIFF_N,  pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL),
+        'on': (pyplane.Coach.BiasAddress.DVS_DIFF_N,    pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL*DVS_DIFF_ON_OFF_RATIO),
+        'off': (pyplane.Coach.BiasAddress.DVS_DIFF_N,   pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL/DVS_DIFF_ON_OFF_RATIO),
+        'refr': (pyplane.Coach.BiasAddress.DVS_REFR_P,  pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA,     16)
         }
     """ Default values of DVS pixel biases, each one is a tuple of (address, type, coarse, fine). You can find out a default value with  from `DVS_DEFAULT_BIASES['sf']`, for example. """
         
@@ -1037,16 +1035,17 @@ class Coach():
         ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
                               pyplane.Coach.BiasGenMasterCurrent.I240nA,255)
         
-        # photoreceptor and source follower
         def set_dvs_bias(name):
             return self.set_bias_from_tuple(self.DVS_DEFAULT_BIASES[name])
 
+        # photoreceptor and source follower
         ipr= set_dvs_bias('pr')  # bias PR strongly
         isf=set_dvs_bias('sf')  # lowpass filter output with source follower
 
         # Cascode
         icas=set_dvs_bias('cas') # bias cascode hard to make sure it is working
 
+        # change detector
         idiff,ion,ioff=self.set_dvs_threshold_biases(on_off_ratio)
 
         # refractory period
