@@ -1035,7 +1035,7 @@ class Coach():
         ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
                               pyplane.Coach.BiasGenMasterCurrent.I240nA,255)
         
-        def set_dvs_bias(name):
+        def set_dvs_bias(name)->float:
             return self.set_bias_from_tuple(self.DVS_DEFAULT_BIASES[name])
 
         # photoreceptor and source follower
