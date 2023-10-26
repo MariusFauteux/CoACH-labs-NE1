@@ -71,37 +71,49 @@ def test_nta():
     coach.measure_nta_vout()
 
 @pytest.mark.serial
-def test_repeat_request_read_event():
+def test_repeat_request_read_event_reduce_dvs_threshold():
     """ Tests multiple calls to get events"""
-    n_max=1000
-    ratio=1.35
-    ratio_decrease_factor=.95
-    t_capture_total_s=1 # total capture time
-    t_capture_split_number=100 # how many times we capture and append
+    ratio=1.5                      # the initial value of Ion/Idiff and Idiff/Ioff 
+    ratio_decrease_factor=.95       # by what factor to decrease it each iteration
+    t_capture_total_s=1             # total capture time
+    t_capture_split_number=10      # how many times we capture and append
+    n_max=1000                      # max number of events per capture_coach_output_events to try to avoid bombing python machine
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
-    # c.get_pyplane().debug=True
+    ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
+
+    # c.get_pyplane().debug=True      # effect not clear, not documented
     n_captured=0
 
     ratios=[]
-    num_events_captured=[]
-    while n_captured<n_max:
+    events_hz=[]
+    done=False
+    while not done:
         print(f'setting up DVS with on/off threshold ratio {ratio:.2f}')
-        ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
+        idiff,ion,ioff=c.set_dvs_threshold_biases(on_off_ratio=ratio)
         n_captured=0
+        dt = float(t_capture_total_s)/t_capture_split_number
+        t_this_capture_total=0
         for i in tqdm(range(t_capture_split_number),mininterval=1):
-            ev=c.capture_coach_output_events(float(t_capture_total_s)/t_capture_split_number)
-            n_captured+=len(ev)
-        print(f'ratio {ratio:.2f}: captured {n_captured:,} events')
+            ev=c.capture_coach_output_events(dt)
+            n_this_capture=len(ev)
+            n_captured+=n_this_capture
+            t_this_capture_total+=dt
+            if n_this_capture>n_max:
+                print(f' aborting after capturing {n_this_capture:,} events which is larger than {n_max:,} limit')
+                done=True
+                break
+        
+        print(f'ratios ion/idiff {(ion/idiff):.2f} idiff/ioff {(idiff/ioff):.2f}: captured {n_captured:,} events')
         ratios.append(ion/idiff)
-        num_events_captured.append(n_captured)
+        events_hz.append(n_captured/t_this_capture_total)
         ratio=np.power(ratio,ratio_decrease_factor)
     print(f'****** ended run after capturing {n_captured:,} events which is larger than n_max={n_max:,} limit')
-    print('done')
-    plt.semilogy(ratios,num_events_captured,'o-')
-    plt.xlabel('ratio')
-    plt.ylabel('# events captured')
-    plt.title('close plot to continue')
+    print('done capturing, plotting data. ********** CLOSE PLOT TO TERMINATE TEST **************** ')
+    plt.semilogy(ratios,events_hz,'o-')
+    plt.xlabel('ratio (actual quantized) $I_{on}/I_{diff}$')
+    plt.ylabel('event rate (Hz)')
+    plt.title('********** CLOSE PLOT TO TERMINATE TEST ***********')
     plt.show()
 
 
