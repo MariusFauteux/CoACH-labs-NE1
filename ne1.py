@@ -995,10 +995,10 @@ class Coach():
             The actual programmed bias currents in Amps
         """
         # change bias buffer bias 
-        # ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
-        #                       pyplane.Coach.BiasGenMasterCurrent.I240nA,16)
+        ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
+                              pyplane.Coach.BiasGenMasterCurrent.I240nA,255)
+        
         # photoreceptor and source follower
-
         def set_dvs_bias(name):
             return self.set_bias_from_tuple(self.DVS_DEFAULT_BIASES[name])
 
