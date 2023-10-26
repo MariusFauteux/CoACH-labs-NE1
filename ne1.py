@@ -1493,7 +1493,7 @@ class Coach():
         # pyplane.Coach.BiasType.N, \
         # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
 
-    def transient_response(self, DAC, ADC, time_interval: float, V_step: float):
+    def transient_response(self, DAC:pyplane.DacChannel, ADC:pyplane.AdcChannel, time_interval: float, V_step: float)->list[float]:
         """Acquire the transient response to a step function
 
         :param DAC: DAC channel to apply step function to
@@ -1503,6 +1503,16 @@ class Coach():
 
         NB the method just sets the provided voltage V(t=0+) and starts to measure
         immediatly. V(t=0-) is whatever is already present on the DAC.
+
+        From the pyplane API: Acquires a number of samples from the specified AdcChannel 
+        after applying a voltage step. Applies the values set using set_voltage_waveform() 
+        to the DacChannel given by the first argument and records samples from the AdcChannel 
+        given by the second argument at intervals given in seconds by the third argument. 
+        The first sample comes from before the voltage given by the fourth argument is applied; 
+        subsequent samples from subsequent time intervals. 
+        The results returned are in Volts or Amps, depending on the AdcChannel chosen.
+        
+        :return: the list of voltages as floats
         """
 
         res = self.plane.acquire_transient_response(DAC, ADC, time_interval, V_step)
