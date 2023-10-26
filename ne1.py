@@ -1093,7 +1093,7 @@ class Coach():
         return idiff,ion,ioff
     
     def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
-        """ After a call to `request_events(t)`, `read_dvs_events` returns the timestamps of ON and OFF events.
+        """ After a call to `request_events(t)`, `filter_dvs_events` returns the timestamps of ON and OFF events.
         
         :param coach_events_list: the list of CoachOutputEvent returned by `read_events()`
 
@@ -1130,6 +1130,7 @@ class Coach():
 # NOTE AHN (axon hillock circuit)
 
     def setup_ahn(self) -> None:
+        """ Sets up the Axon-Hillock circuit. """
         self.check_open()
         self.disable_all_aer_event_sources()
         # select lines and neuron latches
@@ -1148,12 +1149,18 @@ class Coach():
         log.info('setup AHN (axon hillock neuron)')
 
     def set_ahn_vpw_ib(self, coarse_current: pyplane.Coach.BiasGenMasterCurrent, fine_value: int) -> float:
+        """ Set the AHN reset bias current.
+        :param coarse_current: the pyplane.Coach.BiasGenMasterCurrent
+        :param fine_value: the fine value, 0-255
+        :return the actual programmed current in Amps
+        """
         self.set_bias(
             pyplane.Coach.BiasAddress.AHN_VPW_N,
             pyplane.Coach.BiasType.N,
             coarse_current, fine_value)
 
     def read_ahn_vout(self) -> float:
+        """ Reads and returns the AHN Vmem voltage."""
         return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
 
 # NOTE events
