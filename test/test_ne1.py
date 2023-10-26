@@ -74,12 +74,14 @@ def test_nta():
 def test_repeat_request_read_event_reduce_dvs_threshold():
     """ Tests multiple calls to get events"""
     ratio=1.5                      # the initial value of Ion/Idiff and Idiff/Ioff 
-    ratio_decrease_factor=.95       # by what factor to decrease it each iteration
+    ratio_decrease_factor=.9       # by what factor to decrease it each iteration
     t_capture_total_s=1             # total capture time
-    t_capture_split_number=10      # how many times we capture and append
-    n_max=1000                      # max number of events per capture_coach_output_events to try to avoid bombing python machine
+    t_capture_split_number=5      # how many times we capture and append
+    n_max=10000                      # max number of events per capture_coach_output_events to try to avoid bombing python machine
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
+    c.open()
+    c.plane.debug=True
     ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
 
     # c.get_pyplane().debug=True      # effect not clear, not documented
@@ -166,13 +168,15 @@ def test_dvs_turn_off_pr_use_sf_input():
         plt.xlabel('time (s)')
         plt.ylabel('I_sf fine value')
         plt.ylim(bottom=0) # show absolute values to see contrast
+        plt.title('****** Close plot to continue tests **********')
+
         plt.subplot(2,1,2)
         
         plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
         plt.xlabel('time (s)')
         plt.ylabel('addresses and ON/OFF events')
         plt.legend(['address','ON','OFF'])
-        plt.title('DVS pixel events (Close plot to continue)')
+        plt.title('DVS pixel events')
         plt.show()
 
     finally:
@@ -181,28 +185,28 @@ def test_dvs_turn_off_pr_use_sf_input():
 
 
 @pytest.mark.serial
-def test_dvs_no_bias_wiggle():
+def test_dvs_led_wiggle():
     """ Modulates the set SF but don't wiggle, see if it makes events"""
     coach=Coach(logging_level=logging.INFO)
     try:
         coach.open()
-        coach.setup_dvs()
-        t=16
+        coach.setup_dvs(on_off_ratio=3)
+        t=4
         dt=0.1 # max update rate is about 20Hz, so take 10Hz
         ts=np.arange(0,t,dt)
         cycles=2
-        prb_dc=128.
-        prb_ac=0.
-        contrast=float(prb_dc+prb_ac)/float(prb_dc-prb_ac)
-        log.info(f'Isf contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
-        fine_values=prb_dc+prb_ac*np.sin(cycles*2*np.pi*ts/t)
+        led_dc=128.
+        led_ac=100.
+        contrast=float(led_dc+led_ac)/float(led_dc-led_ac)
+        log.info(f'LED contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
+        led_values=led_dc+led_ac*np.sin(cycles*2*np.pi*ts/t)
+        led_values=led_values.astype(int)
         # es=p.capture_events(t) # max is 64 (64k ms)
         # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
         # time.sleep(1)
         coach.request_coach_output_events(t)
-        for fine_value in tqdm(fine_values,mininterval=5):
-            # don't move bias
-            # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(fine_value))
+        for led_value in tqdm(led_values,mininterval=5):
+            coach.set_led_intensity(led_value)
             time.sleep(dt)
         es=coach.read_coach_output_events()
         assert len(es)>0, 'Coach did not return any events'
@@ -213,7 +217,7 @@ def test_dvs_no_bias_wiggle():
         off_vals=-1*np.ones_like(off_ts)
 
         plt.subplot(2,1,1)
-        plt.plot(ts,fine_values,'x-')
+        plt.plot(ts,led_values,'x-')
         plt.xlabel('time (s)')
         plt.ylabel('I_sf fine value')
         plt.ylim(bottom=0) # show absolute values to see contrast
@@ -229,6 +233,20 @@ def test_dvs_no_bias_wiggle():
     finally:
         coach.close()
 
+@pytest.mark.serial
+def test_led():
+    """ Tests PCB LED for stimulating DVS. Plug any LED into the LED jumper next to the board. The Gnd side is clearly labeled. """
+    coach=Coach(logging_level=logging.INFO)
+    for j in tqdm(range(5),unit='cycle'):
+        for i in range(0,255,5):
+            coach.set_led_intensity(i)
+            time.sleep(.01)
+        for i in range(255,0,-5):
+            coach.set_led_intensity(i)
+            time.sleep(.01)
+    coach.set_led_intensity(0)
+
+   
 @pytest.mark.serial
 def test_dvs_bias_loading_but_no_change():
     """ Reloads the same SF bias to generate coupling events"""
