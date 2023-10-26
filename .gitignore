@@ -2,7 +2,6 @@
 __pycache__
 *.pyc
 *solution.ipynb
-.gitignore
 *.dill
 data/
 *solution.pdf
