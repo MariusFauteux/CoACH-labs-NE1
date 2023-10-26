@@ -965,6 +965,29 @@ class Coach():
         log.info('setup DVS pixel')
         return ipr,isf,icas,idiff,ion,ioff,irefr
 
+    DVS_DIFF_FINE_VAL=16 
+    """ Coarse bias of DVS pixel change detector """
+    DVS_DIFF_CB=pyplane.Coach.BiasGenMasterCurrent.I240nA
+    """ Nominal fine value of DVS change detector """
+    DVS_DIFF_ON_OFF_RATIO=2
+    """ Nominal value of DVS change detector current ratios """
+    DVS_DEFAULT_BIASES={
+        'pr': (pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA, 63), 
+        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
+                      pyplane.Coach.BiasGenMasterCurrent.I460pA, 63),
+        'cas': (pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.P,
+                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 25),
+        'diff': (pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL),
+        'on': (pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL*DVS_DIFF_ON_OFF_RATIO),
+        'off': (pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL/DVS_DIFF_ON_OFF_RATIO),
+        'refr': (pyplane.Coach.BiasAddress.DVS_REFR_P,
+                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA, 16)
+        }
+    """ Default values of DVS pixel biases, each one is a tuple of (address, type, coarse, fine). You can find out a default value with  from `DVS_DEFAULT_BIASES['sf']`, for example. """
+        
+
+
+ 
     def setup_dvs_biases(self, on_off_ratio=2) -> None:
         """Sets all the DVS biases to default values.
         :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
@@ -975,20 +998,20 @@ class Coach():
         # ibuffer=self.set_bias(pyplane.Coach.BiasAddress.BUFFER,pyplane.Coach.BiasType.N,
         #                       pyplane.Coach.BiasGenMasterCurrent.I240nA,16)
         # photoreceptor and source follower
-        ipr=self.set_bias(pyplane.Coach.BiasAddress.DVS_PR_P, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I30nA, 63)  # bias PR strongly
-        isf=self.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I3_8nA, 2)  # lowpass filter output with source follower
+
+        def set_dvs_bias(name):
+            return self.set_bias_from_tuple(self.DVS_DEFAULT_BIASES[name])
+
+        ipr= set_dvs_bias('pr')  # bias PR strongly
+        isf=set_dvs_bias('sf')  # lowpass filter output with source follower
 
         # Cascode
-        icas=self.set_bias(pyplane.Coach.BiasAddress.DVS_CAS_N, pyplane.Coach.BiasType.P,
-                      pyplane.Coach.BiasGenMasterCurrent.I240nA, 25)  # bias cascode hard to make sure it is working
+        icas=set_dvs_bias('cas') # bias cascode hard to make sure it is working
 
         idiff,ion,ioff=self.set_dvs_threshold_biases(on_off_ratio)
 
         # refractory period
-        irefr=self.set_bias(pyplane.Coach.BiasAddress.DVS_REFR_P,
-                      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA, 16)
+        irefr=set_dvs_bias('refr')
         
         s='\nbias\t\t\tcurrent(A)\n'
         def printi(a,b):
@@ -1012,21 +1035,22 @@ class Coach():
         :return: idiff,ion,ioff
         """
         # change amplifier, ON and OFF thresholds
-        diff_cb=pyplane.Coach.BiasGenMasterCurrent.I240nA
         # choose fine value to maximize range f of on/diff and diff/off ratios
         # diff*f<=255 and diff/f>=1
         # f<=255/diff and f<=diff
         # diff=255/diff
         # diff^2=255
         # diff=sqrt(255)=15.9=16
-        diff_fine_val=16
-        if on_off_ratio*diff_fine_val>255 or diff_fine_val/on_off_ratio<1:
+        if on_off_ratio*self.DVS_DIFF_FINE_VAL>255 or self.DVS_DIFF_FINE_VAL/on_off_ratio<1:
             raise ValueError(f'The on_off_ratio is too large or too small; the limit is about 16')
-        on_val=int(diff_fine_val*on_off_ratio)
-        off_val=int(diff_fine_val/on_off_ratio)
-        idiff=self.set_bias(pyplane.Coach.BiasAddress.DVS_DIFF_N,pyplane.Coach.BiasType.P, diff_cb, diff_fine_val)
-        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, diff_cb, on_val)
-        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, diff_cb, off_val)
+        on_val=int(self.DVS_DIFF_FINE_VAL*on_off_ratio)
+        off_val=int(self.DVS_DIFF_FINE_VAL/on_off_ratio)
+        def set_dvs_bias(name):
+            return self.set_bias_from_tuple(self.DVS_DEFAULT_BIASES[name])
+
+        idiff=set_dvs_bias('diff')
+        ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, self.DVS_DIFF_CB, on_val)
+        ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, self.DVS_DIFF_CB, off_val)
 
         return idiff,ion,ioff
     
@@ -1335,6 +1359,12 @@ class Coach():
     #     WTA_VEX_N=pyplane.Coach.BiasAddress.WTA_VEX_N
     #     WTA_VINH_N=pyplane.Coach.BiasAddress.WTA_VINH_N
     #     WTA_VGAIN_P=pyplane.Coach.BiasAddress.WTA_VGAIN_P
+
+    def set_bias_from_tuple(self,b):
+        """ Sets a bias from tuple of (address,type,course,fine) values. See `Coach.set_bias`.
+        :return: the bias current in A
+        """
+        return self.set_bias(b[0],b[1], b[2], b[3])
 
     def set_bias(self, bias_address: pyplane.Coach.BiasAddress,
                  bias_type: pyplane.Coach.BiasType,
