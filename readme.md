@@ -133,11 +133,12 @@ It is still necessary to run `pip install -r requirements.txt` from this termina
 ### Example of `pip install`
 ```bash
 (base) root@tobi-joule-amd:~/GitLab/CoACH-labs# conda activate /root/GitLab/CoACH-labs/.conda
-(/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# (/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# pip install -r requirements.txt 
-Requirement already satisfied: numpy in ./.conda/lib/python3.9/site-packages (from -r requirements.txt (line 1)) (1.26.1)
-Requirement already satisfied: matplotlib in ./.conda/lib/python3.9/site-packages (from -r requirements.txt (line 2)) (3.8.0)
-
-....
+(/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# # pip install pyplane
+Collecting pyplane
+  Using cached pyplane-1.12.4-cp39-cp39-manylinux2014_x86_64.whl.metadata (312 bytes)
+Using cached pyplane-1.12.4-cp39-cp39-manylinux2014_x86_64.whl (683 kB)
+Installing collected packages: pyplane
+Successfully installed pyplane-1.12.4
 ```
 
 ## pyplane library
@@ -145,7 +146,7 @@ Requirement already satisfied: matplotlib in ./.conda/lib/python3.9/site-package
 If pyplane install failed, read this section. Otherwise you can skip this section.
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
-Refer to the readme.md file there.
+Refer to its [readme](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/readme.md).
 
 If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
 
