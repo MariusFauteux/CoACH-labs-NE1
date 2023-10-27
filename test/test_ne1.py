@@ -70,14 +70,13 @@ def test_nta():
     coach.set_nta_v2(.8)
     coach.measure_nta_vout()
 
-@pytest.mark.serial
-def test_repeat_request_read_event_reduce_dvs_threshold():
+def test_repeat_request_read_event_reduce_dvs_threshold(request):
     """ Tests multiple calls to get events"""
     ratio=1.5                      # the initial value of Ion/Idiff and Idiff/Ioff 
     ratio_decrease_factor=.9       # by what factor to decrease it each iteration
-    t_capture_total_s=1             # total capture time
-    t_capture_split_number=5      # how many times we capture and append
-    n_max=10000                      # max number of events per capture_coach_output_events to try to avoid bombing python machine
+    t_capture_total_s=1            # total capture time
+    t_capture_split_number=5       # how many times we capture and append per threshold level, t_capture_total is split into this many request_events() calls
+    n_max=10000                   # max number of events per capture_coach_output_events to try to avoid bombing python machine
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
     c.open()
@@ -115,12 +114,13 @@ def test_repeat_request_read_event_reduce_dvs_threshold():
     plt.semilogy(ratios,events_hz,'o-')
     plt.xlabel('ratio (actual quantized) $I_{on}/I_{diff}$')
     plt.ylabel('event rate (Hz)')
-    plt.title('********** CLOSE PLOT TO TERMINATE TEST ***********')
+    plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
+    print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
     plt.show()
 
 
 @pytest.mark.serial
-def test_dvs_turn_off_pr_use_sf_input():
+def test_dvs_turn_off_pr_use_sf_input(request):
     """ Modulates the SF bias to generate events, biases DVS to really hold its output constant"""
     coach=Coach(logging_level=logging.DEBUG)
     try:
@@ -176,7 +176,10 @@ def test_dvs_turn_off_pr_use_sf_input():
         plt.xlabel('time (s)')
         plt.ylabel('addresses and ON/OFF events')
         plt.legend(['address','ON','OFF'])
-        plt.title('DVS pixel events')
+
+        plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
+        print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
+
         plt.show()
 
     finally:
@@ -250,7 +253,7 @@ def test_led():
 
    
 @pytest.mark.serial
-def test_dvs_bias_loading_but_no_change():
+def test_dvs_bias_loading_but_no_change(request):
     """ Reloads the same SF bias to generate coupling events"""
     coach=Coach(logging_level=logging.INFO)
     try:
@@ -281,6 +284,7 @@ def test_dvs_bias_loading_but_no_change():
         off_vals=-1*np.ones_like(off_ts)
 
         plt.subplot(2,1,1)
+        plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
         plt.plot(ts,fine_values,'x-')
         plt.xlabel('time (s)')
         plt.ylabel('I_sf fine value')
@@ -291,7 +295,8 @@ def test_dvs_bias_loading_but_no_change():
         plt.xlabel('time (s)')
         plt.ylabel('addresses and ON/OFF events')
         plt.legend(['address','ON','OFF'])
-        plt.title('DVS pixel events (Close plot to continue)')
+        print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
+
         plt.show()
 
     finally:
@@ -349,7 +354,7 @@ def test_plt():
     x=np.linspace(0,1,100)
     y=x
     plt.plot(x,y)
-    plt. title('Close this window to continue')
+    plt. title('Close this window to terminate test')
     plt.show()    
 
 if __name__=='__main__':
