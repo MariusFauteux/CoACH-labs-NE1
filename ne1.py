@@ -275,6 +275,27 @@ class Coach():
         log.warning('Doing a HARD reset. Board will be disconnected from host.')
         self.plane.reset(pyplane.ResetType.Hard)
 
+    def set_debug(self, yes:bool)->None:
+        """ Enables or disables debug mode for pyplane.
+        This option prints out the serial communication packets. 
+        Each starts with a packet type, followed by a number of bytes expected in the packet.
+        An example follows:
+        ``` 
+                Tx 08 00
+                Rx90 08 03 01 0c 05
+                Tx 08 00
+                Rx90 08 03 01 0c 05
+                Tx 38 04 00 00 b0 01
+                Rx90 04 01 00
+                Tx 08 00
+            ```
+        :param yes: set True to turn on debugging.
+        """
+        self.check_open()
+        self.get_pyplane().debug=yes
+
+
+
     # NOTE NFET
 
     def setup_nfet(self) -> None:
@@ -1092,6 +1113,12 @@ class Coach():
     def set_led_intensity(self, intensity: int) -> None:
         """
         Set the intensity of the stimulus LED to a value in the range 0 to 255.
+        The LED should be plugged into the board pins next to the CoACH chip; gnd side is clearly labeled.
+
+        This function is synchronous; it waits for success message.
+        It can achieve up to about 1kHz update rate.
+        
+        :param intensity: the intensity 0-255 value
         """
         self.check_open()
         self.plane.set_led_intensity(intensity)
