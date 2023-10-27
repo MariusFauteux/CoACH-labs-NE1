@@ -142,7 +142,7 @@ class Coach():
         dev = self.find_coach() if usbport is None else usbport
         if dev is None:
             raise RuntimeError(
-                f'no CoACH found on USB bus or usbport is specified and it cannot be opened. Did you forget to attach it? \nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
+                f'no CoACH board found on USB bus. Did you forget to attach it? \nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
         try:
             log.debug(f'Trying to open {dev}')
             self.plane.open(dev)  # open the serial port
