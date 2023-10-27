@@ -8,6 +8,8 @@
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
   - [Python install into a conda environment](#python-install-into-a-conda-environment)
+    - [Not using vscode](#not-using-vscode)
+    - [Using vscode](#using-vscode)
   - [pyplane library](#pyplane-library)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
@@ -113,6 +115,7 @@ Do this will also give you a local copy of readme and the _requirements.txt_ fil
 
 If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected environment. You do not want to pollute your system Python with particular libraries.  Conda is your friend here.
 
+### Not using vscode
 Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda environment (env) for NE1
 and to install all the Python libraries (in requirements.txt) to this env:
 
@@ -122,6 +125,9 @@ conda activate ne1 # activate it; now everything points to this Python and its o
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
  ```
+### Using vscode
+_vscode_ provides built-in (or via extensions) conda support. Users typically will make an environment right in their project folder in a _.conda_ folder. This env is automagically activated in the vscode project when opening a terminal from vscode. (If not, it can be activated with `conda activate .conda`). 
+It is still necessary to run `pip install -r requirements.txt` from this terminal.
 
 ## pyplane library
 
