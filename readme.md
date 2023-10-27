@@ -253,7 +253,14 @@ From a Python session:
 ```
 Since the current folder `` is on  the path you should be able to import pyplane.
 
-Note that you should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+If you are debugging pyplane, you can use a call like this to put the build directory on your path:
+```python
+import sys
+sys.path.append('/home/tobi/GitLab/CoACH_Teensy_interface/build/pc/pyplane')
+import pyplane # suceeeds if the .so is on that build folder
+```
+1. You should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+2. Be sure that the _.so_ shared library is the correct one for your Python, e.g. don't try to use a Python 3.8 _.so_ for a Python 3.9 environment; it will not load.
 
 #### Troubleshooting
 1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 

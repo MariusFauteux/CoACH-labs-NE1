@@ -1,6 +1,11 @@
 # Utilities for NE1 labs, mainly the Coach() class for working with CoACH chip using pyplane
 # Author: Tobi Delbruck, 2017-2023 (with logging and yes/no code lifted from v2e and other projects)
 
+# use lines below for debugging a pyplane build that is not in your startup folder
+import sys
+sys.path.append('/home/tobi/GitLab/CoACH_Teensy_interface/build/pc/pyplane')
+import pyplane # suceeeds if the .so is on that build folder
+
 
 import os
 import time
@@ -1203,9 +1208,13 @@ class Coach():
         self.check_open()
         log.debug(
             f'Starting  a request to collect events for {t}s, will block for this time')
-        self.request_coach_output_events(t)
-        time.sleep(t+t_eps)
-        return self.read_coach_output_events()
+        try:
+            self.request_coach_output_events(t)
+            time.sleep(t+t_eps)
+            return self.read_coach_output_events()
+        except Exception as e:
+            log.error(f'got exception in request_events/read_events: Exception is {e}')
+            raise(e)
     
     def coach_events_to_timestamps_addresses(self, es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray,np.ndarray]:
         """ Converts list of CoachOutputEvent to tuple (`timestamp`, `addresses`).
