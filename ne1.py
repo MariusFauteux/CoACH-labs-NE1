@@ -7,10 +7,11 @@ import os
 import signal
 import time
 import numpy as np
+from matplotlib import pyplot as plt
 import pyplane # unfortunately we cannot import the nested classes like BiasAddress; see https://stackoverflow.com/questions/22885489/python-import-nested-classes-shorthand
 from engineering_notation import EngNumber as ef
 # printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
-from deprecated import deprecated  # to mark methods here as deprecated
+from deprecated import deprecated  # to mark methods here as deprecated, note this comes from Deprecated package https://pypi.org/project/Deprecated/
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
 # to use it, just call log=get_logger() at the top of your Python file
@@ -920,7 +921,7 @@ class Coach():
             pyplane.Coach.BiasType.N,
             pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
 
-        # disable hodgekin-huxley neuron
+        # disable Hodgkin-Huxley neuron
         self.set_bias(
             pyplane.Coach.BiasAddress.HHN_VBUF_N,
             pyplane.Coach.BiasType.N,
@@ -1608,11 +1609,6 @@ def yes_or_no_or_always(question, default="y", timeout=None):
             return always.lower()
 
 
-import numpy as np
-import atexit
-from engineering_notation import EngNumber  as ef  # only from pip
-from matplotlib import pyplot as plt
-import numpy as np
 
 
 timers = {}
