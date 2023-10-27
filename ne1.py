@@ -942,7 +942,7 @@ class Coach():
         log.debug('disabled all AER neuron and DVS sources by biasing them off')
 
 
-# NOTE DVS pixel
+################################################################ NOTE DVS pixel
 
     DVS_ON_ADDRESS=5
     DVS_OFF_ADDRESS=6
@@ -1096,7 +1096,7 @@ class Coach():
         self.check_open()
         self.plane.set_led_intensity(intensity)
 
-# NOTE AHN (axon hillock circuit)
+################################################## NOTE AHN (axon hillock circuit)
 
     def setup_ahn(self) -> None:
         """ Sets up the Axon-Hillock circuit. """
@@ -1132,7 +1132,8 @@ class Coach():
         """ Reads and returns the AHN Vmem voltage."""
         return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
 
-# NOTE events
+######################################################################### NOTE events
+
     def request_coach_output_events(self, t: float) -> None:
         """
         Starts collecting events; Enable events to be read using `read_events()`.
@@ -1184,7 +1185,7 @@ class Coach():
         :param es: list of CoachOutputEvent
         :return: (timestamps,addresses)
             The timestamps are in seconds. 
-            `timesamps` and `addresses` are np.ndarray 1d arrays.
+            `timestamps` and `addresses` are np.ndarray 1d arrays.
 
         """
         log.info(f'Number of events returned: {len(es):,}')
@@ -1199,9 +1200,100 @@ class Coach():
         addresses=np.array(addresses)
         return timestamps,addresses
 
+########################### NOTE follower-integrator (FOI)
+
+    def setup_foi(self):
+        """Sets up the FOI (follower-integrator)."""
+        self.check_open()
+        # self.setup_c2f()
+
+        self.plane.set_bit_depth(pyplane.BitDepth(10))
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine1,
+                    pyplane.Coach.VoltageInputSelect.SelectLine2,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
+                    0,
+                )
+            ]
+        )
+
+        log.debug("setup NTA")
+
+    def set_foi_vin(self, v1):
+        """Sets FOI input Vin
+
+        :param v1: volts
+        """
+        self.check_open()
+        v = self.plane.set_voltage(pyplane.DacChannel.AIN9, v1)
+        return v
+
+    def measure_foi_vout(self):
+        self.check_open()
+        v = self.plane.read_voltage(pyplane.AdcChannel.AOUT10)
+        return v
+
+    def foi_compensate_vin(self, v):
+        """Computes the offset compensated input voltage for the FOI
+
+        :param v: Input voltage to calculate compensation of
+
+        :return: The offset compensated input voltage for the FOI
+        """
+        _ = self.set_foi_vin(v)
+        time.sleep(0.5)
+        Vo = self.measure_foi_vout()
+        Voff = Vo - v
+        Vcorr = v - Voff
+
+        return Vcorr
+
+    def set_foi_ib(
+        self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value: int
+    ):
+        """Sets the bias current of the NTA.
+
+        :param bias_coarse: A coarse value of current.
+            allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA.
+            See [coach.h](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/src/pc/coach.h);
+        :param fine_value: 0-255 int fine value.
+            0 should not really be used since the current is badly defined.
+        :return: the bias current.
+        """
+        self.check_open()
+
+        ib = self.set_bias(
+            pyplane.Coach.BiasAddress.FOI_VB_N,
+            pyplane.Coach.BiasType.N,
+            bias_coarse,
+            int(fine_value),
+        )
+
+        return ib
+
+    def measure_foi_waveform(self, interval: float):
+        """Measure waveform response from follower integrator
+
+        :param interval: Interval of measurement
+
+        Input waveform must first be set using set_voltage_waveform()
+
+        """
+        vout = self.plane.acquire_waveform(
+            pyplane.DacChannel.AIN9, pyplane.AdcChannel.AOUT10, interval
+        )
+
+        return vout
+
+    def set_waveform(self, wf):
+        self.plane.set_voltage_waveform(wf)
 
 
-# NOTE C2F
+
+####################################################################### NOTE C2F
 
 
     def setup_c2f(self) -> None:
@@ -1255,7 +1347,7 @@ class Coach():
         c2f_calI1_temp = self.plane.read_c2f_output(0.1)
         return c2f_calI1_temp  # an array with 16 elements, the frequencies in Hz
 
-# NOTE biasgen BG
+################################################################## NOTE biasgen BG
 
     from enum import Enum
     BIAS_COARSE_CURRENTS = {pyplane.Coach.BiasGenMasterCurrent.I60pA: 60e-12,
@@ -1265,7 +1357,7 @@ class Coach():
                             pyplane.Coach.BiasGenMasterCurrent.I240nA: 240e-9
                             }
 
-# TODO below inner classes might work later with dict to map to pyplane constants so that correct arguments can be passed to pyplane function
+    # TODO below inner classes might work later with dict to map to pyplane constants so that correct arguments can be passed to pyplane function
     # class BiasCoarse(Enum):
     #     I60pA = pyplane.Coach.BiasGenMasterCurrent.I60pA
     #     I460pA = pyplane.Coach.BiasGenMasterCurrent.I460pA
