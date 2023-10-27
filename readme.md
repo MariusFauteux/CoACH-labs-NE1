@@ -306,16 +306,16 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 
 ## Troubleshooting your CoACH chip setup
 * **If you cannot open the CoACH board**
-  * Does the board appear when you plug it in? Use _lsusb_ to check:
-     ```console
-     ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
+  * Does the board appear when you plug it in? Use `lsusb` to check:
+     ```bash
+     ne1@ne1-VirtualBox:~/CoACH-labs$ lsusb
       Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
       Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
       Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
       ne1@ne1-VirtualBox:~/CoACH-labs$ 
      ```
-  * You can also use _dmesg_ to see the system hardware log:
-  ```console
+  * You can also use `dmesg` to see the system hardware log (use `dmesg -w` to keep it running):
+  ```bash
       dmesg
       [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
       [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
