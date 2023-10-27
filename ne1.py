@@ -1085,7 +1085,7 @@ class Coach():
         on_timestamps=timestamps[addresses==Coach.DVS_ON_ADDRESS]
         off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
         if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
-            log.warning(f' #on ({n_on}) + # off ({n_off}) != n_tot ({n_tot}) - filtered out events')
+            log.warning(f' #on ({n_on}) + # off ({n_off}) = {(n_on+n_off):,} != n_tot ({n_tot}) - filtered out events')
         return on_timestamps,off_timestamps
 
 
@@ -1188,7 +1188,7 @@ class Coach():
             `timestamps` and `addresses` are np.ndarray 1d arrays.
 
         """
-        log.info(f'Number of events returned: {len(es):,}')
+        log.debug(f'Number of events returned: {len(es):,}')
         # print('Timestamp\t\tAddress')
         timestamps=[]
         addresses=[]
