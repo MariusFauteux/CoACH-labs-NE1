@@ -242,14 +242,23 @@ def test_dvs_led_wiggle():
 def test_led():
     """ Tests PCB LED for stimulating DVS. Plug any LED into the LED jumper next to the board. The Gnd side is clearly labeled. """
     coach=Coach(logging_level=logging.INFO)
-    for j in tqdm(range(5),unit='cycle'):
-        for i in range(0,255,5):
+    print('ramp LED up and down')
+    for j in tqdm(range(10),unit='cycle'):
+        for i in range(0,255,10):
             coach.set_led_intensity(i)
             time.sleep(.01)
         for i in range(255,0,-5):
             coach.set_led_intensity(i)
             time.sleep(.01)
     coach.set_led_intensity(0)
+    print('flash as fast as possible')
+    t_flash=5
+    t_start=time.time()
+    while time.time()-t_start<t_flash:
+        with Timer('LED ON/OFF') as timer:
+            coach.set_led_intensity(255)
+            coach.set_led_intensity(0)
+    timer.print_timing_info()
 
    
 @pytest.mark.serial
