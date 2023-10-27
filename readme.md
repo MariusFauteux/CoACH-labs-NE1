@@ -7,9 +7,10 @@
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [Python install into a conda environment](#python-install-into-a-conda-environment)
+  - [Python `pip install` into a conda environment](#python-pip-install-into-a-conda-environment)
     - [Not using vscode](#not-using-vscode)
     - [Using vscode](#using-vscode)
+    - [Example of `pip install`](#example-of-pip-install)
   - [pyplane library](#pyplane-library)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
@@ -111,7 +112,7 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## Python install into a conda environment
+## Python `pip install` into a conda environment
 
 If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected environment. You do not want to pollute your system Python with particular libraries.  Conda is your friend here.
 
@@ -128,6 +129,16 @@ pip install -r requirements.txt # install all the libs you need for exercises
 ### Using vscode
 _vscode_ provides built-in (or via extensions) conda support. Users typically will make an environment right in their project folder in a _.conda_ folder. This env is automagically activated in the vscode project when opening a terminal from vscode. (If not, it can be activated with `conda activate .conda`). 
 It is still necessary to run `pip install -r requirements.txt` from this terminal.
+
+### Example of `pip install`
+```bash
+(base) root@tobi-joule-amd:~/GitLab/CoACH-labs# conda activate /root/GitLab/CoACH-labs/.conda
+(/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# (/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# pip install -r requirements.txt 
+Requirement already satisfied: numpy in ./.conda/lib/python3.9/site-packages (from -r requirements.txt (line 1)) (1.26.1)
+Requirement already satisfied: matplotlib in ./.conda/lib/python3.9/site-packages (from -r requirements.txt (line 2)) (3.8.0)
+
+....
+```
 
 ## pyplane library
 

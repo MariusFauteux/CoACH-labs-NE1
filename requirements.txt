@@ -10,4 +10,4 @@ tqdm # iterator progress bars https://github.com/tqdm/tqdm
 Deprecated # to mark some functions in ne1 as not to be used in future https://pypi.org/project/Deprecated/
 pytest # to run automatic tests
 ipykernel # for notebooks
-jupyter # for lab notebookss
+# jupyter # for lab notebookss - tobi commented, not clear it is needed for normal use
