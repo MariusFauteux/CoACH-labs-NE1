@@ -222,10 +222,11 @@ brew install cmake # install cmake for building the Makefile(s) - you should not
 cd CoACH_Teensy_interface # change to where you cloned 
 mkdir build && cd build
 cmake ../src
-make -j
+make -j # runs make, -j specifies parallel build
 ```
+Now locate the pyplane _.so_ file in the folder _build/pc/pyplane/_ and copy it to your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this: 
 
-Now you can locate the pyplane _.so_ file in _build/pc/pyplane/pyplane.cpython-38-x86_64-linux-gnu.so_ and copy it to your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this. From a Python session:
+From a Python session:
 ```
 >>> import sys
 >>> sys.path
@@ -461,8 +462,8 @@ Getting a error from [Coach()](#the-ne1-python-library-and-the-coach-python-clas
 
 1. Use the menu File/Open HEX File to load the teensy firmware .hex file. As of 2023, the latest version is [main-1.12.5.hex](https://drive.google.com/file/d/1z-leSQmILYjHY7ZDP-p6TaGMWlrGOcpy/view?usp=sharing). Download it to a local folder.
 2. Hit the Teensy reset button next to the orange LED. (It actually puts the board in firmware download mode.) The small red LED next to the USB cable should light up, and the orange one should turn off. The teensy GUI application will also ungrey the _Program_ button.
-3. Hit the green right/down **Program** arrow. It should download the firmware to the board.
-4. Unplug the USB and plug it in again. Your board should now be updated. You can check it with the following lines of code using the [Coach()](https://code.ini.uzh.ch/CoACH/CoACH-labs#the-ne1-python-library-and-the-coach-python-class)  class.
+3. Hit the green right/down **Program** arrow. It should download the firmware to the board. When it is done, the LEDs will stop blinking. 
+4. To be certain the board is running and not left in firmware upload state, unplug the USB and plug it in again. Your board should now be updated. You can check it with the following lines of code using the [Coach()](https://code.ini.uzh.ch/CoACH/CoACH-labs#the-ne1-python-library-and-the-coach-python-class)  class.
   
 ```python
 from ne1 import Coach # import Coach() class

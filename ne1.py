@@ -7,13 +7,13 @@ import os
 import signal
 import time
 import numpy as np
-import pyplane
-# printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
+import pyplane # unfortunately we cannot import the nested classes like BiasAddress; see https://stackoverflow.com/questions/22885489/python-import-nested-classes-shorthand
 from engineering_notation import EngNumber as ef
-from deprecated import deprecated
+# printing values in engineering format, e.g. ef(2.3e-9)='2.3n'
+from deprecated import deprecated  # to mark methods here as deprecated
 import logging
 # general logger. Produces nice output format with live hyperlinks for pycharm users
-# to use it, just call log=get_logger() at the top of your python file
+# to use it, just call log=get_logger() at the top of your Python file
 # all these loggers share the same logger name 'NE1'
 
 _LOGGING_LEVEL = logging.INFO  # usually INFO is good
@@ -88,8 +88,8 @@ from functools import lru_cache
 @lru_cache(maxsize=None)
 class Coach():
     """
-    A wrapper for pyplane to make it easier to use in python notebooks. 
-    NOTE Coach() is a singleton - you can only create one instance of it in a python run.
+    A wrapper for pyplane to make it easier to use in Python notebooks. 
+    NOTE Coach() is a singleton - you can only create one instance of it in a Python run.
 
     The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
 
@@ -103,7 +103,7 @@ class Coach():
     _FIRMWARE_VERSION_LATEST = (1, 12, 5)
 
     def __init__(self, logging_level=_LOGGING_LEVEL):
-        """ Make or return existing CoACH device. Coach() is a wrapper for pyplane to make it easier to use in python notebooks.
+        """ Make or return existing CoACH device. Coach() is a wrapper for pyplane to make it easier to use in Python notebooks.
 
             The main methods are open(), close(), and setup_XXX() methods. These setup experiments and simplify the measurements.
 
@@ -113,7 +113,7 @@ class Coach():
         """
         # create a Plane object
         # we only make the pyplane object to use it to talk to CoACH chip when we open it
-        self.plane = None # destory perhaps existing plane object, which should close any serial interface to it
+        self.plane = None # perhaps destroy existing plane object, which should close any serial interface to it
         self.open_flag = False
         log.setLevel(logging_level)
 
@@ -130,6 +130,8 @@ class Coach():
         """ Opens the CoACH Plane PCB
 
         :param usbport: the name of the Teensy USB port, if None, then try to scan for Teensyduino
+        
+        :raises: RunTimeError if board cannot be opened or there is a timeout or there is a firmware mismatch
         """
         if self.is_open():
             log.info("was already open")
@@ -164,7 +166,7 @@ class Coach():
                     f'Opened CoACH at {dev} with firmware version {fw_version}')
                 self.open_flag = True
         except (RuntimeError, TimeoutError) as e:
-            log.warning(
+            raise RuntimeError(
                 f'{dev} did not open; got {e}.\nPlease check https://code.ini.uzh.ch/CoACH/CoACH-labs/-/blob/master/readme.md#troubleshooting-your-coach-chip-setup.')
 
     def find_coach(self) -> str:
@@ -263,12 +265,17 @@ class Coach():
         self.plane.reset(pyplane.ResetType.Soft)
 
     def reset_hard(self) -> None:
-        """Do a hard reset.
-        This 
-        1. Disconnects board from host
-        2. Does a hard reset of the board.
+        """
+        Do a hard reset. This operation requires several seconds. It
+        
+            1. Asks the Teensy to initiate a full reset of the Teensy and everything resettable on the board.
+            2. Waits for the Teensy to say that it can do a hard reset (boards <v0.4 cannot). (The Teensy then waits to give us a chance to close the USB connection before it actually performs the reset).
+            3. Closes the USB connection.
+            4. Waits for what we hope will be long enough for the Teensy to reset (this is of course racy)
+            5. Tries to reconnect to the Teensy using the same device name with which it was opened.
+            6. Checks that the board that it has now connected to has the same serial number as the board that it was connected to before the reset.
 
-        This call will block the Coach board from being accessed for at least 5 seconds
+        NOTE: This call will block the Coach board from being accessed for at least 5 seconds
         """
         self.check_open()
         log.warning('Doing a HARD reset. Board will be disconnected from host.')
@@ -1470,7 +1477,7 @@ class Coach():
         assert (fine_value >= 0) and (fine_value <=
                                       255), f'The fine value "{fine_value}" should be from 0-255'
 
-        # (Tobi) actually it does seem to turn it off with this biagen
+        # (Tobi) actually it does seem to turn it off with this biasgen chip implementation
         # if fine_value == 0:
         #     log.warning(
         #         f'fine_value={fine_value} turns off bias current with undefined outcome')
