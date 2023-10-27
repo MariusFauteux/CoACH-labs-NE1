@@ -472,7 +472,7 @@ class Coach():
             pyplane.AdcChannel.GO21_N)  # note here we measure the PFET current at its source
         return i
 
-# NOTE diff pair (n type) NDP
+# NOTE diff pair (n type) DPN
     DPN_I1_C2F_CHANNEL = 0
     DPN_I2_C2F_CHANNEL = 1
 
@@ -493,7 +493,7 @@ class Coach():
 
     @deprecated('Use set_dpn_v2() instead')
     def set_diffpair_n_v2(self, v2: float):
-        """ Sets NDP V2
+        """ Sets DPN V2
 
         :param v2: the voltage
         :return: its quantized value
@@ -502,7 +502,7 @@ class Coach():
 
     @deprecated('Use set_dpn_ib() instead')
     def set_diffpair_n_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value):
-        """Sets the bias current of the NDP (n type diff pair). """
+        """Sets the bias current of the DPN (n type diff pair). """
         return self.set_dpn_ib(bias_coarse, fine_value)
 
 # NOTE synonyms for DPN
@@ -518,7 +518,7 @@ class Coach():
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
     def set_dpn_v1(self, v1) -> float:
-        """ Sets NDP V1
+        """ Sets DPN V1
 
         :param v1: the voltage
         :return: its quantized value
@@ -527,7 +527,7 @@ class Coach():
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
     def set_dpn_v2(self, v2) -> float:
-        """ Sets NDP V2
+        """ Sets DPN V2
 
         :param v2: the voltage
         :return: its quantized value
@@ -536,7 +536,7 @@ class Coach():
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
 
     def set_dpn_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value) -> float:
-        """Sets the bias current of the NDP (n type diff pair).
+        """Sets the bias current of the DPN (n type diff pair).
 
         :param bias_coarse: A coarse value of current.
             allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
@@ -964,7 +964,7 @@ class Coach():
         ipr,isf,icas,idiff,ion,ioff,irefr=self.setup_dvs_biases(on_off_ratio=on_off_ratio)
         # select lines and neuron latches - set mysterious misc flag to 0, TODO not clear what is the effect
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
-            pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.CurrentOutputSelect.SelectLine6,
             pyplane.Coach.VoltageOutputSelect.SelectLine2,
             pyplane.Coach.VoltageInputSelect.NoneSelected,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
@@ -1104,7 +1104,7 @@ class Coach():
         self.disable_all_aer_event_sources()
         # select lines and neuron latches
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
-            pyplane.pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.CurrentOutputSelect.SelectLine6,
             pyplane.Coach.VoltageOutputSelect.SelectLine2,
             pyplane.Coach.VoltageInputSelect.NoneSelected,
             pyplane.Coach.SynapseSelect.NoneSelected, 320)])
@@ -1501,11 +1501,11 @@ class Coach():
         :return: the computed actual current in Amps as COARSE_CURRENTS[coarse_current]*fine_current/255
         """
         assert isinstance(
-            bias_address, pyplane.pyplane.Coach.BiasAddress), f'bias_address "{bias_address}" is incorrect type, should be a pyplane.pyplane.Coach.BiasAddress'
+            bias_address, pyplane.Coach.BiasAddress), f'bias_address "{bias_address}" is incorrect type, should be a pyplane.Coach.BiasAddress'
         assert isinstance(
-            bias_type, pyplane.pyplane.Coach.BiasType), f'bias_type "{bias_type}" should be a pyplane.pyplane.Coach.BiasType'
+            bias_type, pyplane.Coach.BiasType), f'bias_type "{bias_type}" should be a pyplane.Coach.BiasType'
         assert isinstance(
-            coarse_current, pyplane.pyplane.Coach.BiasGenMasterCurrent), f'coarse_current "{coarse_current}" should be a pyplane.pyplane.Coach.BiasGenMasterCurrent'
+            coarse_current, pyplane.Coach.BiasGenMasterCurrent), f'coarse_current "{coarse_current}" should be a pyplane.Coach.BiasGenMasterCurrent'
         assert (fine_value >= 0) and (fine_value <=
                                       255), f'The fine value "{fine_value}" should be from 0-255'
 
