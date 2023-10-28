@@ -7,11 +7,13 @@
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [Python `pip install` into a conda environment](#python-pip-install-into-a-conda-environment)
+  - [Making a Python Conda environment](#making-a-python-conda-environment)
     - [Not using vscode](#not-using-vscode)
     - [Using vscode](#using-vscode)
-    - [Example of `pip install`](#example-of-pip-install)
-  - [pyplane library](#pyplane-library)
+  - [Installing necessay packages from requirements.txt](#installing-necessay-packages-from-requirementstxt)
+  - [Installing or building the pyplane library](#installing-or-building-the-pyplane-library)
+      - [Example of `pip install pyplane`](#example-of-pip-install-pyplane)
+    - [Building pyplane or using a virtual machine](#building-pyplane-or-using-a-virtual-machine)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
       - [USB on WSL2](#usb-on-wsl2)
@@ -25,7 +27,7 @@
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
     - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
-  - [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class)
+- [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
     - [ne1 and Coach() doc API](#ne1-and-coach-doc-api)
@@ -112,7 +114,7 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## Python `pip install` into a conda environment
+## Making a Python Conda environment
 
 If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected environment. You do not want to pollute your system Python with particular libraries.  Conda is your friend here.
 
@@ -123,14 +125,30 @@ and to install all the Python libraries (in requirements.txt) to this env:
 ```bash
 conda create -n 'ne1' python=3.9 --yes # make the env with this specific Python version installed to it, along with pip etc
 conda activate ne1 # activate it; now everything points to this Python and its own library path
-cd CoACH-labs # cd to where you cloned CoACH-labs
-pip install -r requirements.txt # install all the libs you need for exercises
- ```
+```
+
 ### Using vscode
 _vscode_ provides built-in (or via extensions) conda support. Users typically will make an environment right in their project folder in a _.conda_ folder. This env is automagically activated in the vscode project when opening a terminal from vscode. (If not, it can be activated with `conda activate .conda`). 
 It is still necessary to run `pip install -r requirements.txt` from this terminal.
 
-### Example of `pip install`
+## Installing necessay packages from requirements.txt
+Now install all the necessary Python packages to your Python Conda enviroment:
+```
+cd CoACH-labs # cd to where you cloned CoACH-labs
+pip install -r requirements.txt # install all the libs you need for exercises
+ ```
+ 
+
+
+
+## Installing or building the pyplane library
+
+If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the pyplane interface package using pip install:
+
+`pip install pyplane`
+
+
+#### Example of `pip install pyplane`
 ```bash
 (base) root@tobi-joule-amd:~/GitLab/CoACH-labs# conda activate /root/GitLab/CoACH-labs/.conda
 (/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# # pip install pyplane
@@ -141,22 +159,18 @@ Installing collected packages: pyplane
 Successfully installed pyplane-1.12.4
 ```
 
-## pyplane library
-
-If pyplane install failed, read this section. Otherwise you can skip this section.
-
-Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
-Refer to its [readme](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/readme.md).
-
-If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
-
-`pip install pyplane`
-
-If you get the error that there is no supported version, then it is likely you are not using one of the versions of Python listed above.
+If you get the error that there is no supported version, then it is likely you are not using one of the versions of Python listed above or you are running on a platform that is not supported in the pypi distribution.
 Check your Python version with `python --version`.
 
 Users with Python 3.10 or later can either install and use an earlier version of Python,
 or take the same approach as Mac users with ARM processors as described above.
+
+### Building pyplane or using a virtual machine
+
+If pyplane install failed, read this section. Otherwise you can skip this section.
+
+
+
 
 For students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a pre-installed [vscode](https://code.visualstudio.com/) that is great for working with Python jupyter notebooks.
 
@@ -223,6 +237,9 @@ Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino S
 **This whole process is rather touchy and tedious but once you get it set up it should work robustly.**
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
+
+Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
+Refer to its [readme](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/readme.md).
 
 To use the CoACH chip directly from your Python environment (or better still an isolated conda environment), you can build the pyplane extension yourself without too much trouble.
 See [issue 134](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/issues/134) for possible updates to this necessity.
@@ -369,7 +386,7 @@ usbipd: info: Device with busid '13-1' was already shared.
 
 >usbipd wsl attach --busid 13-1 # suceeded here
 ```
-## The _ne1_ Python library and the _CoACH_ Python class
+# The _ne1_ Python library and the _CoACH_ Python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
 ### Coach code example
