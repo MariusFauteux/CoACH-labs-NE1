@@ -1084,7 +1084,7 @@ class Coach():
         idiff=set_dvs_bias('diff')
         ion=self.set_bias(pyplane.Coach.BiasAddress.DVS_ON_N, pyplane.Coach.BiasType.P, self.DVS_DIFF_CB, on_val)
         ioff=self.set_bias(pyplane.Coach.BiasAddress.DVS_OFF_N,pyplane.Coach.BiasType.P, self.DVS_DIFF_CB, off_val)
-
+        # log.info(f'Set DVS ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}')
         return idiff,ion,ioff
     
     def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
