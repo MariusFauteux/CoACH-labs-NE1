@@ -104,10 +104,10 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
                 print(f' aborting after capturing {n_this_capture:,} events which is larger than {n_max:,} limit')
                 done=True
                 break
-        
-        print(f'ratios ion/idiff {(ion/idiff):.2f} idiff/ioff {(idiff/ioff):.2f}: captured {n_captured:,} events')
+        hz=n_captured/t_this_capture_total
+        events_hz.append(hz)
+        print(f'ratios ion/idiff {(ion/idiff):.2f} idiff/ioff {(idiff/ioff):.2f}: captured {n_captured:,} events at rate {ef(hz)}Hz')
         ratios.append(ion/idiff)
-        events_hz.append(n_captured/t_this_capture_total)
         ratio=np.power(ratio,ratio_decrease_factor)
     print(f'****** ended run after capturing {n_captured:,} events which is larger than n_max={n_max:,} limit')
     print('done capturing, plotting data. ********** CLOSE PLOT TO TERMINATE TEST **************** ')
