@@ -6,6 +6,7 @@
         "bilayers",
         "Cascode",
         "devs",
+        "lowpass",
         "NFET",
         "parasitics",
         "PFET",
