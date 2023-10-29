@@ -143,6 +143,9 @@ class Coach():
         self.open_flag = False
 
         self.plane = pyplane.Plane()
+        if plane_version:=pyplane.get_version()!=self._FIRMWARE_VERSION_LATEST:
+            log.warning(f'The pyplane version {plane_version} is different than the latest firmware version {_FIRMWARE_VERSION_LATEST}; you might be running obsolete pyplane PC library')
+
 
         dev = self.find_coach() if usbport is None else usbport
         if dev is None:
