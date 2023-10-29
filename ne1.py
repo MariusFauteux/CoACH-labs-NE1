@@ -498,41 +498,41 @@ class Coach():
             pyplane.AdcChannel.GO21_N)  # note here we measure the PFET current at its source
         return i
 
-# NOTE diff pair (n type) DPN
-    DPN_I1_C2F_CHANNEL = 0
-    DPN_I2_C2F_CHANNEL = 1
+# NOTE diff pair (n type) NDP
+    NDP_I1_C2F_CHANNEL = 0
+    NDP_I2_C2F_CHANNEL = 1
 
-    @deprecated('Use setup_dpn() instead')
+    @deprecated('Use setup_ndp() instead')
     def setup_diffpair_n(self):
         """ Sets up n-type diff pair  """
 
-        self.setup_dpn()
+        self.setup_ndp()
 
-    @deprecated('Use set_dpn_v1() instead')
+    @deprecated('Use set_ndp_v1() instead')
     def set_diffpair_n_v1(self, v1):
-        """ Sets DPN V1
+        """ Sets NDP V1
 
         :param v1: the voltage
         :return: its quantized value
         """
-        return self.set_dpn_v1(v1)
+        return self.set_ndp_v1(v1)
 
-    @deprecated('Use set_dpn_v2() instead')
+    @deprecated('Use set_ndp_v2() instead')
     def set_diffpair_n_v2(self, v2: float):
-        """ Sets DPN V2
+        """ Sets NDP V2
 
         :param v2: the voltage
         :return: its quantized value
         """
-        return self.set_dpn_v2(v2)
+        return self.set_ndp_v2(v2)
 
-    @deprecated('Use set_dpn_ib() instead')
+    @deprecated('Use set_ndp_ib() instead')
     def set_diffpair_n_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value):
-        """Sets the bias current of the DPN (n type diff pair). """
-        return self.set_dpn_ib(bias_coarse, fine_value)
+        """Sets the bias current of the NDP (n type diff pair). """
+        return self.set_ndp_ib(bias_coarse, fine_value)
 
-# NOTE synonyms for DPN
-    def setup_dpn(self) -> None:
+# NOTE synonyms for NDP
+    def setup_ndp(self) -> None:
         """ Sets up n-type diff pair. """
         self.check_open()
         self.setup_c2f()
@@ -543,8 +543,8 @@ class Coach():
             pyplane.Coach.VoltageInputSelect.SelectLine2,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-    def set_dpn_v1(self, v1) -> float:
-        """ Sets DPN V1
+    def set_ndp_v1(self, v1) -> float:
+        """ Sets NDP V1
 
         :param v1: the voltage
         :return: its quantized value
@@ -552,8 +552,8 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN5, v1)  # V1 = 0.6
 
-    def set_dpn_v2(self, v2) -> float:
-        """ Sets DPN V2
+    def set_ndp_v2(self, v2) -> float:
+        """ Sets NDP V2
 
         :param v2: the voltage
         :return: its quantized value
@@ -561,8 +561,8 @@ class Coach():
         self.check_open()
         return self.plane.set_voltage(pyplane.DacChannel.AIN6, v2)  # V2 = 0.2
 
-    def set_dpn_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value) -> float:
-        """Sets the bias current of the DPN (n type diff pair).
+    def set_ndp_ib(self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value) -> float:
+        """Sets the bias current of the NDP (n type diff pair).
 
         :param bias_coarse: A coarse value of current.
             allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA. 
@@ -1290,7 +1290,7 @@ class Coach():
     def set_foi_ib(
         self, bias_coarse: pyplane.Coach.BiasGenMasterCurrent, fine_value: int
     ):
-        """Sets the bias current of the NTA.
+        """Sets the bias current of the FOI follower integrator.
 
         :param bias_coarse: A coarse value of current.
             allowed values are I60pA, I460pA, I3_8nA, I30nA, I240nA.
