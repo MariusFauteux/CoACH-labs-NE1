@@ -103,9 +103,11 @@ class Coach():
 
     # the default USB port that Teensy appears on https://rfc1149.net/blog/2013/03/05/what-is-the-difference-between-devttyusbx-and-devttyacmx/
     DEFAULT_USB_PORT = '/dev/ttyACM0'
+    """ The default USB port that Plane PCB appears on, usually. """
     # POSSIBLE_DEVICES=('/dev/ttyACM0', '/dev/ttyACM1', '/dev/ttyUSB0', '/dev/ttyUSB1')
     # the most recent firmware version. If board has different version user is warned
     _FIRMWARE_VERSION_LATEST = (1, 12, 5)
+    """ The most recent version of Plane PCB firmware. """
 
     def __init__(self, logging_level=_LOGGING_LEVEL):
         """ Make or return existing CoACH device. Coach() is a wrapper for pyplane to make it easier to use in Python notebooks.
