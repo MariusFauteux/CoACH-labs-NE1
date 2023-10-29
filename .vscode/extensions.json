@@ -9,6 +9,7 @@
         "jacoob.markdown-helper",
         "tobias-faller.vt100-syntax-highlighting",
         "donjayamanne.python-environment-manager",
-        "tomoki1207.pdf"
+        "tomoki1207.pdf",
+        "peakchen90.open-html-in-browser"
     ]
 }

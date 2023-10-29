@@ -8,10 +8,16 @@
 // 
 // You can paste the contents of this file to that file and save
 // shortcuts:
+//
 // alt-shift-e - surround text with engineering format
+// ctrl-shift-u put selected text as subscript in roman font in math mode
+// 
+// For lab authors:
 // alt-shift-q - make text blue question color
 // alt-shift-b - surround markdown with box (for explanations of concepts)
-// Lb06 uses three types of boxes
+//  alt-shift-b s "solution" green
+// alt-shift-b i "insight" blue
+// alt-shift-b r "important" red
 
 // green for solutions already given
 // dotted blue is an insight
@@ -33,7 +39,7 @@
         "command": "editor.action.insertSnippet",
         "when": "editorTextFocus",
         "args": {
-            "snippet": "<font color=#108ee9 markdown=\"1\">\n\n* ${TM_SELECTED_TEXT}\n</font>"
+            "snippet": "<font color=cyan markdown=\"1\">\n\n* ${TM_SELECTED_TEXT}\n</font>"
         }
     },
     {
