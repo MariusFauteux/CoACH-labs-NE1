@@ -1252,7 +1252,7 @@ class Coach():
         addresses=np.array(addresses)
         return timestamps,addresses
 
-########################### NOTE follower-integrator (FOI)
+# NOTE follower-integrator (FOI)
 
     def setup_foi(self):
         """Sets up the FOI (follower-integrator)."""
@@ -1272,7 +1272,7 @@ class Coach():
             ]
         )
 
-        log.debug("setup NTA")
+        log.debug("setup FOI")
 
     def set_foi_vin(self, v1):
         """Sets FOI input Vin
@@ -1335,6 +1335,7 @@ class Coach():
         Input waveform must first be set using set_voltage_waveform()
 
         """
+        self.check_open()
         vout = self.plane.acquire_waveform(
             pyplane.DacChannel.AIN9, pyplane.AdcChannel.AOUT10, interval
         )
@@ -1342,7 +1343,58 @@ class Coach():
         return vout
 
     def set_waveform(self, wf):
+        self.check_open()
         self.plane.set_voltage_waveform(wf)
+
+
+# NOTE: winner-takes-all (WTA)
+    
+    def setup_wta_iout(self):
+        """Sets up the WTA (winner-takes-all) to read from Iout"""
+        self.check_open()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine2,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageInputSelect.SelectLine0,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
+                    0
+                )
+            ]
+        )
+        log.debug("setup WTA to read Iout")
+
+
+    def setup_wta_iall(self):
+        """Sets up the WTA (winner-takes-all) to read from Iall"""
+        self.check_open()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine3,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageInputSelect.SelectLine0,
+                    pyplane.Coach.SynapseSelemct.NoneSelected,
+                    0
+                )
+            ]
+        )
+        log.debug("setup WTA to read Iall")
+
+
+    def set_wta_bias(self, V) -> float:
+        self.check_open()
+        Ib = self.set_bias(
+                pyplane.Coach.BiasAddress.WTA_VB_N,
+                pyplane.Coach.BiasType.N,
+                pyplane.Coach.BiasGenMasterCurrent.I460pA,
+                V
+            )
+
+        return 3 * Ib
 
 
 
