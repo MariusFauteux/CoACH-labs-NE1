@@ -1348,6 +1348,25 @@ class Coach():
 
 
 # NOTE: winner-takes-all (WTA)
+
+    WTA_VIN_CHANNELS = [
+        pyplane.DacChannel.AIN0,
+        pyplane.DacChannel.AIN1,
+        pyplane.DacChannel.AIN2,
+        pyplane.DacChannel.AIN3,
+        pyplane.DacChannel.AIN4,
+        pyplane.DacChannel.AIN5,
+        pyplane.DacChannel.AIN6,
+        pyplane.DacChannel.AIN7,
+        pyplane.DacChannel.AIN8,
+        pyplane.DacChannel.AIN9,
+        pyplane.DacChannel.AIN10,
+        pyplane.DacChannel.AIN11,
+        pyplane.DacChannel.AIN12,
+        pyplane.DacChannel.AIN13,
+        pyplane.DacChannel.AIN14,
+        pyplane.DacChannel.AIN15
+    ]
     
     def setup_wta_iout(self):
         """Sets up the WTA (winner-takes-all) to read from Iout"""
