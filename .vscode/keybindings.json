@@ -44,34 +44,34 @@
         }
     },
     {
-        // wraps the selected text with a box (for lab authors)
+        // SOLUTION wraps the selected text with a box (for lab authors)
         "key": "alt+shift+b s",  // solution already given (GREEN box)
         "command": "editor.action.insertSnippet",
         "when": "editorTextFocus",
         "args": {
-            "snippet": "<div markdown=\"1\" style=\" border: 1px solid green; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+            "snippet": "<div markdown=\"1\" style=\" width: 800px; border: 1px solid green; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
         }
     },
     {
-        // wraps the selected text with a box (for lab authors)
+        // INFO wraps the selected text with a box (for lab authors)
         "key": "alt+shift+b i",  // insight (dotted BLUE box)
         "command": "editor.action.insertSnippet",
         "when": "editorTextFocus",
         "args": {
-            "snippet": "<div markdown=\"1\" style=\" border: 1px solid blue; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+            "snippet": "<div markdown=\"1\" style=\" width: 800px;  border: 1px solid blue; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
         }
     },
     {
-        // wraps the selected text with a box (for lab authors)
+        // IMPORTANT wraps the selected text with a box (for lab authors)
         "key": "alt+shift+b r",  // important to note (RED box)
         "command": "editor.action.insertSnippet",
         "when": "editorTextFocus",
         "args": {
-            "snippet": "<div markdown=\"1\" style=\" border: 1px solid red; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+            "snippet": "<div markdown=\"1\" style=\" width: 800px; border: 1px solid red; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
         }
     },
     {
-        // wraps the selected text with a box (for lab authors)
+        // ANSWER wraps the selected text with a box (for lab authors)
         "key": "alt+shift+b a",  // purple box (answer)
         "command": "editor.action.insertSnippet",
         "when": "editorTextFocus",
