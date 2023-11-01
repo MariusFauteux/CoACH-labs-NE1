@@ -80,7 +80,7 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
     c.open()
-    # c.plane.debug=True
+    # c.set_debug(True) # uncomment to see detailed communication logging in pyplane
     ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
 
     # c.get_pyplane().debug=True      # effect not clear, not documented
