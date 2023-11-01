@@ -13,6 +13,8 @@ import time
 from matplotlib import pyplot as plt
 import numpy as np
 from tqdm import tqdm
+from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
+
 
 @pytest.mark.serial  #https://github.com/pytest-dev/pytest-xdist/issues/84
 def test_coach_singleton():
@@ -42,8 +44,6 @@ def test_dac_and_current_adc():
     coach.setup_nfet()
     coach.set_nfet_vs(0)
     coach.set_nfet_vd(1)
-    import numpy as np
-    from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
     for vgn in np.linspace(.4,.6,10):
         vgn_set=coach.set_nfet_vg(vgn) # set gate voltage and get the quantized value
         idn=coach.measure_nfet_id() # measure drain current
@@ -104,10 +104,10 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
                 print(f' aborting after capturing {n_this_capture:,} events which is larger than {n_max:,} limit')
                 done=True
                 break
-        
-        print(f'ratios ion/idiff {(ion/idiff):.2f} idiff/ioff {(idiff/ioff):.2f}: captured {n_captured:,} events')
+        hz=n_captured/t_this_capture_total
+        events_hz.append(hz)
+        print(f'ratios ion/idiff {(ion/idiff):.2f} idiff/ioff {(idiff/ioff):.2f}: captured {n_captured:,} events at rate {ef(hz)}Hz')
         ratios.append(ion/idiff)
-        events_hz.append(n_captured/t_this_capture_total)
         ratio=np.power(ratio,ratio_decrease_factor)
     print(f'****** ended run after capturing {n_captured:,} events which is larger than n_max={n_max:,} limit')
     print('done capturing, plotting data. ********** CLOSE PLOT TO TERMINATE TEST **************** ')

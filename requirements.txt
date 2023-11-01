@@ -11,3 +11,4 @@ Deprecated # to mark some functions in ne1 as not to be used in future https://p
 pytest # to run automatic tests
 ipykernel # for notebooks
 # jupyter # for lab notebookss - tobi commented, not clear it is needed for normal use
+notebook # needed for HTML export
