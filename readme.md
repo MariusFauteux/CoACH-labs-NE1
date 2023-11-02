@@ -163,7 +163,8 @@ If you get the error that there is no supported version, then it is likely you a
 Check your Python version with `python --version`.
 
 Users with Python 3.10 or later can either install and use an earlier version of Python,
-or take the same approach as Mac users with ARM processors as described above.
+or take the same approach as Mac users with ARM processors as described below under
+[Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)](#apple-mac-users-either-intel-x86-or-apple-m1-arm-silicon).
 
 ### Building pyplane or using a virtual machine
 
