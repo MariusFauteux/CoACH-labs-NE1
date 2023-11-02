@@ -1306,6 +1306,7 @@ class Coach():
         """
         self.check_open()
 
+        wl = 3
         ib = self.set_bias(
             pyplane.Coach.BiasAddress.FOI_VB_N,
             pyplane.Coach.BiasType.N,
@@ -1313,7 +1314,7 @@ class Coach():
             int(fine_value),
         )
 
-        return ib
+        return wl * ib
 
     def measure_foi_waveform(self, interval: float):
         """Measure waveform response from follower integrator

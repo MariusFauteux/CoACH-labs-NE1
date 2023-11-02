@@ -7,3 +7,4 @@ data/
 *solution.pdf
 *solution.html
 build
+*.so
