@@ -6,5 +6,5 @@ __pycache__
 data/
 *solution.pdf
 *solution.html
-build
+**/build/
 *.so
