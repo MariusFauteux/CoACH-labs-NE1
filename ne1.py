@@ -1013,7 +1013,7 @@ class Coach():
     """ Nominal value of DVS change detector current ratios """
     DVS_DEFAULT_BIASES={
         'pr': (pyplane.Coach.BiasAddress.DVS_PR_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA,     63), 
-        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA,     31),
+        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I460pA,     127),
         'cas': (pyplane.Coach.BiasAddress.DVS_CAS_N,    pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I240nA,    25),
         'diff': (pyplane.Coach.BiasAddress.DVS_DIFF_N,  pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL),
         'on': (pyplane.Coach.BiasAddress.DVS_DIFF_N,    pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL*DVS_DIFF_ON_OFF_RATIO),
