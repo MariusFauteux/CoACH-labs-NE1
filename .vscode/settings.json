@@ -1,0 +1,39 @@
+{
+    "cSpell.words": [
+        "antibump",
+        "biasgen",
+        "bilayer",
+        "bilayers",
+        "Cascode",
+        "devs",
+        "lowpass",
+        "NFET",
+        "parasitics",
+        "PFET",
+        "photocurrents",
+        "photodiode",
+        "photoreceptors",
+        "prelab",
+        "pyplane",
+        "REFR",
+        "semilogy",
+        "Teeeny",
+        "Teensyduino",
+        "tqdm",
+        "transamp",
+        "transconductance",
+        "transduces",
+        "transimpedance",
+        "Vout",
+        "xlabel",
+        "ylabel"
+    ],
+    // "python.analysis.logLevel": "Trace",
+    "python.testing.pytestArgs": [
+        "test"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "python.analysis.stubPath": "stubs",
+    "autoDocstring.docstringFormat": "sphinx-notypes"
+}

@@ -7,8 +7,13 @@
   - [Using jupyter note from web browser](#using-jupyter-note-from-web-browser)
 - [Exercises Software setup](#exercises-software-setup)
   - [Clone the exercises](#clone-the-exercises)
-  - [Python install into a conda enviroment](#python-install-into-a-conda-enviroment)
-  - [pyplane library](#pyplane-library)
+  - [Making a Python Conda environment](#making-a-python-conda-environment)
+    - [Not using vscode](#not-using-vscode)
+    - [Using vscode](#using-vscode)
+  - [Installing necessay packages from requirements.txt](#installing-necessay-packages-from-requirementstxt)
+  - [Installing or building the pyplane library](#installing-or-building-the-pyplane-library)
+      - [Example of `pip install pyplane`](#example-of-pip-install-pyplane)
+    - [Building pyplane or using a virtual machine](#building-pyplane-or-using-a-virtual-machine)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
       - [USB on WSL2](#usb-on-wsl2)
@@ -22,16 +27,17 @@
 - [CoACH chip](#coach-chip)
   - [Troubleshooting your CoACH chip setup](#troubleshooting-your-coach-chip-setup)
     - [WSL2 USB troubleshooting](#wsl2-usb-troubleshooting)
-  - [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class)
+- [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class)
     - [Coach code example](#coach-code-example)
     - [Coach code output](#coach-code-output)
     - [ne1 and Coach() doc API](#ne1-and-coach-doc-api)
   - [How FET currents are measured](#how-fet-currents-are-measured)
     - [Current measurement range/gain setting](#current-measurement-rangegain-setting)
-      - [High gain, small current meaasurements](#high-gain-small-current-meaasurements)
+      - [High gain, small current measurements](#high-gain-small-current-measurements)
       - [Low gain, high current measurements](#low-gain-high-current-measurements)
   - [How other currents are measured using C2F circuits](#how-other-currents-are-measured-using-c2f-circuits)
   - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
+  - [Getting a firmware out of date error? (Updating firmware using Teensy loader GUI)](#getting-a-firmware-out-of-date-error-updating-firmware-using-teensy-loader-gui)
 
 In the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip on its _Plane_ PCB:
 
@@ -108,36 +114,63 @@ cd CoACH-labs
 
 ````
 Do this will also give you a local copy of readme and the _requirements.txt_ file that has necessary libraries for all exercises
-## Python install into a conda enviroment
+## Making a Python Conda environment
 
-If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected enviroment. You do not want to pollute your system Python with particular libaries.  Conda is your friend here.
+If you are not using the NE1 virtual machine, then we **highly recommend** that you use _miniconda_ to install a specific version of Python in its own protected environment. You do not want to pollute your system Python with particular libraries.  Conda is your friend here.
 
-Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda enviroment (env) for NE1
+### Not using vscode
+Go to <https://docs.conda.io/projects/miniconda/en/latest/index.html> to get it. The follow these steps to make a conda environment (env) for NE1
 and to install all the Python libraries (in requirements.txt) to this env:
 
 ```bash
 conda create -n 'ne1' python=3.9 --yes # make the env with this specific Python version installed to it, along with pip etc
 conda activate ne1 # activate it; now everything points to this Python and its own library path
+```
+
+### Using vscode
+_vscode_ provides built-in (or via extensions) conda support. Users typically will make an environment right in their project folder in a _.conda_ folder. This env is automagically activated in the vscode project when opening a terminal from vscode. (If not, it can be activated with `conda activate .conda`). 
+It is still necessary to run `pip install -r requirements.txt` from this terminal.
+
+## Installing necessay packages from requirements.txt
+Now install all the necessary Python packages to your Python Conda enviroment:
+```
 cd CoACH-labs # cd to where you cloned CoACH-labs
 pip install -r requirements.txt # install all the libs you need for exercises
  ```
+ 
 
-## pyplane library
 
-If pyplane install failed, read this section. Otherwise you can skip this section.
 
-Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
-Refer to the readme.md file there.
+## Installing or building the pyplane library
 
-If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the interface using pip install:
+If you have Ubuntu 18.04 or later and Python 3.6, 3.7, 3.8 or 3.9 on your laptop, you can install the pyplane interface package using pip install:
 
 `pip install pyplane`
 
-If you get the error that there is no supported version, then it is likely you are not using one of the versions of Python listed above.
+
+#### Example of `pip install pyplane`
+```bash
+(base) root@tobi-joule-amd:~/GitLab/CoACH-labs# conda activate /root/GitLab/CoACH-labs/.conda
+(/root/GitLab/CoACH-labs/.conda) root@tobi-joule-amd:~/GitLab/CoACH-labs# # pip install pyplane
+Collecting pyplane
+  Using cached pyplane-1.12.4-cp39-cp39-manylinux2014_x86_64.whl.metadata (312 bytes)
+Using cached pyplane-1.12.4-cp39-cp39-manylinux2014_x86_64.whl (683 kB)
+Installing collected packages: pyplane
+Successfully installed pyplane-1.12.4
+```
+
+If you get the error that there is no supported version, then it is likely you are not using one of the versions of Python listed above or you are running on a platform that is not supported in the pypi distribution.
 Check your Python version with `python --version`.
 
 Users with Python 3.10 or later can either install and use an earlier version of Python,
 or take the same approach as Mac users with ARM processors as described above.
+
+### Building pyplane or using a virtual machine
+
+If pyplane install failed, read this section. Otherwise you can skip this section.
+
+
+
 
 For students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a pre-installed [vscode](https://code.visualstudio.com/) that is great for working with Python jupyter notebooks.
 
@@ -205,7 +238,12 @@ Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino S
 
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
-To use the CoACH chip directly from your Python enviroment (or better still an isolated conda enviroment), you can build the pyplane extension yourself without too much trouble.
+Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
+Refer to its [readme](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/readme.md).
+
+To use the CoACH chip directly from your Python environment (or better still an isolated conda environment), you can build the pyplane extension yourself without too much trouble.
+See [issue 134](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/issues/134) for possible updates to this necessity.
+
 Here are the steps:
 1. Clone the CoACH interface project to a local folder
 ```bash
@@ -219,10 +257,11 @@ brew install cmake # install cmake for building the Makefile(s) - you should not
 cd CoACH_Teensy_interface # change to where you cloned 
 mkdir build && cd build
 cmake ../src
-make -j
+make -j # runs make, -j specifies parallel build
 ```
+Now locate the pyplane _.so_ file in the folder _build/pc/pyplane/_ and copy it to your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this: 
 
-Now you can locate the pyplane _.so_ file and put it in your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this. From a Python session:
+From a Python session:
 ```
 >>> import sys
 >>> sys.path
@@ -231,7 +270,14 @@ Now you can locate the pyplane _.so_ file and put it in your _CoACH-labs_ folder
 ```
 Since the current folder `` is on  the path you should be able to import pyplane.
 
-Note that you should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+If you are debugging pyplane, you can use a call like this to put the build directory on your path:
+```python
+import sys
+sys.path.append('/home/tobi/GitLab/CoACH_Teensy_interface/build/pc/pyplane')
+import pyplane # suceeeds if the .so is on that build folder
+```
+1. You should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+2. Be sure that the _.so_ shared library is the correct one for your Python, e.g. don't try to use a Python 3.8 _.so_ for a Python 3.9 environment; it will not load.
 
 #### Troubleshooting
 1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
@@ -284,16 +330,16 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 
 ## Troubleshooting your CoACH chip setup
 * **If you cannot open the CoACH board**
-  * Does the board appear when you plug it in? Use _lsusb_ to check:
-     ```console
-     ne1@ne1-VirtualBox:~/CoACH-labs$ *lsusb*
+  * Does the board appear when you plug it in? Use `lsusb` to check:
+     ```bash
+     ne1@ne1-VirtualBox:~/CoACH-labs$ lsusb
       Bus 001 Device 009: ID 16c0:0483 Van Ooijen Technische Informatica *Teensyduino* Serial
       Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet
       Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
       ne1@ne1-VirtualBox:~/CoACH-labs$ 
      ```
-  * You can also use _dmesg_ to see the system hardware log:
-  ```console
+  * You can also use `dmesg` to see the system hardware log (use `dmesg -w` to keep it running):
+  ```bash
       dmesg
       [59719.912486] usb 1-2: New USB device found, idVendor=16c0, idProduct=0483, bcdDevice= 2.79
       [59719.912489] usb 1-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
@@ -311,6 +357,7 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 * It's possible that replugging the board will give you a new USB descriptor, e.g. */dev/ttyACM1* (instead of 0)
 * **Did you push the Teensy board reset button?**  This puts the board into firmware download mode; it does not reset it. Replug the board.
 * **Are you running the labs directly from the CoACH-labs folder?**  You need to do this so `from ne1 import Coach` can find the _Coach_ class.
+* **Getting a firmware out of date error?**  See [updating firmware](#getting-a-firmware-out-of-date-error-updating-firmware-using-teensy-loader-gui).
 
 ### WSL2 USB troubleshooting
 If you get the error that your Teensy device is in _error state_, then you can try to force the binding again and then again attach.
@@ -339,7 +386,7 @@ usbipd: info: Device with busid '13-1' was already shared.
 
 >usbipd wsl attach --busid 13-1 # suceeded here
 ```
-## The _ne1_ Python library and the _CoACH_ Python class
+# The _ne1_ Python library and the _CoACH_ Python class
 The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
 * The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
 ### Coach code example
@@ -409,7 +456,7 @@ The switch settings are easy to remember. Holding the board upright,
  * Putting the switches UP sets up the board for HIGH current measurements. 
  * Putting them DOWN sets up for LOW current measurements.
 
-#### High gain, small current meaasurements
+#### High gain, small current measurements
 To set the current ADCs to high gain (e.g. for subthreshold measurements), use this switch setting. **In this configuration the measurements saturate at 1μA.**
 
 ![High gain low current switch settings](figs/coach-switches-high-gain-low-current.png)
@@ -445,7 +492,33 @@ For more details, see [Lab4](Lab4_Static_GroupNumber_FirstName_LastName.ipynb) a
 
 Voltages drive the CoACH circuits from four [10-bit DAC53608](https://drive.google.com/file/d/16buxA_tguNB_oKbK_hF1rC479WKIDtUs/view?usp=sharing) Digital to Analog Converters. This 10-bit converter has reference voltage of 1.8V coming from the PCSI variant of the [TPS770](https://drive.google.com/file/d/1WS8372R_JP9R8kzcLx_q4lKx_MjaAlYX/view?usp=drive_link) linear regulator. Therefore, the smallest output voltage step is 1800/1024=1.76mV.
 
+## Getting a firmware out of date error? (Updating firmware using Teensy loader GUI)
 
+Getting a error from [Coach()](#the-ne1-python-library-and-the-coach-python-class) that the firmware is out of date?
+
+1. Download [teensy loader](https://www.pjrc.com/teensy/loader.html), and then (on linux) untar _teensy_linux64.tar.gz_ with `tar xzf _teensy_linux64.tar.gz`. It will untar to a single executable, e.g. _teensy_ on linux.
+2. Run `teensy`. If you are on linux you must be root, so `sudo ./teensy`.
+3. That will pop up the loader 
+
+![Teensy loader](figs/teensy-loader.png)
+
+1. Use the menu File/Open HEX File to load the teensy firmware .hex file. As of 2023, the latest version is [main-1.12.5.hex](https://drive.google.com/file/d/1z-leSQmILYjHY7ZDP-p6TaGMWlrGOcpy/view?usp=sharing). Download it to a local folder.
+2. Hit the Teensy reset button next to the orange LED. (It actually puts the board in firmware download mode.) The small red LED next to the USB cable should light up, and the orange one should turn off. The teensy GUI application will also ungrey the _Program_ button.
+3. Hit the green right/down **Program** arrow. It should download the firmware to the board. When it is done, the LEDs will stop blinking. 
+4. To be certain the board is running and not left in firmware upload state, unplug the USB and plug it in again. Your board should now be updated. You can check it with the following lines of code using the [Coach()](https://code.ini.uzh.ch/CoACH/CoACH-labs#the-ne1-python-library-and-the-coach-python-class)  class.
+  
+```python
+from ne1 import Coach # import Coach() class
+import logging
+p=Coach()
+p.open()
+p.close()
+```
+You should see something like this:
+```
+[INFO]: 2023-10-19 14:46:01,755 - NE1 - Opened CoACH at /dev/ttyACM0 with firmware version (1, 12, 5) (File "/home/tobi/Dropbox/GitLab/CoACH-labs/ne1.py", line 145, in open)
+[INFO]: 2023-10-19 14:46:01,757 - NE1 - closing device (deleting pyplane.Plane() object (File "/home/tobi/Dropbox/GitLab/CoACH-labs/ne1.py", line 208, in close)
+```
 
 
 

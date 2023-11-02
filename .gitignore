@@ -1,6 +1,9 @@
 .ipynb_checkpoints
 __pycache__
 *.pyc
-.envrc
+*solution.ipynb
+*.dill
 data/
-
+*solution.pdf
+*solution.html
+build
