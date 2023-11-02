@@ -1,0 +1,91 @@
+// This file has handy shortcuts for lab authors and students.
+//
+// NOTE this file will not activate any keybindings if it is located in CoACH-labs/.vscode folder. 
+// It is only as a source for you to copy to your user keybindings.json if you want.
+//
+// To find your keybindings file, do ctl-shift-p, start typing keyboard shortcuts, 
+//  then select Prefernces: Open Keyboard Shortcuts (JSON). 
+// 
+// You can paste the contents of this file to that file and save
+// shortcuts:
+//
+// alt-shift-e - surround text with engineering format
+// ctrl-shift-u put selected text as subscript in roman font in math mode
+// 
+// For lab authors:
+// alt-shift-q - make text blue question color
+// alt-shift-b - surround markdown with box (for explanations of concepts)
+//  alt-shift-b s "solution" green
+// alt-shift-b i "insight" blue
+// alt-shift-b r "important" red
+// alt-shift-b a "answer" purple
+
+// green for solutions already given
+// dotted blue is an insight
+// red for important things to note
+[
+    { 
+        // for printing numbers with engineering format:
+        // surrounds the selected text with engineering_format EngNumber ef(), e.g. select text t, then you will get {ef(t)}
+        "key": "alt+shift+e", 
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "{ef(${TM_SELECTED_TEXT})}" 
+        }
+    },
+    {
+        // wraps the selected question (task for student) text with a color blue for task (for lab authors)
+        "key": "alt+shift+q",
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<font color=cyan markdown=\"1\">\n\n* ${TM_SELECTED_TEXT}\n</font>"
+        }
+    },
+    {
+        // SOLUTION wraps the selected text with a box (for lab authors)
+        "key": "alt+shift+b s",  // solution already given (GREEN box)
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<div markdown=\"1\" style=\" width: 800px; border: 1px solid green; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+        }
+    },
+    {
+        // INFO wraps the selected text with a box (for lab authors)
+        "key": "alt+shift+b i",  // insight (dotted BLUE box)
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<div markdown=\"1\" style=\" width: 800px;  border: 1px solid blue; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+        }
+    },
+    {
+        // IMPORTANT wraps the selected text with a box (for lab authors)
+        "key": "alt+shift+b r",  // important to note (RED box)
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<div markdown=\"1\" style=\" width: 800px; border: 1px solid red; border-radius: 5px; /*background-color: #d1a2a2; */ margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\n${TM_SELECTED_TEXT}.\n</div>"
+        }
+    },
+    {
+        // ANSWER wraps the selected text with a box (for lab authors)
+        "key": "alt+shift+b a",  // purple box (answer)
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "<div markdown=\"1\" style=\" width: 900px; border: 1px solid purple; border-radius: 5px;  margin: 1em 0 1em 4em; padding: 1em 1em 0.5em 1em\">\n\nAnswer: ${TM_SELECTED_TEXT}.\n</div>"
+        }
+    },
+    {
+        // subscripts the latex text
+        "key": "ctrl+shift+u",
+        "command": "editor.action.insertSnippet",
+        "when": "editorTextFocus",
+        "args": {
+            "snippet": "_{\\rm ${TM_SELECTED_TEXT}}"
+        }
+    }
+]
