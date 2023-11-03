@@ -1007,7 +1007,7 @@ class Coach():
 
     DVS_DIFF_FINE_VAL=16 
     """ Coarse bias of DVS pixel change detector """
-    DVS_DIFF_CB=pyplane.Coach.BiasGenMasterCurrent.I240nA
+    DVS_DIFF_CB=pyplane.Coach.BiasGenMasterCurrent.I30nA
     """ Nominal fine value of DVS change detector """
     DVS_DIFF_ON_OFF_RATIO=2
     """ Nominal value of DVS change detector current ratios """
@@ -1117,7 +1117,7 @@ class Coach():
         off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
         if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
             log.warning(f' #on ({n_on}) + # off ({n_off}) = {(n_on+n_off):,} != n_tot ({n_tot}) - filtered out events')
-        return on_timestamps,off_timestamps
+        return np.array(on_timestamps),np.array(off_timestamps)
 
 
     def set_led_intensity(self, intensity: int) -> None:
@@ -1179,9 +1179,6 @@ class Coach():
 
         :param t: the time in seconds, max 64
         :type t: float
-
-        :return:  list of CoachOutputEvent
-        :rtype: list[pyplane.CoachOutputEvent]
         """
         self.plane.request_events(t)
 
@@ -1194,6 +1191,7 @@ class Coach():
         :return: list of `pyplane.CoachOutputEvent` events. 
             Each event is an (int,int) tuple of (address,timestamp).
                 The timestamps in CoachOutputEvents are in units of 1.024 milliseconds.
+        :rtype: list[pyplane.CoachOutputEvent]
         """
         events = self.plane.read_events()
         log.debug(f'read_events() got {len(events)} events')
