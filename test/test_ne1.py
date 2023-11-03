@@ -193,9 +193,11 @@ def test_dvs_led_wiggle():
     coach=Coach(logging_level=logging.INFO)
     try:
         coach.open()
-        coach.setup_dvs(on_off_ratio=2)
+        coach.setup_dvs(on_off_ratio=3.1)
+        print('settling')
+        time.sleep(5)
         t=4
-        dt=0.1 # max update rate is about 20Hz, so take 10Hz
+        dt=1./10 # max update rate is about 20Hz
         ts=np.arange(0,t,dt)
         cycles=4
         led_dc=128.
@@ -208,31 +210,36 @@ def test_dvs_led_wiggle():
         # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
         # time.sleep(1)
         coach.request_coach_output_events(t)
-        for led_value in tqdm(led_values,mininterval=5):
+        on_ts=np.empty(0)
+        off_ts=np.empty(0)
+        for led_value in tqdm(led_values,mininterval=1):
             coach.set_led_intensity(led_value)
+            coach.request_coach_output_events(dt)
             time.sleep(dt)
-        es=coach.read_coach_output_events()
-        if len(es)==0:
-            print('Coach did not return any events')
-            return
-        timestamps,addresses=coach.coach_events_to_timestamps_addresses(es)
-        
-        on_ts,off_ts=coach.filter_dvs_events(es)
+            ev=coach.read_coach_output_events()
+            print(f'{len(ev)}, ',end='')
+            timestamps, addresses=coach.coach_events_to_timestamps_addresses(ev)
+            on,off=coach.filter_dvs_events(ev)
+            on_ts=np.concatenate([on_ts,on])
+            off_ts=np.concatenate([off_ts,off])
+        print('done')
         on_vals=+1*np.ones_like(on_ts)
         off_vals=-1*np.ones_like(off_ts)
-
+        
+        print('you must be running X server to see the plot')
         plt.subplot(2,1,1)
         plt.plot(ts,led_values,'x-')
         plt.xlabel('time (s)')
-        plt.ylabel('I_sf fine value')
+        plt.ylabel('LED value')
         plt.ylim(bottom=0) # show absolute values to see contrast
+        plt.title('**** Close plot to continue *****')
         plt.subplot(2,1,2)
         
         plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
         plt.xlabel('time (s)')
         plt.ylabel('addresses and ON/OFF events')
         plt.legend(['address','ON','OFF'])
-        plt.title('DVS pixel events (Close plot to continue)')
+        plt.title('DVS pixel events')
         plt.show()
 
     finally:
