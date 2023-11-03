@@ -181,7 +181,7 @@ Here are the steps to build pyplane yourself:
 ```bash
 git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
 conda activate ne1 # if you have already made a conda env
-pip install pybind11 # you need this to build the bindings from Python to native code
+pip install pybind11[global] # you need this to build the bindings from Python to native code, not that [global] option is essential here
 brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
 ```
 2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
