@@ -1367,7 +1367,26 @@ class Coach():
         pyplane.DacChannel.AIN14,
         pyplane.DacChannel.AIN15
     ]
-    
+
+    WTA_LVOUT_CHANNELS = [
+        pyplane.AdcChannel.AOUT15,
+        pyplane.AdcChannel.AOUT14,
+        pyplane.AdcChannel.AOUT13,
+        pyplane.AdcChannel.AOUT12,
+        pyplane.AdcChannel.AOUT11,
+        pyplane.AdcChannel.AOUT10,
+        pyplane.AdcChannel.AOUT9,
+        pyplane.AdcChannel.AOUT8,
+        pyplane.AdcChannel.AOUT7,
+        pyplane.AdcChannel.AOUT6,
+        pyplane.AdcChannel.AOUT5,
+        pyplane.AdcChannel.AOUT4,
+        pyplane.AdcChannel.AOUT3,
+        pyplane.AdcChannel.AOUT2,
+        pyplane.AdcChannel.AOUT1,
+        pyplane.AdcChannel.AOUT0
+    ]
+
     def setup_wta_iout(self):
         """Sets up the WTA (winner-takes-all) to read from Iout"""
         self.check_open()
@@ -1396,7 +1415,7 @@ class Coach():
                     pyplane.Coach.CurrentOutputSelect.SelectLine3,
                     pyplane.Coach.VoltageOutputSelect.SelectLine0,
                     pyplane.Coach.VoltageInputSelect.SelectLine0,
-                    pyplane.Coach.SynapseSelemct.NoneSelected,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
                     0
                 )
             ]
@@ -1404,16 +1423,73 @@ class Coach():
         log.debug("setup WTA to read Iall")
 
 
-    def set_wta_bias(self, V) -> float:
+    def set_wta_bias_fine(self, fine) -> float:
         self.check_open()
         Ib = self.set_bias(
                 pyplane.Coach.BiasAddress.WTA_VB_N,
                 pyplane.Coach.BiasType.N,
                 pyplane.Coach.BiasGenMasterCurrent.I460pA,
-                V
+                int(fine)
             )
 
         return 3 * Ib
+
+    
+    def set_wta_vgain(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for P type
+        fine = int(((1.8 - V) * 255) / 1.8)
+        log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VGAIN_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
+
+
+    def set_wta_vex(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for N type
+        fine = int((V * 255) / 1.8)
+        log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VEX_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
+
+    
+    def set_wta_vinh(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for N type
+        fine = int((V * 255) / 1.8)
+        log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VINH_N,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
 
 
 
