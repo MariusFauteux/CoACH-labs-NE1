@@ -337,6 +337,14 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 
 
 # CoACH chip
+  * [CoACH chip documentation on google drive](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
+    * [Individual schematics](https://drive.google.com/drive/u/0/folders/1DV9KEKPOgDyWiPYjSmDNAz_ivrd46Jhy)
+    * [Cadence CoACH chip schematics](https://drive.google.com/file/d/1aKyk_WNLByL-TeaC5pwbsASZ-xe-0xt-/view?usp=drive_link)
+    * [CoACH Chip architecture report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=drive_link)
+    * [CoACH Chip layout](https://drive.google.com/file/d/1N5wpaFbK8ohhjAkkk18IT0ur1Hi_r7I-/view?usp=drive_link)
+    * [Plane v0.4 PCB schematic](https://drive.google.com/file/d/1CjJU0dFmwSffJ9RzTGwdElKgMWlnypq3/view?usp=drive_link)
+  * [CoACH docs gitlab repo](https://code.ini.uzh.ch/CoACH/CoACH-docs)
+    * [Individual Cell layouts](https://code.ini.uzh.ch/CoACH/CoACH-docs/-/tree/master/layouts)
 
 ## Troubleshooting your CoACH chip setup
 * **If you cannot open the CoACH board**
