@@ -40,9 +40,11 @@
   - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
   - [Getting a firmware out of date error? (Updating firmware using Teensy loader GUI)](#getting-a-firmware-out-of-date-error-updating-firmware-using-teensy-loader-gui)
 
-In the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip on its _Plane_ PCB:
+
 
 ![CoACH-chip and Plane PCB](figs/CoACH-chip-Plane-PCB.gif)
+
+The laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*) use the CoACH chip on its _Plane_ PCB.
 
 A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communication with the CoACH chip through Python. The _Coach()_ class in [ne1.py](ne1.py) wraps pyplane to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class) and the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
@@ -395,23 +397,26 @@ usbipd: info: Device with busid '13-1' was already shared.
 >usbipd wsl attach --busid 13-1 # suceeded here
 ```
 # The _ne1_ Python library and the _CoACH_ Python class
-The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
-* The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
+
+The [_ne1_ library](ne1.py) (see [ne1 API doc](./ne1.md)) mainly defines a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
+
+_Coach()_ lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is a simple example:
+
 ### Coach code example
 ```python       
-from ne1 import *
-c=Coach()
-c.open()
-c.setup_nfet()
-c.set_nfet_vs(0)
-c.set_nfet_vd(1)
+from ne1 import * # import the library
+c=Coach()         # make an instance (it is a singleton class so even if you make another it will be the same one)
+c.open()          # open the board (actually not needed, since all call check already)
+c.setup_nfet()    # set up the NFET for measurement
+c.set_nfet_vs(0)  # set the source voltage
+c.set_nfet_vd(1)  #   drain voltage
 import numpy as np
 from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
-for vgn in np.linspace(.4,.6,10):
-    c.set_nfet_vg(vgn)
-    idn=c.measure_nfet_id()
+for vgn in np.linspace(.4,.6,10):   # sweep the gate voltage
+    c.set_nfet_vg(vgn)  # set gate voltage
+    idn=c.measure_nfet_id() # measure drain current
     print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
-p.close()
+p.close()        # close the board if you think you might access it from elsewhere
 ``` 
 ### Coach code output
 
