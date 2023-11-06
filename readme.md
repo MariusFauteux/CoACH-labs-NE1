@@ -14,11 +14,12 @@
   - [Installing or building the pyplane library](#installing-or-building-the-pyplane-library)
       - [Example of `pip install pyplane`](#example-of-pip-install-pyplane)
     - [Building pyplane or using a virtual machine](#building-pyplane-or-using-a-virtual-machine)
+      - [Steps to build pyplane](#steps-to-build-pyplane)
+      - [Troubleshooting](#troubleshooting)
   - [Virtual machines for people who do not running a native Ubuntu OS](#virtual-machines-for-people-who-do-not-running-a-native-ubuntu-os)
     - [Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows](#windows-11-and-maybe-10-users-who-want-to-use-wsl2-to-run-an-ubuntu-vm-from-windows)
       - [USB on WSL2](#usb-on-wsl2)
     - [Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)](#apple-mac-users-either-intel-x86-or-apple-m1-arm-silicon)
-      - [Troubleshooting](#troubleshooting)
     - [Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises](#windows-users-or-any-other-x86-users-not-apple-silicon-m1-arm-making-a-virtual-machine-for-exercises)
       - [Step 1. Download VirtualBox](#step-1-download-virtualbox)
       - [Step 2. Download the NE1 virtual machine](#step-2-download-the-ne1-virtual-machine)
@@ -39,9 +40,11 @@
   - [How voltages are supplied to CoACH by the DACs](#how-voltages-are-supplied-to-coach-by-the-dacs)
   - [Getting a firmware out of date error? (Updating firmware using Teensy loader GUI)](#getting-a-firmware-out-of-date-error-updating-firmware-using-teensy-loader-gui)
 
-In the laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*), you will be working with the CoACH chip on its _Plane_ PCB:
+
 
 ![CoACH-chip and Plane PCB](figs/CoACH-chip-Plane-PCB.gif)
+
+The laboratory exercises for the course [Neuromorphic Engineering I](https://avlsi.ini.uzh.ch) (*NE1*) use the CoACH chip on its _Plane_ PCB.
 
 A Python-based interface called [pyplane](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface) allows low level communication with the CoACH chip through Python. The _Coach()_ class in [ne1.py](ne1.py) wraps pyplane to make the experiments simpler for you.  See [The _ne1_ Python library and the _CoACH_ Python class](#the-ne1-python-library-and-the-coach-python-class) and the [Coach chip documentation](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG).
 
@@ -170,14 +173,58 @@ or take the same approach as Mac users with ARM processors as described below un
 
 If pyplane install failed, read this section. Otherwise you can skip this section.
 
+You can build the pyplane extension yourself without too much trouble.
+See [pyplane issue 134](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/issues/134) for possible updates to this necessity.
+
+#### Steps to build pyplane
+
+Here are the steps to build pyplane yourself:
+1. Clone the CoACH interface project to a local folder
+```bash
+git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
+conda activate ne1 # if you have already made a conda env
+pip install pybind11[global] # you need this to build the bindings from Python to native code, not that [global] option is essential here
+brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
+```
+2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
+```bash
+cd CoACH_Teensy_interface # change to where you cloned 
+mkdir build && cd build
+cmake ../src
+make -j # runs make, -j specifies parallel build
+```
+Now locate the pyplane _.so_ file in the folder _build/pc/pyplane/_ and copy it to your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this: 
+
+From a Python session:
+```
+>>> import sys
+>>> sys.path
+['', '/root/miniconda3/envs/ne1/lib/python38.zip', '/root/miniconda3/envs/ne1/lib/python3.8', '/root/miniconda3/envs/ne1/lib/python3.8/lib-dynload', '/root/miniconda3/envs/ne1/lib/python3.8/site-packages']
+>>> 
+```
+Since the current folder `` is on  the path you should be able to import pyplane.
+
+If you are debugging pyplane, you can use a call like this to put the build directory on your path:
+```python
+import sys
+sys.path.append('/home/tobi/GitLab/CoACH_Teensy_interface/build/pc/pyplane')
+import pyplane # suceeeds if the .so is on that build folder
+```
+1. You should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
+2. Be sure that the _.so_ shared library is the correct one for your Python, e.g. don't try to use a Python 3.8 _.so_ for a Python 3.9 environment; it will not load.
+
+#### Troubleshooting
+1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
+2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
 
 
-
-For students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a pre-installed [vscode](https://code.visualstudio.com/) that is great for working with Python jupyter notebooks.
 
 ---
 
 ## Virtual machines for people who do not running a native Ubuntu OS
+
+For students that have Windows on their laptop, we have set-up an Ubuntu-based virtual machine with the necessary libraries to communicate with the board. This VM includes a pre-installed [vscode](https://code.visualstudio.com/) that is great for working with Python jupyter notebooks.
+
 
 ### Windows 11 (and maybe 10) users who want to use WSL2 to run an Ubuntu VM from Windows
 
@@ -240,49 +287,11 @@ Bus 001 Device 002: ID 16c0:0483 Van Ooijen Technische Informatica Teensyduino S
 ### Apple Mac users (either Intel (x86) or Apple (M1 ARM) silicon)
 
 Mac users with ARM processor (M1) must compile pyplane by cloning from https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface and building locally.
-Refer to its [readme](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/readme.md).
+Refer to its [readme](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/blob/master/readme.md) or see [the steps for building pyplane](#steps-to-build-pyplane) above.
 
-To use the CoACH chip directly from your Python environment (or better still an isolated conda environment), you can build the pyplane extension yourself without too much trouble.
-See [issue 134](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface/-/issues/134) for possible updates to this necessity.
 
-Here are the steps:
-1. Clone the CoACH interface project to a local folder
-```bash
-git clone https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface
-conda activate ne1 # if you have already made a conda env
-pip install pybind11 # you need this to build the bindings from Python to native code
-brew install cmake # install cmake for building the Makefile(s) - you should not need to be root
-```
-2. Next, follow the [command line build](https://code.ini.uzh.ch/CoACH/CoACH_Teensy_interface#command-line-build):
-```bash
-cd CoACH_Teensy_interface # change to where you cloned 
-mkdir build && cd build
-cmake ../src
-make -j # runs make, -j specifies parallel build
-```
-Now locate the pyplane _.so_ file in the folder _build/pc/pyplane/_ and copy it to your _CoACH-labs_ folder; it will be found if it is on the Python path. You can check your path like this: 
 
-From a Python session:
-```
->>> import sys
->>> sys.path
-['', '/root/miniconda3/envs/ne1/lib/python38.zip', '/root/miniconda3/envs/ne1/lib/python3.8', '/root/miniconda3/envs/ne1/lib/python3.8/lib-dynload', '/root/miniconda3/envs/ne1/lib/python3.8/site-packages']
->>> 
-```
-Since the current folder `` is on  the path you should be able to import pyplane.
 
-If you are debugging pyplane, you can use a call like this to put the build directory on your path:
-```python
-import sys
-sys.path.append('/home/tobi/GitLab/CoACH_Teensy_interface/build/pc/pyplane')
-import pyplane # suceeeds if the .so is on that build folder
-```
-1. You should be able to build pyplane for any version of Python 3. The earliest that has been tested is 3.5; the latest 3.9, but you don't have to use a version of Python in this range. There is no reason to believe that pyplane won't be just fine with the newest Python (3.12 at the time of writing).
-2. Be sure that the _.so_ shared library is the correct one for your Python, e.g. don't try to use a Python 3.8 _.so_ for a Python 3.9 environment; it will not load.
-
-#### Troubleshooting
-1. If you cannot `brew install cmake`, then see https://stackoverflow.com/questions/19039404/error-cowardly-refusing-to-sudo-brew-install-for-installing-glue-0-3-for-mac. Specifically, the simplest solution is probably `sudo chown root /usr/local/bin/brew`. 
-2. If you run into a compile error about the function `fsyncdata` in one of the .cpp files, then edit that file and replace `fsyncdata` with `fsync`
 
 ### Windows users or any other x86 users (not apple silicon M1 ARM): Making a virtual machine for exercises
 Import the virtual machine on VirtualBox (for Windows and Mac users)
@@ -328,6 +337,14 @@ This Ubuntu 20 machine has Python 3.8 with all the necessary libraries, code (vs
 
 
 # CoACH chip
+  * [CoACH chip documentation on google drive](https://drive.google.com/drive/u/0/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG)
+    * [Individual schematics](https://drive.google.com/drive/u/0/folders/1DV9KEKPOgDyWiPYjSmDNAz_ivrd46Jhy)
+    * [Cadence CoACH chip schematics](https://drive.google.com/file/d/1aKyk_WNLByL-TeaC5pwbsASZ-xe-0xt-/view?usp=drive_link)
+    * [CoACH Chip architecture report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=drive_link)
+    * [CoACH Chip layout](https://drive.google.com/file/d/1N5wpaFbK8ohhjAkkk18IT0ur1Hi_r7I-/view?usp=drive_link)
+    * [Plane v0.4 PCB schematic](https://drive.google.com/file/d/1CjJU0dFmwSffJ9RzTGwdElKgMWlnypq3/view?usp=drive_link)
+  * [CoACH docs gitlab repo](https://code.ini.uzh.ch/CoACH/CoACH-docs)
+    * [Individual Cell layouts](https://code.ini.uzh.ch/CoACH/CoACH-docs/-/tree/master/layouts)
 
 ## Troubleshooting your CoACH chip setup
 * **If you cannot open the CoACH board**
@@ -388,23 +405,26 @@ usbipd: info: Device with busid '13-1' was already shared.
 >usbipd wsl attach --busid 13-1 # suceeded here
 ```
 # The _ne1_ Python library and the _CoACH_ Python class
-The [_ne1_ library](ne1.py) contains a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
-* The _Coach()_ class lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is an example
+
+The [_ne1_ library](ne1.py) (see [ne1 API doc](./ne1.md)) mainly defines a class called _Coach_ to make it easier to work with the CoACH chip on its Plane PCB
+
+_Coach()_ lets you easily open/close the PCB and set up the lab exercise experiments. See the Labs for examples of its use. Here is a simple example:
+
 ### Coach code example
 ```python       
-from ne1 import *
-c=Coach()
-c.open()
-c.setup_nfet()
-c.set_nfet_vs(0)
-c.set_nfet_vd(1)
+from ne1 import * # import the library
+c=Coach()         # make an instance (it is a singleton class so even if you make another it will be the same one)
+c.open()          # open the board (actually not needed, since all call check already)
+c.setup_nfet()    # set up the NFET for measurement
+c.set_nfet_vs(0)  # set the source voltage
+c.set_nfet_vd(1)  #   drain voltage
 import numpy as np
 from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
-for vgn in np.linspace(.4,.6,10):
-    c.set_nfet_vg(vgn)
-    idn=c.measure_nfet_id()
+for vgn in np.linspace(.4,.6,10):   # sweep the gate voltage
+    c.set_nfet_vg(vgn)  # set gate voltage
+    idn=c.measure_nfet_id() # measure drain current
     print(f'vgn={ef(vgn)}V: idn={ef(idn)}A')
-p.close()
+p.close()        # close the board if you think you might access it from elsewhere
 ``` 
 ### Coach code output
 

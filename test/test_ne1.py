@@ -12,7 +12,7 @@ import pytest
 import time
 from matplotlib import pyplot as plt
 import numpy as np
-from tqdm import tqdm
+from tqdm import tqdm, trange
 from engineering_notation import EngNumber as ef # format numbers in engineering format quickly, e.g. ef(2e-9)='2n'
 
 
@@ -192,43 +192,66 @@ def test_dvs_led_wiggle():
     """ Modulates the set SF but don't wiggle, see if it makes events"""
     coach=Coach(logging_level=logging.INFO)
     try:
-        coach.open()
-        coach.setup_dvs(on_off_ratio=3.1)
-        print('settling')
-        time.sleep(5)
-        t=4
-        dt=1./10 # max update rate is about 20Hz
-        ts=np.arange(0,t,dt)
-        cycles=4
         led_dc=128.
-        led_ac=100.
+        led_ac=120.
+        use_square=False # set True to use square wave, False for sine
+        t_total=1
+        led_freq=15
+        dt=0.002 # max update rate is about 1kHz
+        on_off_ratio=3
+        
+        def predicated_dvs_event_threshold(on_off_ratio:float)->float:
+            kappa=.8
+            A=(22*22)/(5*5)
+            predicated_threshold=(1/(A*kappa))*np.log(on_off_ratio)
+            return predicated_threshold
+
         contrast=float(led_dc+led_ac)/float(led_dc-led_ac)
-        log.info(f'LED contrast is max/min={ef(contrast)} which is ln contast={ef(np.log(contrast))} e-folds')
-        led_values=led_dc+led_ac*np.sin(cycles*2*np.pi*ts/t)
+        ln_contrast=np.log(contrast)
+        print(f'LED contrast is max/min={ef(contrast)} which is ln contrast={ef(ln_contrast)} e-folds')
+        theta=predicated_dvs_event_threshold(on_off_ratio=on_off_ratio)
+        predicted_num_events=ln_contrast/theta
+        print(f'With on_off_ratio={on_off_ratio:.1f}, predicted DVS threshold theta={theta:.2f} efolds/event so we predict {predicted_num_events:.1f} events per edge')
+
+        coach.open()
+        coach.reset_soft()
+        coach.setup_dvs(on_off_ratio=on_off_ratio)
+        coach.set_led_intensity(led_dc)
+        print('settling')
+        for i in trange(20):
+            time.sleep(1)
+        t_range=np.arange(0,t_total,dt)
+        ev_start=coach.capture_coach_output_events(.1) # clear out any initial events, handshake with circuits with pending events
+        print(f'cleared out {len(ev_start)} events')
+
+        if not use_square:
+            led_values=led_dc+led_ac*np.sin(2*np.pi*led_freq*t_range) # sine wave
+        else:
+            from scipy.signal import square as square
+            led_values=led_dc+led_ac*square(2*np.pi*led_freq*t_range) # square wave
+        
         led_values=led_values.astype(int)
         # es=p.capture_events(t) # max is 64 (64k ms)
         # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
         # time.sleep(1)
-        coach.request_coach_output_events(t)
+        coach.request_coach_output_events(t_total)
         on_ts=np.empty(0)
         off_ts=np.empty(0)
-        for led_value in tqdm(led_values,mininterval=1):
-            coach.set_led_intensity(led_value)
-            coach.request_coach_output_events(dt)
+        coach.request_coach_output_events(t_total)
+        for t,led_val in zip(t_range,led_values):
+            coach.set_led_intensity(led_val)
             time.sleep(dt)
-            ev=coach.read_coach_output_events()
-            print(f'{len(ev)}, ',end='')
-            timestamps, addresses=coach.coach_events_to_timestamps_addresses(ev)
-            on,off=coach.filter_dvs_events(ev)
-            on_ts=np.concatenate([on_ts,on])
-            off_ts=np.concatenate([off_ts,off])
         print('done')
+        ev=coach.read_coach_output_events()
+        print(f'got {len(ev)} events')
+        timestamps, addresses=coach.coach_events_to_timestamps_addresses(ev)
+        on_ts,off_ts=coach.filter_dvs_events(ev)
         on_vals=+1*np.ones_like(on_ts)
         off_vals=-1*np.ones_like(off_ts)
         
         print('you must be running X server to see the plot')
         plt.subplot(2,1,1)
-        plt.plot(ts,led_values,'x-')
+        plt.step(t_range,led_values,'-')
         plt.xlabel('time (s)')
         plt.ylabel('LED value')
         plt.ylim(bottom=0) # show absolute values to see contrast

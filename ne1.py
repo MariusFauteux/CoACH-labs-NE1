@@ -148,8 +148,7 @@ class Coach():
 
         self.plane = pyplane.Plane()
         if plane_version:=pyplane.get_version()!=self._FIRMWARE_VERSION_LATEST:
-            log.warning(f'The pyplane version {plane_version} is different than the latest firmware version {_FIRMWARE_VERSION_LATEST}; you might be running obsolete pyplane PC library')
-
+            log.warning(f'The pyplane version {plane_version} is different than the latest firmware version {self._FIRMWARE_VERSION_LATEST}; you might be running obsolete pyplane PC library')
 
         dev = self.find_coach() if usbport is None else usbport
         if dev is None:
@@ -991,10 +990,11 @@ class Coach():
     DVS_ON_ADDRESS=5
     DVS_OFF_ADDRESS=6
     
-    def setup_dvs(self, on_off_ratio=2) -> None:
+    def setup_dvs(self, on_off_ratio=2, settle_duration=5) -> None:
         """ Sets up the DVS pixel. 
 
         :param on_off_ratio: the desired ratio of Ion/Id and Id/Ioff
+        :param settle_duration: how long to settle in seconds,  since we are turning on DVS pixel that was totally disabled
         
         See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
         
@@ -1003,18 +1003,18 @@ class Coach():
 
         """
         self.check_open()
-        # self.reset_soft()
         self.disable_all_aer_event_sources()
         ipr,isf,icas,idiff,ion,ioff,irefr=self.setup_dvs_biases(on_off_ratio=on_off_ratio)
-        # select lines and neuron latches - set mysterious misc flag to 0, TODO not clear what is the effect
+        # select lines and neuron latches - set mysterious misc flag to 0, TODO not clear what is the effect, seems to be a synapse switch selection
+        # select lines and neuron latches
         self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
             pyplane.Coach.CurrentOutputSelect.SelectLine6,
             pyplane.Coach.VoltageOutputSelect.SelectLine2,
             pyplane.Coach.VoltageInputSelect.NoneSelected,
             pyplane.Coach.SynapseSelect.NoneSelected, 0)])
 
-        log.info('sleeping 1 second for DVS to settle')
-        time.sleep(1)
+        log.info(f'sleeping {settle_duration} seconds for DVS to settle')
+        time.sleep(settle_duration)
         log.info('setup DVS pixel')
         return ipr,isf,icas,idiff,ion,ioff,irefr
 
@@ -1025,13 +1025,13 @@ class Coach():
     DVS_DIFF_ON_OFF_RATIO=2
     """ Nominal value of DVS change detector current ratios """
     DVS_DEFAULT_BIASES={
-        'pr': (pyplane.Coach.BiasAddress.DVS_PR_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA,     63), 
-        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I460pA,     127),
+        'pr': (pyplane.Coach.BiasAddress.DVS_PR_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I460pA,     16), 
+        'sf': (pyplane.Coach.BiasAddress.DVS_SF_P,      pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA,    64 ),
         'cas': (pyplane.Coach.BiasAddress.DVS_CAS_N,    pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I240nA,    25),
         'diff': (pyplane.Coach.BiasAddress.DVS_DIFF_N,  pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL),
         'on': (pyplane.Coach.BiasAddress.DVS_DIFF_N,    pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL*DVS_DIFF_ON_OFF_RATIO),
         'off': (pyplane.Coach.BiasAddress.DVS_DIFF_N,   pyplane.Coach.BiasType.P, DVS_DIFF_CB, DVS_DIFF_FINE_VAL/DVS_DIFF_ON_OFF_RATIO),
-        'refr': (pyplane.Coach.BiasAddress.DVS_REFR_P,  pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I60pA,     16)
+        'refr': (pyplane.Coach.BiasAddress.DVS_REFR_P,  pyplane.Coach.BiasType.P, pyplane.Coach.BiasGenMasterCurrent.I30nA,     255)
         }
     """ Default values of DVS pixel biases, each one is a tuple of (address, type, coarse, fine). You can find out a default value with  from `DVS_DEFAULT_BIASES['sf']`, for example. """
         
@@ -1141,10 +1141,10 @@ class Coach():
         This function is synchronous; it waits for success message.
         It can achieve up to about 1kHz update rate.
         
-        :param intensity: the intensity 0-255 value
+        :param intensity: the intensity 0-255 value - float values are truncated to int value
         """
         self.check_open()
-        self.plane.set_led_intensity(intensity)
+        self.plane.set_led_intensity(int(intensity))
 
 ################################################## NOTE AHN (axon hillock circuit)
 
