@@ -194,16 +194,16 @@ def test_dvs_led_wiggle():
     try:
         led_dc=128.
         led_ac=120.
-        use_square=True # set True to use square wave, False for sine
+        use_square=False # set True to use square wave, False for sine
         t_total=1
         led_freq=15
         dt=0.002 # max update rate is about 1kHz
-        on_off_ratio=4
+        on_off_ratio=3
         
         def predicated_dvs_event_threshold(on_off_ratio:float)->float:
             kappa=.8
-            A=20
-            predicated_threshold=(A/kappa)*np.log(on_off_ratio)
+            A=(22*22)/(5*5)
+            predicated_threshold=(1/(A*kappa))*np.log(on_off_ratio)
             return predicated_threshold
 
         contrast=float(led_dc+led_ac)/float(led_dc-led_ac)
@@ -211,7 +211,7 @@ def test_dvs_led_wiggle():
         print(f'LED contrast is max/min={ef(contrast)} which is ln contrast={ef(ln_contrast)} e-folds')
         theta=predicated_dvs_event_threshold(on_off_ratio=on_off_ratio)
         predicted_num_events=ln_contrast/theta
-        print(f'predicated threshold theta={ef(theta)}ev/e-fold so we predict {predicted_num_events:.1f} events per edge')
+        print(f'With on_off_ratio={on_off_ratio:.1f}, predicted DVS threshold theta={theta:.2f} efolds/event so we predict {predicted_num_events:.1f} events per edge')
 
         coach.open()
         coach.reset_soft()
