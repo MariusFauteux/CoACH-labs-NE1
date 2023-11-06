@@ -1003,6 +1003,7 @@ class Coach():
 
         """
         self.check_open()
+        # self.reset_soft()
         self.disable_all_aer_event_sources()
         ipr,isf,icas,idiff,ion,ioff,irefr=self.setup_dvs_biases(on_off_ratio=on_off_ratio)
         # select lines and neuron latches - set mysterious misc flag to 0, TODO not clear what is the effect, seems to be a synapse switch selection

@@ -78,15 +78,17 @@ def autoclose_plot(t_show_plot=10):
 
 def test_repeat_request_read_event_reduce_dvs_threshold(request):
     """ Tests multiple calls to get events"""
-    ratio=1.5                      # the initial value of Ion/Idiff and Idiff/Ioff 
-    ratio_decrease_factor=.95       # by what factor to decrease it each iteration
+    ratio=3                      # the initial value of Ion/Idiff and Idiff/Ioff 
+    ratio_decrease_factor=.9       # by what factor to decrease it each iteration
     t_capture_total_s=1            # total capture time
     t_capture_split_number=5       # how many times we capture and append per threshold level, t_capture_total is split into this many request_events() calls
     n_max=10000                   # max number of events per capture_coach_output_events to try to avoid bombing python machine
-    t_settle=5
+    t_settle=3                      # time in seconds after changing threshold
+    led_intensity=5                 # in case the cover is off and we have LED
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
     c.open()
+    c.set_led_intensity(led_intensity)
     # c.set_debug(True) # uncomment to see detailed communication logging in pyplane
     ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
 
@@ -119,7 +121,7 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
         ratio=np.power(ratio,ratio_decrease_factor)
     print(f'****** ended run after capturing {n_captured:,} events which is larger than n_max={n_max:,} limit')
     print('done capturing, plotting data. ********** CLOSE PLOT TO TERMINATE TEST **************** ')
-    plt.semilogy(ratios,events_hz,'o-')
+    plt.plot(ratios,events_hz,'o-')
     plt.xlabel('ratio (actual quantized) $I_{on}/I_{diff}$')
     plt.ylabel('event rate (Hz)')
     plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
@@ -205,7 +207,7 @@ def test_dvs_led_wiggle():
     t_settle=10
     led_freq=15
     dt=0.002 # max update rate is about 1kHz
-    on_off_ratio=1.33
+    on_off_ratio=1.91
     
     def predicted_dvs_event_threshold(on_off_ratio:float)->float:
         kappa=.8
@@ -271,7 +273,7 @@ def test_dvs_led_wiggle():
     plt.ylabel('addresses and ON/OFF events')
     plt.legend(['address','ON','OFF'])
     plt.title('DVS pixel events')
-    autoclose_plot()
+    autoclose_plot(30)
 
 
 @pytest.mark.serial
