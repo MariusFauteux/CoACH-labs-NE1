@@ -70,13 +70,20 @@ def test_nta():
     coach.set_nta_v2(.8)
     coach.measure_nta_vout()
 
+def autoclose_plot(t_show_plot=10):
+    print(f'automatically closing plot in {t_show_plot}s...')
+    plt.pause(t_show_plot)
+    plt.close()
+
+
 def test_repeat_request_read_event_reduce_dvs_threshold(request):
     """ Tests multiple calls to get events"""
     ratio=1.5                      # the initial value of Ion/Idiff and Idiff/Ioff 
-    ratio_decrease_factor=.9       # by what factor to decrease it each iteration
+    ratio_decrease_factor=.95       # by what factor to decrease it each iteration
     t_capture_total_s=1            # total capture time
     t_capture_split_number=5       # how many times we capture and append per threshold level, t_capture_total is split into this many request_events() calls
     n_max=10000                   # max number of events per capture_coach_output_events to try to avoid bombing python machine
+    t_settle=5
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
     c.open()
@@ -92,6 +99,7 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
     while not done:
         print(f'setting up DVS with on/off threshold ratio {ratio:.2f}')
         idiff,ion,ioff=c.set_dvs_threshold_biases(on_off_ratio=ratio)
+        time.sleep(t_settle)
         n_captured=0
         dt = float(t_capture_total_s)/t_capture_split_number
         t_this_capture_total=0
@@ -116,7 +124,7 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
     plt.ylabel('event rate (Hz)')
     plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
     print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
-    plt.show()
+    autoclose_plot()
 
 
 @pytest.mark.serial
@@ -180,7 +188,7 @@ def test_dvs_turn_off_pr_use_sf_input(request):
         plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
         print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
 
-        plt.show()
+        autoclose_plot()
 
     finally:
         coach.close()
@@ -190,83 +198,81 @@ def test_dvs_turn_off_pr_use_sf_input(request):
 @pytest.mark.serial
 def test_dvs_led_wiggle():
     """ Modulates the set SF but don't wiggle, see if it makes events"""
+    led_dc=128.
+    led_ac=120.
+    use_square=False # set True to use square wave, False for sine
+    t_total=1
+    t_settle=10
+    led_freq=15
+    dt=0.002 # max update rate is about 1kHz
+    on_off_ratio=1.33
+    
+    def predicted_dvs_event_threshold(on_off_ratio:float)->float:
+        kappa=.8
+        A=(22*22)/(5*5)
+        predicated_threshold=(1/(A*kappa))*np.log(on_off_ratio)
+        return predicated_threshold
+
+    contrast=float(led_dc+led_ac)/float(led_dc-led_ac)
+    ln_contrast=np.log(contrast)
+    print(f'LED contrast is max/min={ef(contrast)} which is ln contrast={ef(ln_contrast)} e-folds')
+    theta=predicted_dvs_event_threshold(on_off_ratio=on_off_ratio)
+    predicted_num_events=ln_contrast/theta
+    print(f'Using on_off_ratio={on_off_ratio:.3f}, predicted DVS threshold theta={theta:.2f} efolds/event so we predict {predicted_num_events:.1f} events per edge')
+
     coach=Coach(logging_level=logging.INFO)
-    try:
-        led_dc=128.
-        led_ac=120.
-        use_square=False # set True to use square wave, False for sine
-        t_total=1
-        led_freq=15
-        dt=0.002 # max update rate is about 1kHz
-        on_off_ratio=3
-        
-        def predicated_dvs_event_threshold(on_off_ratio:float)->float:
-            kappa=.8
-            A=(22*22)/(5*5)
-            predicated_threshold=(1/(A*kappa))*np.log(on_off_ratio)
-            return predicated_threshold
+    coach.open()
+    # coach.reset_soft()
+    coach.setup_dvs(on_off_ratio=on_off_ratio)
+    coach.set_led_intensity(led_dc)
+    print(f'settling for {t_settle}s')
+    for i in trange(t_settle):
+        time.sleep(1)
+    t_range=np.arange(0,t_total,dt)
+    # ev_start=coach.capture_coach_output_events(.1) # clear out any initial events, handshake with circuits with pending events
+    # print(f'cleared out {len(ev_start)} events')
 
-        contrast=float(led_dc+led_ac)/float(led_dc-led_ac)
-        ln_contrast=np.log(contrast)
-        print(f'LED contrast is max/min={ef(contrast)} which is ln contrast={ef(ln_contrast)} e-folds')
-        theta=predicated_dvs_event_threshold(on_off_ratio=on_off_ratio)
-        predicted_num_events=ln_contrast/theta
-        print(f'With on_off_ratio={on_off_ratio:.1f}, predicted DVS threshold theta={theta:.2f} efolds/event so we predict {predicted_num_events:.1f} events per edge')
+    if not use_square:
+        led_values=led_dc+led_ac*np.sin(2*np.pi*led_freq*t_range) # sine wave
+    else:
+        from scipy.signal import square as square
+        led_values=led_dc+led_ac*square(2*np.pi*led_freq*t_range) # square wave
+    
+    led_values=led_values.astype(int)
+    # es=p.capture_events(t) # max is 64 (64k ms)
+    # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
+    # time.sleep(1)
+    coach.request_coach_output_events(t_total)
+    on_ts=np.empty(0)
+    off_ts=np.empty(0)
+    coach.request_coach_output_events(t_total)
+    for t,led_val in zip(t_range,led_values):
+        coach.set_led_intensity(led_val)
+        time.sleep(dt)
+    print('done')
+    ev=coach.read_coach_output_events()
+    print(f'got {len(ev)} events')
+    timestamps, addresses=coach.coach_events_to_timestamps_addresses(ev)
+    on_ts,off_ts=coach.filter_dvs_events(ev)
+    on_vals=+1*np.ones_like(on_ts)
+    off_vals=-1*np.ones_like(off_ts)
+    
+    print('you must be running X server to see the plot')
+    plt.subplot(2,1,1)
+    plt.step(t_range,led_values,'-')
+    plt.xlabel('time (s)')
+    plt.ylabel('LED value')
+    plt.ylim(bottom=0) # show absolute values to see contrast
+    plt.title('**** Close plot to continue *****')
+    plt.subplot(2,1,2)
+    
+    plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
+    plt.xlabel('time (s)')
+    plt.ylabel('addresses and ON/OFF events')
+    plt.legend(['address','ON','OFF'])
+    plt.title('DVS pixel events')
+    autoclose_plot()
 
-        coach.open()
-        coach.reset_soft()
-        coach.setup_dvs(on_off_ratio=on_off_ratio)
-        coach.set_led_intensity(led_dc)
-        print('settling')
-        for i in trange(20):
-            time.sleep(1)
-        t_range=np.arange(0,t_total,dt)
-        ev_start=coach.capture_coach_output_events(.1) # clear out any initial events, handshake with circuits with pending events
-        print(f'cleared out {len(ev_start)} events')
-
-        if not use_square:
-            led_values=led_dc+led_ac*np.sin(2*np.pi*led_freq*t_range) # sine wave
-        else:
-            from scipy.signal import square as square
-            led_values=led_dc+led_ac*square(2*np.pi*led_freq*t_range) # square wave
-        
-        led_values=led_values.astype(int)
-        # es=p.capture_events(t) # max is 64 (64k ms)
-        # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
-        # time.sleep(1)
-        coach.request_coach_output_events(t_total)
-        on_ts=np.empty(0)
-        off_ts=np.empty(0)
-        coach.request_coach_output_events(t_total)
-        for t,led_val in zip(t_range,led_values):
-            coach.set_led_intensity(led_val)
-            time.sleep(dt)
-        print('done')
-        ev=coach.read_coach_output_events()
-        print(f'got {len(ev)} events')
-        timestamps, addresses=coach.coach_events_to_timestamps_addresses(ev)
-        on_ts,off_ts=coach.filter_dvs_events(ev)
-        on_vals=+1*np.ones_like(on_ts)
-        off_vals=-1*np.ones_like(off_ts)
-        
-        print('you must be running X server to see the plot')
-        plt.subplot(2,1,1)
-        plt.step(t_range,led_values,'-')
-        plt.xlabel('time (s)')
-        plt.ylabel('LED value')
-        plt.ylim(bottom=0) # show absolute values to see contrast
-        plt.title('**** Close plot to continue *****')
-        plt.subplot(2,1,2)
-        
-        plt.plot(timestamps,addresses,'kx',on_ts,on_vals,'go', off_ts,off_vals,'ro')
-        plt.xlabel('time (s)')
-        plt.ylabel('addresses and ON/OFF events')
-        plt.legend(['address','ON','OFF'])
-        plt.title('DVS pixel events')
-        plt.show()
-
-    finally:
-        coach.close()
 
 @pytest.mark.serial
 def test_led():
@@ -336,7 +342,7 @@ def test_dvs_bias_loading_but_no_change(request):
         plt.legend(['address','ON','OFF'])
         print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
 
-        plt.show()
+        autoclose_plot()
 
     finally:
         coach.close()
@@ -378,7 +384,7 @@ def test_ahn(): # axon hillock test
         plt.plot(timestamps,addresses,'x')
         plt.xlabel('time (s)')
         plt.ylabel('address')
-        plt.show()
+        autoclose_plot()
         assert len(es)>0, 'AHN (axon hillock) did not return any events'
     finally:
         coach.close()
@@ -394,7 +400,7 @@ def test_plt():
     y=x
     plt.plot(x,y)
     plt. title('Close this window to terminate test')
-    plt.show()    
+    autoclose_plot()
 
 if __name__=='__main__':
     test_open_close()
