@@ -8,6 +8,8 @@ import pyplane # suceeeds if the .so is on that build folder
 
 
 import os
+import platform
+import glob
 import time
 import signal
 import time
@@ -182,43 +184,54 @@ class Coach():
 
         :return: the device name, e.g. /dev/ttyACM0, or None if it is not found
         """
-        from pyudev import Context, Monitor
-        VID = '16c0'
-        PID = '0483'
-        VENDOR_NAMES = ('Teensyduino')
+        uname = platform.uname().system
+        if uname == "Linux":
+            from pyudev import Context, Monitor
+            VID = '16c0'
+            PID = '0483'
+            VENDOR_NAMES = ('Teensyduino')
 
-        ctx = Context()
-        # devs=ctx.list_devices()
-        # devs=ctx.list_devices(ID_BUS='usb')
-        # devs=ctx.list_devices(subsystem='tty', ID_BUS='usb')
-        devs = ctx.list_devices(subsystem='tty')
+            ctx = Context()
+            # devs=ctx.list_devices()
+            # devs=ctx.list_devices(ID_BUS='usb')
+            # devs=ctx.list_devices(subsystem='tty', ID_BUS='usb')
+            devs = ctx.list_devices(subsystem='tty')
 
-        device_count = 0
-        for d in devs:
-            log.debug(f'checking {d} if it is CoACH board')
-            device_count += 1
-            device_node = d.device_node
-            if device_node == '/dev/ttyACM0':
+            device_count = 0
+            for d in devs:
+                log.debug(f'checking {d} if it is CoACH board')
+                device_count += 1
+                device_node = d.device_node
+                if device_node == '/dev/ttyACM0':
+                    log.debug(
+                        f'Found probable CoACH at d.sys_name={d} with d.device_node={d.device_node}')
+                    return d.device_node
+                try:
+                    vendor_name = d.properties['ID_VENDOR']
+                    vid = d.properties['ID_VENDOR_ID']
+                    pid = d.properties['ID_MODEL_ID']
+                except KeyError:
+                    continue
                 log.debug(
-                    f'Found probable CoACH at d.sys_name={d} with d.device_node={d.device_node}')
-                return d.device_node
-            try:
-                vendor_name = d.properties['ID_VENDOR']
-                vid = d.properties['ID_VENDOR_ID']
-                pid = d.properties['ID_MODEL_ID']
-            except KeyError:
-                continue
-            log.debug(
-                f'Found {device_node} which is a {vendor_name} device with VID:PID={vid}:{pid}')
-            if vendor_name in VENDOR_NAMES and vid == VID and pid == PID:
-                log.info(f'Found CoaACH at {device_node}')
-                return device_node
-        if device_count == 0:
-            log.error(f'pyudev did not enumerate any tty USB devices')
+                    f'Found {device_node} which is a {vendor_name} device with VID:PID={vid}:{pid}')
+                if vendor_name in VENDOR_NAMES and vid == VID and pid == PID:
+                    log.info(f'Found CoaACH at {device_node}')
+                    return device_node
+            if device_count == 0:
+                log.error(f'pyudev did not enumerate any tty USB devices')
+            else:
+                log.warning(
+                    f'could not find the Coach board among the {device_count} USB devices')
+            return None
+        elif uname == "Darwin":
+            devs = glob.glob("/dev/cu.usb*")
+            if len(devs) < 1:
+                raise ValueError("could not find the CoACH board")
+            elif len(devs) > 1:
+                raise ValueError("too many USB serial devices connected, cannot guess which is the CoACH board")
+            return devs[0]
         else:
-            log.warning(
-                f'could not find the Coach board among the {device_count} USB devices')
-        return None
+            raise ValueError("Unsupported Operating System")
 
     def is_open(self) -> bool:
         """ check if board is open
