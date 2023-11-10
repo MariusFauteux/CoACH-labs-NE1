@@ -1443,7 +1443,7 @@ class Coach():
 
         # fine for P type
         fine = int(((1.8 - V) * 255) / 1.8)
-        log.info(f"fine: {fine}")
+        # log.info(f"fine: {fine}")
 
         Ib = self.set_bias(
             pyplane.Coach.BiasAddress.WTA_VGAIN_P,
@@ -1462,7 +1462,7 @@ class Coach():
 
         # fine for N type
         fine = int((V * 255) / 1.8)
-        log.info(f"fine: {fine}")
+        # log.info(f"fine: {fine}")
 
         Ib = self.set_bias(
             pyplane.Coach.BiasAddress.WTA_VEX_N,
@@ -1481,7 +1481,7 @@ class Coach():
 
         # fine for N type
         fine = int((V * 255) / 1.8)
-        log.info(f"fine: {fine}")
+        # log.info(f"fine: {fine}")
 
         Ib = self.set_bias(
             pyplane.Coach.BiasAddress.WTA_VINH_N,
