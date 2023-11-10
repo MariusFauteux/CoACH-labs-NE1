@@ -1443,14 +1443,15 @@ class Coach():
 
         # fine for P type
         fine = int(((1.8 - V) * 255) / 1.8)
-        # log.info(f"fine: {fine}")
+        log.info(f"fine: {fine}")
 
         Ib = self.set_bias(
             pyplane.Coach.BiasAddress.WTA_VGAIN_P,
             pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA,
             fine
         )
+        # bias current needs to be able to be as low as possible
         return Ib * 3
 
 
