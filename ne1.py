@@ -1252,7 +1252,7 @@ class Coach():
         addresses=np.array(addresses)
         return timestamps,addresses
 
-########################### NOTE follower-integrator (FOI)
+# NOTE follower-integrator (FOI)
 
     def setup_foi(self):
         """Sets up the FOI (follower-integrator)."""
@@ -1272,7 +1272,7 @@ class Coach():
             ]
         )
 
-        log.debug("setup NTA")
+        log.debug("setup FOI")
 
     def set_foi_vin(self, v1):
         """Sets FOI input Vin
@@ -1335,6 +1335,7 @@ class Coach():
         Input waveform must first be set using set_voltage_waveform()
 
         """
+        self.check_open()
         vout = self.plane.acquire_waveform(
             pyplane.DacChannel.AIN9, pyplane.AdcChannel.AOUT10, interval
         )
@@ -1342,7 +1343,154 @@ class Coach():
         return vout
 
     def set_waveform(self, wf):
+        self.check_open()
         self.plane.set_voltage_waveform(wf)
+
+
+# NOTE: winner-takes-all (WTA)
+
+    WTA_VIN_CHANNELS = [
+        pyplane.DacChannel.AIN0,
+        pyplane.DacChannel.AIN1,
+        pyplane.DacChannel.AIN2,
+        pyplane.DacChannel.AIN3,
+        pyplane.DacChannel.AIN4,
+        pyplane.DacChannel.AIN5,
+        pyplane.DacChannel.AIN6,
+        pyplane.DacChannel.AIN7,
+        pyplane.DacChannel.AIN8,
+        pyplane.DacChannel.AIN9,
+        pyplane.DacChannel.AIN10,
+        pyplane.DacChannel.AIN11,
+        pyplane.DacChannel.AIN12,
+        pyplane.DacChannel.AIN13,
+        pyplane.DacChannel.AIN14,
+        pyplane.DacChannel.AIN15
+    ]
+
+    WTA_LVOUT_CHANNELS = [
+        pyplane.AdcChannel.AOUT15,
+        pyplane.AdcChannel.AOUT14,
+        pyplane.AdcChannel.AOUT13,
+        pyplane.AdcChannel.AOUT12,
+        pyplane.AdcChannel.AOUT11,
+        pyplane.AdcChannel.AOUT10,
+        pyplane.AdcChannel.AOUT9,
+        pyplane.AdcChannel.AOUT8,
+        pyplane.AdcChannel.AOUT7,
+        pyplane.AdcChannel.AOUT6,
+        pyplane.AdcChannel.AOUT5,
+        pyplane.AdcChannel.AOUT4,
+        pyplane.AdcChannel.AOUT3,
+        pyplane.AdcChannel.AOUT2,
+        pyplane.AdcChannel.AOUT1,
+        pyplane.AdcChannel.AOUT0
+    ]
+
+    def setup_wta_iout(self):
+        """Sets up the WTA (winner-takes-all) to read from Iout"""
+        self.check_open()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine2,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageInputSelect.SelectLine0,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
+                    0
+                )
+            ]
+        )
+        log.debug("setup WTA to read Iout")
+
+
+    def setup_wta_iall(self):
+        """Sets up the WTA (winner-takes-all) to read from Iall"""
+        self.check_open()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine3,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageInputSelect.SelectLine0,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
+                    0
+                )
+            ]
+        )
+        log.debug("setup WTA to read Iall")
+
+
+    def set_wta_bias_fine(self, fine) -> float:
+        self.check_open()
+        Ib = self.set_bias(
+                pyplane.Coach.BiasAddress.WTA_VB_N,
+                pyplane.Coach.BiasType.N,
+                pyplane.Coach.BiasGenMasterCurrent.I460pA,
+                int(fine)
+            )
+
+        return 3 * Ib
+
+    
+    def set_wta_vgain(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for P type
+        fine = int(((1.8 - V) * 255) / 1.8)
+        log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VGAIN_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA,
+            fine
+        )
+        # bias current needs to be able to be as low as possible
+        return Ib * 3
+
+
+    def set_wta_vex(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for N type
+        fine = int((V * 255) / 1.8)
+        # log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VEX_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
+
+    
+    def set_wta_vinh(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for N type
+        fine = int((V * 255) / 1.8)
+        # log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VINH_N,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
 
 
 
