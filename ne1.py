@@ -147,7 +147,8 @@ class Coach():
         self.open_flag = False
 
         self.plane = pyplane.Plane()
-        if plane_version:=pyplane.get_version()!=self._FIRMWARE_VERSION_LATEST:
+        plane_version = pyplane.get_version()
+        if plane_version != self._FIRMWARE_VERSION_LATEST:
             log.warning(f'The pyplane version {plane_version} is different than the latest firmware version {self._FIRMWARE_VERSION_LATEST}; you might be running obsolete pyplane PC library')
 
         dev = self.find_coach() if usbport is None else usbport
@@ -1036,7 +1037,7 @@ class Coach():
     """ Default values of DVS pixel biases, each one is a tuple of (address, type, coarse, fine). You can find out a default value with  from `DVS_DEFAULT_BIASES['sf']`, for example. """
         
 
-
+63dc2c15
  
     def setup_dvs_biases(self, on_off_ratio=2) -> None:
         """Sets all the DVS biases to default values.
@@ -1128,7 +1129,10 @@ class Coach():
         timestamps,addresses=self.coach_events_to_timestamps_addresses(coach_events_list)
         on_timestamps=timestamps[addresses==Coach.DVS_ON_ADDRESS]
         off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
-        if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
+        n_on=len(on_timestamps)
+        n_off=len(off_timestamps)
+        n_tot=len(coach_events_list)
+        if n_on + n_off < n_tot:
             log.warning(f' #on ({n_on}) + # off ({n_off}) = {(n_on+n_off):,} != n_tot ({n_tot}) - filtered out events')
         return np.array(on_timestamps),np.array(off_timestamps)
 
