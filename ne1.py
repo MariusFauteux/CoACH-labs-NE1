@@ -1036,9 +1036,6 @@ class Coach():
         }
     """ Default values of DVS pixel biases, each one is a tuple of (address, type, coarse, fine). You can find out a default value with  from `DVS_DEFAULT_BIASES['sf']`, for example. """
         
-
-63dc2c15
- 
     def setup_dvs_biases(self, on_off_ratio=2) -> None:
         """Sets all the DVS biases to default values.
         :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
