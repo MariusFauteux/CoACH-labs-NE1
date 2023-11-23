@@ -1103,7 +1103,7 @@ class Coach():
         # log.info(f'Set DVS ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}')
         return idiff,ion,ioff
     
-    def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
+    def filter_dvs_events(self, coach_events_list:list) -> tuple:
         """ After a call to `request_events(t)`, `filter_dvs_events` returns the timestamps of ON and OFF events.
         
         :param coach_events_list: the list of CoachOutputEvent returned by `read_events()`
@@ -1196,7 +1196,7 @@ class Coach():
         """
         self.plane.request_events(t)
 
-    def read_coach_output_events(self) -> list[pyplane.CoachOutputEvent]:
+    def read_coach_output_events(self) -> list:
         """
         Return CoachOutputEvents read from a queue which is filled in the background once request_events() has been called. 
                 See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
@@ -1211,7 +1211,7 @@ class Coach():
         log.debug(f'read_events() got {len(events)} events')
         return events
 
-    def capture_coach_output_events(self, t: float) -> list[pyplane.CoachOutputEvent]:
+    def capture_coach_output_events(self, t: float) -> list:
         """ Reads AER events from Coach.
 
         :param t: how long to wait for events in seconds
@@ -1233,7 +1233,7 @@ class Coach():
             log.error(f'got exception in request_events/read_events: Exception is {e}')
             raise(e)
     
-    def coach_events_to_timestamps_addresses(self, es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray,np.ndarray]:
+    def coach_events_to_timestamps_addresses(self, es:list)->tuple:
         """ Converts list of CoachOutputEvent to tuple (`timestamp`, `addresses`).
         :param es: list of CoachOutputEvent
         :return: (timestamps,addresses)
@@ -1734,7 +1734,7 @@ class Coach():
         # pyplane.Coach.BiasType.N, \
         # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
 
-    def transient_response(self, DAC:pyplane.DacChannel, ADC:pyplane.AdcChannel, time_interval: float, V_step: float)->list[float]:
+    def transient_response(self, DAC:pyplane.DacChannel, ADC:pyplane.AdcChannel, time_interval: float, V_step: float)->list:
         """Acquire the transient response to a step function
 
         :param DAC: DAC channel to apply step function to
