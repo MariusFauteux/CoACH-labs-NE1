@@ -147,7 +147,8 @@ class Coach():
         self.open_flag = False
 
         self.plane = pyplane.Plane()
-        if plane_version:=pyplane.get_version()!=self._FIRMWARE_VERSION_LATEST:
+        plane_version = pyplane.get_version()
+        if plane_version != self._FIRMWARE_VERSION_LATEST:
             log.warning(f'The pyplane version {plane_version} is different than the latest firmware version {self._FIRMWARE_VERSION_LATEST}; you might be running obsolete pyplane PC library')
 
         dev = self.find_coach() if usbport is None else usbport
@@ -1036,9 +1037,6 @@ class Coach():
         }
     """ Default values of DVS pixel biases, each one is a tuple of (address, type, coarse, fine). You can find out a default value with  from `DVS_DEFAULT_BIASES['sf']`, for example. """
         
-
-
- 
     def setup_dvs_biases(self, on_off_ratio=2) -> None:
         """Sets all the DVS biases to default values.
         :param on_off_ratio: the ratio of Ion/Id and Id/Ioff
@@ -1106,7 +1104,7 @@ class Coach():
         # log.info(f'Set DVS ion/idiff={(ion/idiff):.1f}, idiff/ioff={(idiff/ioff):.1f}')
         return idiff,ion,ioff
     
-    def filter_dvs_events(self, coach_events_list:list[pyplane.CoachOutputEvent]) -> tuple[np.ndarray,np.ndarray]:
+    def filter_dvs_events(self, coach_events_list:list) -> tuple:
         """ After a call to `request_events(t)`, `filter_dvs_events` returns the timestamps of ON and OFF events.
         
         :param coach_events_list: the list of CoachOutputEvent returned by `read_events()`
@@ -1129,7 +1127,10 @@ class Coach():
         timestamps,addresses=self.coach_events_to_timestamps_addresses(coach_events_list)
         on_timestamps=timestamps[addresses==Coach.DVS_ON_ADDRESS]
         off_timestamps=timestamps[addresses==Coach.DVS_OFF_ADDRESS]
-        if (n_on:=len(on_timestamps))+(n_off:=len(off_timestamps))<(n_tot:=len(coach_events_list)):
+        n_on=len(on_timestamps)
+        n_off=len(off_timestamps)
+        n_tot=len(coach_events_list)
+        if n_on + n_off < n_tot:
             log.warning(f' #on ({n_on}) + # off ({n_off}) = {(n_on+n_off):,} != n_tot ({n_tot}) - filtered out events')
         return np.array(on_timestamps),np.array(off_timestamps)
 
@@ -1196,7 +1197,7 @@ class Coach():
         """
         self.plane.request_events(t)
 
-    def read_coach_output_events(self) -> list[pyplane.CoachOutputEvent]:
+    def read_coach_output_events(self) -> list:
         """
         Return CoachOutputEvents read from a queue which is filled in the background once request_events() has been called. 
                 See [Coach chip report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=share_link), Table 15, page 28 for event addresses.
@@ -1211,7 +1212,7 @@ class Coach():
         log.debug(f'read_events() got {len(events)} events')
         return events
 
-    def capture_coach_output_events(self, t: float) -> list[pyplane.CoachOutputEvent]:
+    def capture_coach_output_events(self, t: float) -> list:
         """ Reads AER events from Coach.
 
         :param t: how long to wait for events in seconds
@@ -1233,7 +1234,7 @@ class Coach():
             log.error(f'got exception in request_events/read_events: Exception is {e}')
             raise(e)
     
-    def coach_events_to_timestamps_addresses(self, es:list[pyplane.CoachOutputEvent])->tuple[np.ndarray,np.ndarray]:
+    def coach_events_to_timestamps_addresses(self, es:list)->tuple:
         """ Converts list of CoachOutputEvent to tuple (`timestamp`, `addresses`).
         :param es: list of CoachOutputEvent
         :return: (timestamps,addresses)
@@ -1253,7 +1254,7 @@ class Coach():
         addresses=np.array(addresses)
         return timestamps,addresses
 
-########################### NOTE follower-integrator (FOI)
+# NOTE follower-integrator (FOI)
 
     def setup_foi(self):
         """Sets up the FOI (follower-integrator)."""
@@ -1337,19 +1338,167 @@ class Coach():
 
         :return: a vector of float voltages
         """
+        self.check_open()
         vout = self.plane.acquire_waveform(
             pyplane.DacChannel.AIN9, pyplane.AdcChannel.AOUT10, interval
         )
 
         return vout
 
-    def set_waveform(self, wf:list[float]):
+    def set_waveform(self, wf:list):
+        self.check_open()
         """ 
         Sets the waveform for driving the DAC output.
         
         :param: wf: a List of float voltages
         """
         self.plane.set_voltage_waveform(wf)
+
+
+# NOTE: winner-takes-all (WTA)
+
+    WTA_VIN_CHANNELS = [
+        pyplane.DacChannel.AIN0,
+        pyplane.DacChannel.AIN1,
+        pyplane.DacChannel.AIN2,
+        pyplane.DacChannel.AIN3,
+        pyplane.DacChannel.AIN4,
+        pyplane.DacChannel.AIN5,
+        pyplane.DacChannel.AIN6,
+        pyplane.DacChannel.AIN7,
+        pyplane.DacChannel.AIN8,
+        pyplane.DacChannel.AIN9,
+        pyplane.DacChannel.AIN10,
+        pyplane.DacChannel.AIN11,
+        pyplane.DacChannel.AIN12,
+        pyplane.DacChannel.AIN13,
+        pyplane.DacChannel.AIN14,
+        pyplane.DacChannel.AIN15
+    ]
+
+    WTA_LVOUT_CHANNELS = [
+        pyplane.AdcChannel.AOUT15,
+        pyplane.AdcChannel.AOUT14,
+        pyplane.AdcChannel.AOUT13,
+        pyplane.AdcChannel.AOUT12,
+        pyplane.AdcChannel.AOUT11,
+        pyplane.AdcChannel.AOUT10,
+        pyplane.AdcChannel.AOUT9,
+        pyplane.AdcChannel.AOUT8,
+        pyplane.AdcChannel.AOUT7,
+        pyplane.AdcChannel.AOUT6,
+        pyplane.AdcChannel.AOUT5,
+        pyplane.AdcChannel.AOUT4,
+        pyplane.AdcChannel.AOUT3,
+        pyplane.AdcChannel.AOUT2,
+        pyplane.AdcChannel.AOUT1,
+        pyplane.AdcChannel.AOUT0
+    ]
+
+    def setup_wta_iout(self):
+        """Sets up the WTA (winner-takes-all) to read from Iout"""
+        self.check_open()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine2,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageInputSelect.SelectLine0,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
+                    0
+                )
+            ]
+        )
+        log.debug("setup WTA to read Iout")
+
+
+    def setup_wta_iall(self):
+        """Sets up the WTA (winner-takes-all) to read from Iall"""
+        self.check_open()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine3,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine0,
+                    pyplane.Coach.VoltageInputSelect.SelectLine0,
+                    pyplane.Coach.SynapseSelect.NoneSelected,
+                    0
+                )
+            ]
+        )
+        log.debug("setup WTA to read Iall")
+
+
+    def set_wta_bias_fine(self, fine) -> float:
+        self.check_open()
+        Ib = self.set_bias(
+                pyplane.Coach.BiasAddress.WTA_VB_N,
+                pyplane.Coach.BiasType.N,
+                pyplane.Coach.BiasGenMasterCurrent.I460pA,
+                int(fine)
+            )
+
+        return 3 * Ib
+
+    
+    def set_wta_vgain(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for P type
+        fine = int(((1.8 - V) * 255) / 1.8)
+        log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VGAIN_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA,
+            fine
+        )
+        # bias current needs to be able to be as low as possible
+        return Ib * 3
+
+
+    def set_wta_vex(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for N type
+        fine = int((V * 255) / 1.8)
+        # log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VEX_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
+
+    
+    def set_wta_vinh(self, V):
+        self.check_open()
+
+        if (not 0 <= V <= 1.8):
+            raise ValueError("V lies outside of the permitted range [0.0, 1.8]V")
+
+        # fine for N type
+        fine = int((V * 255) / 1.8)
+        # log.info(f"fine: {fine}")
+
+        Ib = self.set_bias(
+            pyplane.Coach.BiasAddress.WTA_VINH_N,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            fine
+        )
+        return Ib * 3
 
 
 
@@ -1618,7 +1767,7 @@ class Coach():
         return vout
     
 
-    def transient_response(self, DAC:pyplane.DacChannel, ADC:pyplane.AdcChannel, time_interval: float, V_step: float)->list[float]:
+    def transient_response(self, DAC:pyplane.DacChannel, ADC:pyplane.AdcChannel, time_interval: float, V_step: float)->list:
         """Acquire the transient response to a step function
 
         :param DAC: DAC channel to apply step function to
