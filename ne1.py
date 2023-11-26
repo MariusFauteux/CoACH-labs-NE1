@@ -1494,6 +1494,109 @@ class Coach():
         return Ib * 3
 
 
+# diff-pair integrator (DPI)
+
+
+    def setup_dpi(self) -> None:
+        """Sets up the DPI (diff-pair integrator)."""
+        self.check_open()
+        # self.setup_c2f()
+
+        self.plane.send_coach_events(
+            [
+                pyplane.Coach.generate_aerc_event(
+                    pyplane.Coach.CurrentOutputSelect.SelectLine5,
+                    pyplane.Coach.VoltageOutputSelect.SelectLine2,
+                    pyplane.Coach.VoltageInputSelect.NoneSelected,
+                    pyplane.Coach.SynapseSelect.DPI,
+                    0
+                )
+            ]
+        )
+
+        log.debug("setup DPI")
+
+    def setup_c2f_out_rr_buffer(self):
+        self.check_open()
+
+        self.set_bias(
+            pyplane.Coach.BiasAddress.RR_BIAS_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
+
+        log.debug("setup C2F output rail to rail buffer")
+
+    def set_dpi_baseline(self):
+        self.set_bias(
+            pyplane.Coach.BiasAddress.DPI_VTAU_P,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA,
+            25
+        )
+
+        self.set_bias(
+            pyplane.Coach.BiasAddress.DPI_VTHR_N,
+            pyplane.Coach.BiasType.P,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA,
+            30
+        )
+
+        self.set_bias(
+            pyplane.Coach.BiasAddress.DPI_VWEIGHT_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I30nA,
+            100
+        )
+
+        self.set_bias(
+            pyplane.Coach.BiasAddress.PEX_VTAU_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA,
+            10
+        )
+
+    def measure_dpi_vsyn(self) -> float:
+        self.check_open()
+        v = self.plane.read_voltage(pyplane.AdcChannel.AOUT14)
+        return v
+
+    def send_dpi_pulse(self):
+        self.check_open()
+        self.plane.send_coach_events([pyplane.Coach.generate_pulse_event()])
+        return
+
+    class DPI_C2F:
+        def __init__(self, super) -> None:
+            self.coach = super
+
+            fine_values = np.arange(1, 255, 5)
+            Ib_cal = []
+            c2f_calI1 = []
+
+            self.coach.setup_ndp()
+
+            for idx, f in enumerate(fine_values):
+                cur = self.coach.set_bias(
+                    pyplane.Coach.BiasAddress.NDP_VB_N,
+                    pyplane.Coach.BiasType.N,
+                    pyplane.Coach.BiasGenMasterCurrent.I30nA, int(f)
+                )
+                Ib_cal.append(cur)
+
+                self.coach.set_ndp_v1(.6)
+                self.coach.set_ndp_v2(.2)
+                time.sleep(.1)
+                c2f_freqs = self.coach.measure_c2f_freqs(.1)
+                c2f_calI1.append(c2f_freqs[0])
+
+            self.fit = np.polyfit(c2f_calI1, Ib_cal, 2)
+
+            self.coach.setup_dpi()
+
+        def f2i(self, freq):
+            return np.polyval(self.fit, freq)
+
+
 
 ####################################################################### NOTE C2F
 
@@ -1546,7 +1649,7 @@ class Coach():
         :return: 16 C2F frequencies in Hz
         """
         self.check_open()
-        c2f_calI1_temp = self.plane.read_c2f_output(0.1)
+        c2f_calI1_temp = self.plane.read_c2f_output(duration)
         return c2f_calI1_temp  # an array with 16 elements, the frequencies in Hz
 
 ################################################################## NOTE biasgen BG
