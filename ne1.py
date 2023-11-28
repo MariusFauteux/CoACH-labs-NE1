@@ -1147,42 +1147,6 @@ class Coach():
         self.check_open()
         self.plane.set_led_intensity(int(intensity))
 
-################################################## NOTE AHN (axon hillock circuit)
-
-    def setup_ahn(self) -> None:
-        """ Sets up the Axon-Hillock circuit. """
-        self.check_open()
-        self.disable_all_aer_event_sources()
-        # select lines and neuron latches
-        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
-            pyplane.Coach.CurrentOutputSelect.SelectLine6,
-            pyplane.Coach.VoltageOutputSelect.SelectLine2,
-            pyplane.Coach.VoltageInputSelect.NoneSelected,
-            pyplane.Coach.SynapseSelect.NoneSelected, 320)])
-        # enable axon-hillock neuron
-        # can't set AHN reset too high or it will prevent spiking, since it will be larger than fixed input current
-        self.set_bias(
-            pyplane.Coach.BiasAddress.AHN_VPW_N,
-            pyplane.Coach.BiasType.N,
-            pyplane.Coach.BiasGenMasterCurrent.I60pA, 5)  # set a small current but large enough that it makes finite width spikes
-        self.setup_r2r_buffer()
-        log.info('setup AHN (axon hillock neuron)')
-
-    def set_ahn_vpw_ib(self, coarse_current: pyplane.Coach.BiasGenMasterCurrent, fine_value: int) -> float:
-        """ Set the AHN reset bias current.
-        :param coarse_current: the pyplane.Coach.BiasGenMasterCurrent
-        :param fine_value: the fine value, 0-255
-        :return the actual programmed current in Amps
-        """
-        self.set_bias(
-            pyplane.Coach.BiasAddress.AHN_VPW_N,
-            pyplane.Coach.BiasType.N,
-            coarse_current, fine_value)
-
-    def read_ahn_vout(self) -> float:
-        """ Reads and returns the AHN Vmem voltage."""
-        return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
-
 ######################################################################### NOTE events
 
     def request_coach_output_events(self, t: float) -> None:
@@ -1595,6 +1559,212 @@ class Coach():
 
         def f2i(self, freq):
             return np.polyval(self.fit, freq)
+
+
+# AHN
+    def setup_ahn(self) -> None:
+        """ Sets up the Axon-Hillock circuit. """
+        self.check_open()
+        self.disable_all_aer_event_sources()
+        # select lines and neuron latches
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+            pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.VoltageOutputSelect.SelectLine2,
+            pyplane.Coach.VoltageInputSelect.NoneSelected,
+            pyplane.Coach.SynapseSelect.NoneSelected, 320)])
+        # enable axon-hillock neuron
+        # can't set AHN reset too high or it will prevent spiking, since it will be larger than fixed input current
+        self.set_bias(
+            pyplane.Coach.BiasAddress.AHN_VPW_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 5)  # set a small current but large enough that it makes finite width spikes
+        self.setup_r2r_buffer()
+        log.info('setup AHN (axon hillock neuron)')
+
+    def set_ahn_vpw_ib(self, coarse_current: pyplane.Coach.BiasGenMasterCurrent, fine_value: int) -> float:
+        """ Set the AHN reset bias current.
+        :param coarse_current: the pyplane.Coach.BiasGenMasterCurrent
+        :param fine_value: the fine value, 0-255
+        :return the actual programmed current in Amps
+        """
+        self.check_open()
+        ib = self.set_bias(
+            pyplane.Coach.BiasAddress.AHN_VPW_N,
+            pyplane.Coach.BiasType.N,
+            coarse_current, fine_value)
+        return 3 * ib
+
+    def read_ahn_vout(self) -> float:
+        """ Reads and returns the AHN Vmem voltage."""
+        self.check_open()
+        return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
+
+
+    # def setup_ahn(self) -> None:
+    #     # disable synapses
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.LDS_VTAU_P,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DPI_VTAU_P,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DDI_VTAU_P,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     # disable sigma-delta neuron
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ASN_VLEAK_N,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ASN_VDC_P,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ASN_VGAIN_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     # disable exp neuron
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ACN_VLEAK_N,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ACN_VGAIN_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ACN_VDC_P,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.ACN_VREFR_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I240nA,
+    #             2
+    #             )
+
+    #     # disable DVS pixels
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DVS_DIFF_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DVS_CAS_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DVS_ON_N,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DVS_OFF_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DVS_SF_P,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.DVS_PR_P,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     # setup device
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.HHN_VBUF_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.HHN_VCABUF_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.HHN_VDC_P,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.HHN_VELEAK_N,
+    #             pyplane.Coach.BiasType.N,
+    #             pyplane.Coach.BiasGenMasterCurrent.I60pA,
+    #             0
+    #             )
+
+    #     # setup output rail-to-rail buffer
+    #     self.set_bias(
+    #             pyplane.Coach.BiasAddress.RR_BIAS_P,
+    #             pyplane.Coach.BiasType.P,
+    #             pyplane.Coach.BiasGenMasterCurrent.I240nA,
+    #             2
+    #             )
+
+    #     self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+    #         pyplane.Coach.CurrentOutputSelect.SelectLine6,
+    #         pyplane.Coach.VoltageOutputSelect.SelectLine2,
+    #         pyplane.Coach.VoltageInputSelect.NoneSelected,
+    #         pyplane.Coach.SynapseSelect.NoneSelected,
+    #         320
+    #         )])
+
+    #     # self.plane.set_sampling_mode(pyplane.SamplingMode.Fast)
+    #     # self.plane.set_fast_sampling_adcs([10])
+
 
 
 
