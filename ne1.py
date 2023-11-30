@@ -646,7 +646,8 @@ class Coach():
             coarse_current=coarse_current_bab, fine_value=fine_current_bab)
         return Ib_bab
 
-    def setup_r2r_buffer(self):
+    def setup_r2r_buffer(self)->None:
+        ''' Sets up the rail to rail buffer for all analog outputs'''
         # setup output rail-to-rail buffer
         self.set_bias(
             pyplane.Coach.BiasAddress.RR_BIAS_P,
@@ -1480,17 +1481,8 @@ class Coach():
 
         log.debug("setup DPI")
 
-    def setup_c2f_out_rr_buffer(self):
-        self.check_open()
-
-        self.set_bias(
-            pyplane.Coach.BiasAddress.RR_BIAS_P,
-            pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
-
-        log.debug("setup C2F output rail to rail buffer")
-
-    def set_dpi_baseline(self):
+    def set_dpi_baseline(self)->None:
+        ''' Sets DPI synapse baseline DPI_VTAU_P, DPI_VTHR_N, DPI_VWEIGHT_N, PEX_VTAU_N biases.'''
         self.set_bias(
             pyplane.Coach.BiasAddress.DPI_VTAU_P,
             pyplane.Coach.BiasType.P,
@@ -1520,17 +1512,29 @@ class Coach():
         )
 
     def measure_dpi_vsyn(self) -> float:
+        ''' Reads and returns the DPI VSyn voltage
+        :return: the voltage
+        '''
         self.check_open()
         v = self.plane.read_voltage(pyplane.AdcChannel.AOUT14)
         return v
 
     def send_dpi_pulse(self):
+        ''' Sends pulse to stimulate DPI synapse'''
         self.check_open()
         self.plane.send_coach_events([pyplane.Coach.generate_pulse_event()])
         return
 
     class DPI_C2F:
+        ''' Class to calibrate the DPI C2F converters. 
+        Constructing this class calibrates the C2F converters and stores the calibration in self.fit variable.
+        Then users can use the `DPI_C2F.f2i` method to convert a C2F frequency to a current
+        '''
         def __init__(self, super) -> None:
+            ''' Construct the instance and calibrates.
+            :param super: existing Coach() instance
+            :return: None
+            '''
             self.coach = super
 
             fine_values = np.arange(1, 255, 5)
@@ -1558,6 +1562,11 @@ class Coach():
             self.coach.setup_dpi()
 
         def f2i(self, freq):
+            ''' 
+            Convert a frequency in Hz to current in A
+            :param freq: the C2F frequency
+            :return: the current in amps
+            '''
             return np.polyval(self.fit, freq)
 
 
