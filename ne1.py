@@ -646,7 +646,8 @@ class Coach():
             coarse_current=coarse_current_bab, fine_value=fine_current_bab)
         return Ib_bab
 
-    def setup_r2r_buffer(self):
+    def setup_r2r_buffer(self)->None:
+        ''' Sets up the rail to rail buffer for all analog outputs'''
         # setup output rail-to-rail buffer
         self.set_bias(
             pyplane.Coach.BiasAddress.RR_BIAS_P,
@@ -1147,42 +1148,6 @@ class Coach():
         self.check_open()
         self.plane.set_led_intensity(int(intensity))
 
-################################################## NOTE AHN (axon hillock circuit)
-
-    def setup_ahn(self) -> None:
-        """ Sets up the Axon-Hillock circuit. """
-        self.check_open()
-        self.disable_all_aer_event_sources()
-        # select lines and neuron latches
-        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
-            pyplane.Coach.CurrentOutputSelect.SelectLine6,
-            pyplane.Coach.VoltageOutputSelect.SelectLine2,
-            pyplane.Coach.VoltageInputSelect.NoneSelected,
-            pyplane.Coach.SynapseSelect.NoneSelected, 320)])
-        # enable axon-hillock neuron
-        # can't set AHN reset too high or it will prevent spiking, since it will be larger than fixed input current
-        self.set_bias(
-            pyplane.Coach.BiasAddress.AHN_VPW_N,
-            pyplane.Coach.BiasType.N,
-            pyplane.Coach.BiasGenMasterCurrent.I60pA, 5)  # set a small current but large enough that it makes finite width spikes
-        self.setup_r2r_buffer()
-        log.info('setup AHN (axon hillock neuron)')
-
-    def set_ahn_vpw_ib(self, coarse_current: pyplane.Coach.BiasGenMasterCurrent, fine_value: int) -> float:
-        """ Set the AHN reset bias current.
-        :param coarse_current: the pyplane.Coach.BiasGenMasterCurrent
-        :param fine_value: the fine value, 0-255
-        :return the actual programmed current in Amps
-        """
-        self.set_bias(
-            pyplane.Coach.BiasAddress.AHN_VPW_N,
-            pyplane.Coach.BiasType.N,
-            coarse_current, fine_value)
-
-    def read_ahn_vout(self) -> float:
-        """ Reads and returns the AHN Vmem voltage."""
-        return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
-
 ######################################################################### NOTE events
 
     def request_coach_output_events(self, t: float) -> None:
@@ -1516,17 +1481,8 @@ class Coach():
 
         log.debug("setup DPI")
 
-    def setup_c2f_out_rr_buffer(self):
-        self.check_open()
-
-        self.set_bias(
-            pyplane.Coach.BiasAddress.RR_BIAS_P,
-            pyplane.Coach.BiasType.P,
-            pyplane.Coach.BiasGenMasterCurrent.I240nA, 255)
-
-        log.debug("setup C2F output rail to rail buffer")
-
-    def set_dpi_baseline(self):
+    def set_dpi_baseline(self)->None:
+        ''' Sets DPI synapse baseline DPI_VTAU_P, DPI_VTHR_N, DPI_VWEIGHT_N, PEX_VTAU_N biases.'''
         self.set_bias(
             pyplane.Coach.BiasAddress.DPI_VTAU_P,
             pyplane.Coach.BiasType.P,
@@ -1556,17 +1512,29 @@ class Coach():
         )
 
     def measure_dpi_vsyn(self) -> float:
+        ''' Reads and returns the DPI VSyn voltage
+        :return: the voltage
+        '''
         self.check_open()
         v = self.plane.read_voltage(pyplane.AdcChannel.AOUT14)
         return v
 
     def send_dpi_pulse(self):
+        ''' Sends pulse to stimulate DPI synapse'''
         self.check_open()
         self.plane.send_coach_events([pyplane.Coach.generate_pulse_event()])
         return
 
     class DPI_C2F:
+        ''' Class to calibrate the DPI C2F converters. 
+        Constructing this class calibrates the C2F converters and stores the calibration in self.fit variable.
+        Then users can use the `DPI_C2F.f2i` method to convert a C2F frequency to a current
+        '''
         def __init__(self, super) -> None:
+            ''' Construct the instance and calibrates.
+            :param super: existing Coach() instance
+            :return: None
+            '''
             self.coach = super
 
             fine_values = np.arange(1, 255, 5)
@@ -1594,12 +1562,98 @@ class Coach():
             self.coach.setup_dpi()
 
         def f2i(self, freq):
+            ''' 
+            Convert a frequency in Hz to current in A
+            :param freq: the C2F frequency
+            :return: the current in amps
+            '''
             return np.polyval(self.fit, freq)
 
 
+# AHN
+    def setup_ahn(self) -> None:
+        """ Sets up the Axon-Hillock circuit. """
+        self.check_open()
+        self.disable_all_aer_event_sources()
+        # select lines and neuron latches
+        self.plane.send_coach_events([pyplane.Coach.generate_aerc_event(
+            pyplane.Coach.CurrentOutputSelect.SelectLine6,
+            pyplane.Coach.VoltageOutputSelect.SelectLine2,
+            pyplane.Coach.VoltageInputSelect.NoneSelected,
+            pyplane.Coach.SynapseSelect.NoneSelected, 320)])
+        # enable axon-hillock neuron
+        # can't set AHN reset too high or it will prevent spiking, since it will be larger than fixed input current
+        self.set_bias(
+            pyplane.Coach.BiasAddress.AHN_VPW_N,
+            pyplane.Coach.BiasType.N,
+            pyplane.Coach.BiasGenMasterCurrent.I60pA, 5)  # set a small current but large enough that it makes finite width spikes
+        self.setup_r2r_buffer()
+        log.info('setup AHN (axon hillock neuron)')
+
+    def set_ahn_vpw_ib(self, coarse_current: pyplane.Coach.BiasGenMasterCurrent, fine_value: int) -> float:
+        """ Set the AHN reset bias current.
+        :param coarse_current: the pyplane.Coach.BiasGenMasterCurrent
+        :param fine_value: the fine value, 0-255
+        :return the actual programmed current in Amps
+        """
+        self.check_open()
+        ib = self.set_bias(
+            pyplane.Coach.BiasAddress.AHN_VPW_N,
+            pyplane.Coach.BiasType.N,
+            coarse_current, fine_value)
+        return 3 * ib
+
+    def read_ahn_vout(self) -> float:
+        """ Reads and returns the AHN Vmem voltage."""
+        self.check_open()
+        return self.plane.read_voltage(pyplane.AdcChannel.AOUT11)
+
+# i&f neuron
+
+    def setup_ief(self):
+        self.check_open()
+        self.disable_all_aer_event_sources()
+
+        self.set_bias(
+                pyplane.Coach.BiasAddress.ACN_VLEAK_N,
+                pyplane.Coach.BiasType.N,
+                pyplane.Coach.BiasGenMasterCurrent.I60pA,
+                2
+                )
+
+        self.set_bias(
+                pyplane.Coach.BiasAddress.ACN_VGAIN_N,
+                pyplane.Coach.BiasType.N,
+                pyplane.Coach.BiasGenMasterCurrent.I60pA,
+                6
+                )
+
+        self.set_bias(
+                pyplane.Coach.BiasAddress.ACN_VDC_P,
+                pyplane.Coach.BiasType.P,
+                pyplane.Coach.BiasGenMasterCurrent.I30nA,
+                3
+                )
+
+        self.set_bias(
+                pyplane.Coach.BiasAddress.ACN_VREFR_N,
+                pyplane.Coach.BiasType.N,
+                pyplane.Coach.BiasGenMasterCurrent.I30nA,
+                8
+                )
+
+        self.setup_r2r_buffer()
+
+        log.info("setup I&F neuron")
+
+    def read_i2f_transient_vout(self, time_interval=0.00025, vstep=1):
+        self.check_open()
+        DAC = pyplane.DacChannel.DAC1
+        ADC = pyplane.AdcChannel.AOUT10
+        ret = self.transient_response(DAC, ADC, time_interval, vstep)
+        return ret
 
 ####################################################################### NOTE C2F
-
 
     def setup_c2f(self) -> None:
         """ Sets up the C2F biases. 
