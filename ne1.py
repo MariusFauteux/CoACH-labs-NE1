@@ -1005,6 +1005,7 @@ class Coach():
 
         """
         self.check_open()
+        # self.reset_soft()
         self.disable_all_aer_event_sources()
         ipr,isf,icas,idiff,ion,ioff,irefr=self.setup_dvs_biases(on_off_ratio=on_off_ratio)
         # select lines and neuron latches - set mysterious misc flag to 0, TODO not clear what is the effect, seems to be a synapse switch selection
@@ -1295,11 +1296,12 @@ class Coach():
 
     def measure_foi_waveform(self, interval: float):
         """Measure waveform response from follower integrator
+        
+        Input waveform must first be set using py:meth:`Coach.set_waveform()`
 
-        :param interval: Interval of measurement
+        :param interval: Interval of each measurement in seconds
 
-        Input waveform must first be set using set_voltage_waveform()
-
+        :return: a vector of float voltages
         """
         self.check_open()
         vout = self.plane.acquire_waveform(
@@ -1308,8 +1310,13 @@ class Coach():
 
         return vout
 
-    def set_waveform(self, wf):
+    def set_waveform(self, wf:list):
         self.check_open()
+        """ 
+        Sets the waveform for driving the DAC output.
+        
+        :param: wf: a List of float voltages
+        """
         self.plane.set_voltage_waveform(wf)
 
 
@@ -1890,6 +1897,32 @@ class Coach():
         # pyplane.Coach.BiasAddress.NDP_VB_N, \
         # pyplane.Coach.BiasType.N, \
         # pyplane.Coach.BiasGenMasterCurrent.I30nA, fine_current)])
+
+    def measure_waveform(self, dac_channel:pyplane.DacChannel, adc_channel:pyplane.AdcChannel , interval: float):
+        """Measure voltage waveform response in response to transient voltage input.
+        
+        Input waveform must first be set using :py:meth:`Coach.set_waveform()`
+
+        For channel definitions, see [Class chip documentation](https://drive.google.com/drive/folders/1VBPKVfS9zwu_I2ExR1D0jU2eCSgleoQG?usp=drive_link). 
+        Each circuit schematic includes the DAC and ADC channels.
+
+        Also, the pyplane.Coach.VoltageOutputSelect.SelectLine1 and pyplane.Coach.VoltageInputSelect 
+        must be sent using get_pyplane().send_coach_events(). 
+        See Tables 3 (ADC outputs) and 5 (DAC inputs) in [CoACH Chip architecture report](https://drive.google.com/file/d/1ljX2ACBuOxAENr4ZQkguyslIfM6LT5ks/view?usp=drive_link).
+
+
+        :param dac_channel: channel that sets voltage.
+        :param adc_channel: channel to measure.
+        :param interval: Interval of each measurement in seconds.
+
+        :return: a vector of float voltages
+        """
+        vout = self.plane.acquire_waveform(
+            dac_channel, adc_channel, interval
+        )
+
+        return vout
+    
 
     def transient_response(self, DAC:pyplane.DacChannel, ADC:pyplane.AdcChannel, time_interval: float, V_step: float)->list:
         """Acquire the transient response to a step function

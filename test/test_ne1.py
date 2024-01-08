@@ -70,7 +70,7 @@ def test_nta():
     coach.set_nta_v2(.8)
     coach.measure_nta_vout()
 
-def autoclose_plot(t_show_plot=10):
+def autoclose_plot(t_show_plot=30):
     print(f'automatically closing plot in {t_show_plot}s...')
     plt.pause(t_show_plot)
     plt.close()
@@ -78,15 +78,17 @@ def autoclose_plot(t_show_plot=10):
 
 def test_repeat_request_read_event_reduce_dvs_threshold(request):
     """ Tests multiple calls to get events"""
-    ratio=1.5                      # the initial value of Ion/Idiff and Idiff/Ioff 
-    ratio_decrease_factor=.95       # by what factor to decrease it each iteration
+    ratio=3                      # the initial value of Ion/Idiff and Idiff/Ioff 
+    ratio_decrease_factor=.9       # by what factor to decrease it each iteration
     t_capture_total_s=1            # total capture time
-    t_capture_split_number=5       # how many times we capture and append per threshold level, t_capture_total is split into this many request_events() calls
-    n_max=10000                   # max number of events per capture_coach_output_events to try to avoid bombing python machine
-    t_settle=5
+    n_max=1000000                   # max number of events per capture_coach_output_events to try to avoid bombing python machine
+    t_settle=3                      # time in seconds after changing threshold
+    led_intensity=5                 # in case the cover is off and we have LED
     print(f'Testing repeated captures from DVS with decreasing threshold values starting from {ratio} and decreasing by powers of {ratio_decrease_factor} until we capture {n_max} events')
     c=Coach(logging_level=logging.INFO)
     c.open()
+    c.reset_soft()
+    c.set_led_intensity(led_intensity)
     # c.set_debug(True) # uncomment to see detailed communication logging in pyplane
     ipr,isf,icas,idiff,ion,ioff,irefr=c.setup_dvs(on_off_ratio=ratio)
 
@@ -101,35 +103,43 @@ def test_repeat_request_read_event_reduce_dvs_threshold(request):
         idiff,ion,ioff=c.set_dvs_threshold_biases(on_off_ratio=ratio)
         time.sleep(t_settle)
         n_captured=0
-        dt = float(t_capture_total_s)/t_capture_split_number
-        t_this_capture_total=0
-        for i in tqdm(range(t_capture_split_number),mininterval=1):
-            ev=c.capture_coach_output_events(dt)
-            n_this_capture=len(ev)
-            n_captured+=n_this_capture
-            t_this_capture_total+=dt
-            if n_this_capture>n_max:
-                print(f' aborting after capturing {n_this_capture:,} events which is larger than {n_max:,} limit')
-                done=True
-                break
-        hz=n_captured/t_this_capture_total
+        ev=c.capture_coach_output_events(t_capture_total_s)
+        n_captured=len(ev)
+        timestamps, addresses=c.coach_events_to_timestamps_addresses(ev)
+        on_ts,off_ts=c.filter_dvs_events(ev)
+        if n_captured>n_max:
+            print(f'**** terminating after capturing {n_captured:,} events which is larger than {n_max:,} limit')
+            break
+        hz=n_captured/t_capture_total_s
         events_hz.append(hz)
         print(f'ratios ion/idiff {(ion/idiff):.2f} idiff/ioff {(idiff/ioff):.2f}: captured {n_captured:,} events at rate {ef(hz)}Hz')
+        if len(timestamps>=2):
+            print(f'timestamp first={timestamps[0]} last={timestamps[-1]}, duration={timestamps[-1]-timestamps[0]}')
+            plt.plot(np.arange(0,len(on_ts)), on_ts,'x')
+            plt.plot(np.arange(0,len(off_ts)),off_ts,'o')
+            plt.legend(['ON','OFF'])
+            plt.xlabel('event [#]')
+            plt.ylabel('ts [s]')
+            plt.pause(10)
+            plt.cla()
         ratios.append(ion/idiff)
         ratio=np.power(ratio,ratio_decrease_factor)
     print(f'****** ended run after capturing {n_captured:,} events which is larger than n_max={n_max:,} limit')
     print('done capturing, plotting data. ********** CLOSE PLOT TO TERMINATE TEST **************** ')
-    plt.semilogy(ratios,events_hz,'o-')
+    plt.plot(ratios,events_hz,'o-')
     plt.xlabel('ratio (actual quantized) $I_{on}/I_{diff}$')
     plt.ylabel('event rate (Hz)')
     plt.title(f'********** CLOSE PLOT TO TERMINATE TEST *********** \n{request.node.name} ')
-    print(f'********** CLOSE PLOT TO TERMINATE TEST ***********')
     autoclose_plot()
 
 
 @pytest.mark.serial
 def test_dvs_turn_off_pr_use_sf_input(request):
-    """ Modulates the SF bias to generate events, biases DVS to really hold its output constant"""
+    """ 
+    Modulates the SF bias to generate events, biases DVS to really hold its output constant.
+    This test does not work because each bias change produces a huge storm of events even when there is
+    no change in bias current.
+    """
     coach=Coach(logging_level=logging.DEBUG)
     try:
         coach.open()
@@ -200,12 +210,12 @@ def test_dvs_led_wiggle():
     """ Modulates the set SF but don't wiggle, see if it makes events"""
     led_dc=128.
     led_ac=120.
-    use_square=False # set True to use square wave, False for sine
-    t_total=1
+    use_square=True # set True to use square wave, False for sine
+    t_total=3
     t_settle=10
-    led_freq=15
-    dt=0.002 # max update rate is about 1kHz
-    on_off_ratio=1.33
+    led_freq=10
+    dt=0.002 # max LED update rate is about 1kHz
+    on_off_ratio=2.1
     
     def predicted_dvs_event_threshold(on_off_ratio:float)->float:
         kappa=.8
@@ -222,7 +232,7 @@ def test_dvs_led_wiggle():
 
     coach=Coach(logging_level=logging.INFO)
     coach.open()
-    # coach.reset_soft()
+    coach.reset_soft()
     coach.setup_dvs(on_off_ratio=on_off_ratio)
     coach.set_led_intensity(led_dc)
     print(f'settling for {t_settle}s')
@@ -242,9 +252,9 @@ def test_dvs_led_wiggle():
     # es=p.capture_events(t) # max is 64 (64k ms)
     # coach.set_bias(pyplane.Coach.BiasAddress.DVS_SF_P,pyplane.Coach.BiasType.P,pyplane.Coach.BiasGenMasterCurrent.I30nA,int(prb_dc))
     # time.sleep(1)
-    coach.request_coach_output_events(t_total)
     on_ts=np.empty(0)
     off_ts=np.empty(0)
+    print(f'starting capture for {t_total}s')
     coach.request_coach_output_events(t_total)
     for t,led_val in zip(t_range,led_values):
         coach.set_led_intensity(led_val)
@@ -271,7 +281,7 @@ def test_dvs_led_wiggle():
     plt.ylabel('addresses and ON/OFF events')
     plt.legend(['address','ON','OFF'])
     plt.title('DVS pixel events')
-    autoclose_plot()
+    autoclose_plot(30)
 
 
 @pytest.mark.serial
@@ -363,15 +373,18 @@ def test_ahn(): # axon hillock test
         coach.reset_soft()
         coach.disable_all_aer_event_sources()
         coach.setup_ahn()
-        t=5
+        t=8
         dt=.01
         # es=p.capture_events(5) # max is 64 (64k ms) # should make about 2-3 spikes
         coach.request_coach_output_events(t)
         ts=np.arange(0,t,dt)
-        vms=[]
-        for t in tqdm(ts):
-            vms.append(coach.read_ahn_vout())
-            time.sleep(dt)
+        vin_dummy=np.zeros_like(ts)
+        coach.set_waveform(vin_dummy)
+        vms=coach.measure_waveform(pyplane.DacChannel.DAC1, pyplane.AdcChannel.AOUT11,dt)  # TODO should use a waveform measurement call that measures waveform on device for accurate timing
+        # vms=[]
+        # for t in tqdm(ts):
+        #     vms.append(coach.read_ahn_vout())
+        #     time.sleep(dt)
         vms=np.array(vms)
         es=coach.read_coach_output_events()
         timestamps, addresses = coach.coach_events_to_timestamps_addresses(es)
@@ -379,11 +392,13 @@ def test_ahn(): # axon hillock test
         plt.plot(ts,vms)
         plt.xlabel('time (s)')
         plt.ylabel('Vmem (V)')
+        plt.xlim([0,ts[-1]])
         plt. title('Close this window to continue')
         plt.subplot(2,1,2)
         plt.plot(timestamps,addresses,'x')
         plt.xlabel('time (s)')
         plt.ylabel('address')
+        plt.xlim([0,ts[-1]])
         autoclose_plot()
         assert len(es)>0, 'AHN (axon hillock) did not return any events'
     finally:
