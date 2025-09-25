@@ -35,5 +35,6 @@
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
     "python.analysis.stubPath": "stubs",
-    "autoDocstring.docstringFormat": "sphinx-notypes"
+    "autoDocstring.docstringFormat": "sphinx-notypes",
+    "cursorpyright.analysis.stubPath": "stubs"
 }
